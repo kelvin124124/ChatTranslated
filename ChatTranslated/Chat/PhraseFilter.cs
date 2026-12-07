@@ -12,7 +12,7 @@ namespace ChatTranslated.Chat;
 
 internal static partial class PhraseFilter
 {
-    private record Entry(string language, Dictionary<string, string>? Translations = null);
+    private record Entry(string language, Dictionary<string, string>? translations = null);
 
     private static readonly Dictionary<string, Entry> Filter = LoadFilter();
 
@@ -20,8 +20,7 @@ internal static partial class PhraseFilter
     {
         using var stream = Assembly.GetExecutingAssembly()
             .GetManifestResourceStream("ChatTranslated.Chat.phrases.json")!;
-        return JsonSerializer.Deserialize<Dictionary<string, Entry>>(stream,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? [];
+        return JsonSerializer.Deserialize<Dictionary<string, Entry>>(stream) ?? [];
     }
 
     private static readonly HashSet<string> EnTokens = new(
@@ -47,14 +46,14 @@ internal static partial class PhraseFilter
         text = text.Normalize(NormalizationForm.FormKC);
         text = text.ToLowerInvariant();
         if (Filter.ContainsKey(text)) return text;
-        text = PunctuationTrimRegex().Replace(text, "").Trim();
+        text = PunctuationTrimRegex().Replace(text, "");
         text = RepeatedCharRegex().Replace(text, "$1$1");
         text = RepeatedHaRegex().Replace(text, "haha");
         text = RepeatedLolRegex().Replace(text, "lol");
         text = XdRegex().Replace(text, "xd");
 
         var noSpace = text.Replace(" ", "");
-        if (noSpace.Length <= 8 && text.Contains(' ') && !Filter.ContainsKey(text)) text = noSpace;
+        if (noSpace.Length <= 8 && !Filter.ContainsKey(text)) text = noSpace;
 
         return text switch
         {
@@ -83,6 +82,7 @@ internal static partial class PhraseFilter
         return false;
     }
 
+    // true = swallowed; false = apply provider eligibility
     public static bool TryFilter(Message message, out string? detectedIso)
     {
         detectedIso = null;
@@ -92,7 +92,6 @@ internal static partial class PhraseFilter
 
         Service.pluginLog.Information($"Filter matched for '{message.OriginalText}' (normalized: '{key}').");
 
-        // resolve language identity
         if (!string.IsNullOrEmpty(entry.language) &&
             LanguageDetector.NameToIsoCode.TryGetValue(entry.language, out var iso))
         {
@@ -101,23 +100,13 @@ internal static partial class PhraseFilter
         }
 
         // no translations: swallow non-linguistic (emoticons), pass through identified languages
-        if (entry.Translations is null)
+        if (entry.translations is null)
             return detectedIso is null;
 
-        // known language → show original
-        if (Service.configuration.KnownLanguages.Contains(entry.language))
-        {
-            Service.mainWindow.PrintToOutput($"{message.Sender}: {message.OriginalText}");
-            return true;
-        }
-
-        // use static translation if available for target language
-        if (entry.Translations.TryGetValue(Service.configuration.EffectiveTargetLanguage, out var translation))
+        if (entry.translations.TryGetValue(Service.configuration.EffectiveTargetLanguage, out var translation))
         {
             message.TranslatedContent = translation;
-            Service.pluginLog.Information($"Translated '{message.OriginalText}' to '{translation}' using phrase filter.");
-            ChatHandler.OutputMessage(message);
-            return true;
+            Service.pluginLog.Information($"Static phrase '{message.OriginalText}' → '{translation}'.");
         }
 
         return false;
