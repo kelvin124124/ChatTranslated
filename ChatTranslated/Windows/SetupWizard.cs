@@ -4,8 +4,6 @@ using ChatTranslated.Utils;
 using ChatTranslated.Windows.ConfigTabs;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
-using System;
-using System.Linq;
 using System.Numerics;
 
 namespace ChatTranslated.Windows;
@@ -72,17 +70,8 @@ public class SetupWizard : Window
         ImGui.TextWrapped(Resources.Wizard_TargetLanguage_Body);
         ImGui.Spacing();
 
-        int currentIndex = Array.IndexOf(LanguagesTab.SupportedLanguages, configuration.SelectedTargetLanguage);
-        if (currentIndex == -1) currentIndex = 0;
-        string[] localized = [.. LanguagesTab.SupportedLanguages.Select(l => Resources.ResourceManager.GetString(l, Resources.Culture) ?? l)];
-
         ImGui.SetNextItemWidth(280);
-        if (ImGui.Combo("##wizardTargetLang", ref currentIndex, localized, LanguagesTab.SupportedLanguages.Length))
-        {
-            configuration.SelectedTargetLanguage = LanguagesTab.SupportedLanguages[currentIndex];
-            TranslationHandler.ClearTranslationCache();
-            configuration.Save();
-        }
+        LanguagesTab.DrawTargetLanguageCombo(configuration, "##wizardTargetLang", LanguagesTab.SupportedLanguages.Length);
     }
 
     private static void DrawDetectionConfig(Configuration configuration)

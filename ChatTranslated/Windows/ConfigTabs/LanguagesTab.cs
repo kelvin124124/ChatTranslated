@@ -103,18 +103,8 @@ public class LanguagesTab
         ImGui.TextUnformatted(Resources.TargetLang);
         ImGui.SameLine();
 
-        int currentIndex = Array.IndexOf(SupportedLanguages, configuration.SelectedTargetLanguage);
-        if (currentIndex == -1) currentIndex = 0;
-
-        string[] localizedLanguages = [.. SupportedLanguages.Select(lang => Resources.ResourceManager.GetString(lang, Resources.Culture) ?? lang)];
-
         if (configuration.UseCustomLanguage) ImGui.BeginDisabled();
-        if (ImGui.Combo("##targetLanguage", ref currentIndex, localizedLanguages, 7))
-        {
-            configuration.SelectedTargetLanguage = SupportedLanguages[currentIndex];
-            TranslationHandler.ClearTranslationCache();
-            configuration.Save();
-        }
+        DrawTargetLanguageCombo(configuration, "##targetLanguage", 7);
         if (configuration.UseCustomLanguage) ImGui.EndDisabled();
 
         if (ImGui.CollapsingHeader(Resources.CustomTargetLanguageHeader, ImGuiTreeNodeFlags.None))
@@ -168,6 +158,21 @@ public class LanguagesTab
                 "\nThis only fixes texts in plugin windows." +
                 "\nIn the chat log they are rewritten to their closest supported form (ş becomes s)," +
                 "\nunless Chat 2 is running, which can draw them as they are.");
+        }
+    }
+
+    internal static void DrawTargetLanguageCombo(Configuration configuration, string id, int popupHeight)
+    {
+        int currentIndex = Array.IndexOf(SupportedLanguages, configuration.SelectedTargetLanguage);
+        if (currentIndex == -1) currentIndex = 0;
+
+        string[] localizedLanguages = [.. SupportedLanguages.Select(lang => Resources.ResourceManager.GetString(lang, Resources.Culture) ?? lang)];
+
+        if (ImGui.Combo(id, ref currentIndex, localizedLanguages, popupHeight))
+        {
+            configuration.SelectedTargetLanguage = SupportedLanguages[currentIndex];
+            TranslationHandler.ClearTranslationCache();
+            configuration.Save();
         }
     }
 }
