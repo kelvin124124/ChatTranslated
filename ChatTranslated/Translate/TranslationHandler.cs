@@ -4,6 +4,7 @@ using Dalamud.Networking.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -34,8 +35,8 @@ internal static class TranslationHandler
 
     private const int MAX_CACHE_SIZE = 120;
 
-    private static readonly LinkedList<KeyValuePair<string, string>> TranslationCache = new();
-    private static readonly Dictionary<string, LinkedListNode<KeyValuePair<string, string>>> TranslationCacheIndex = [];
+    // Oldest entry first. Moving a hit costs at most 119 shifts.
+    private static readonly OrderedDictionary<string, string> TranslationCache = [];
     private static readonly Lock TranslationCacheLock = new();
 
     private static string CacheFilePath =>
@@ -52,23 +53,16 @@ internal static class TranslationHandler
             var entries = JsonSerializer.Deserialize<List<string[]>>(json);
             if (entries == null) return;
 
-            // Only keep the most recent MAX_CACHE_SIZE entries
-            if (entries.Count > MAX_CACHE_SIZE)
-                entries = entries.GetRange(entries.Count - MAX_CACHE_SIZE, MAX_CACHE_SIZE);
-
             lock (TranslationCacheLock)
             {
                 TranslationCache.Clear();
-                TranslationCacheIndex.Clear();
-                foreach (var pair in entries)
+                foreach (var pair in entries.TakeLast(MAX_CACHE_SIZE))
                 {
-                    if (pair.Length != 2 || TranslationCacheIndex.ContainsKey(pair[0])) continue;
-                    var node = TranslationCache.AddLast(new KeyValuePair<string, string>(pair[0], pair[1]));
-                    TranslationCacheIndex[pair[0]] = node;
+                    if (pair.Length == 2)
+                        TranslationCache.TryAdd(pair[0], pair[1]);
                 }
+                Service.pluginLog.Information($"[TranslationHandler] Loaded {TranslationCache.Count} cache entries.");
             }
-
-            Service.pluginLog.Information($"[TranslationHandler] Loaded {TranslationCacheIndex.Count} cache entries.");
         }
         catch (Exception ex)
         {
@@ -80,17 +74,22 @@ internal static class TranslationHandler
     {
         try
         {
-            List<string[]> snapshot;
             lock (TranslationCacheLock)
             {
-                snapshot = new List<string[]>(TranslationCache.Count);
-                foreach (var kv in TranslationCache)
-                    snapshot.Add([kv.Key, kv.Value]);
+                var path = CacheFilePath;
+                var directory = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                var entries = TranslationCache.Select(pair => new[] { pair.Key, pair.Value });
+                var tempPath = Path.Combine(directory.FullName, Path.GetRandomFileName());
+                try
+                {
+                    File.WriteAllText(tempPath, JsonSerializer.Serialize(entries));
+                    File.Move(tempPath, path, overwrite: true);
+                }
+                finally
+                {
+                    File.Delete(tempPath);
+                }
             }
-
-            var path = CacheFilePath;
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, JsonSerializer.Serialize(snapshot));
         }
         catch (Exception ex)
         {
@@ -98,7 +97,15 @@ internal static class TranslationHandler
         }
     }
 
-    public static async Task<Message> TranslateMessage(Message message, string targetLanguage = null!)
+    // Called under TranslationCacheLock.
+    private static bool TryRefreshEntry(string key, out string? translation)
+    {
+        if (!TranslationCache.Remove(key, out translation)) return false;
+        TranslationCache.Add(key, translation);
+        return true;
+    }
+
+    public static async Task<Message> TranslateMessage(Message message, string? targetLanguage = null)
     {
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
@@ -108,11 +115,9 @@ internal static class TranslationHandler
         {
             lock (TranslationCacheLock)
             {
-                if (TranslationCacheIndex.TryGetValue(message.OriginalText, out var cachedNode))
+                if (TryRefreshEntry(message.OriginalText, out var translation))
                 {
-                    TranslationCache.Remove(cachedNode);
-                    TranslationCache.AddLast(cachedNode);
-                    message.TranslatedContent = cachedNode.Value.Value;
+                    message.TranslatedContent = translation;
                     return message;
                 }
             }
@@ -142,32 +147,16 @@ internal static class TranslationHandler
             && message.TranslationMode != null
             && message.TranslationMode != Configuration.TranslationMode.MachineTranslate)
         {
-            bool added;
             lock (TranslationCacheLock)
             {
-                if (TranslationCacheIndex.TryGetValue(message.OriginalText, out var existingNode))
-                {
-                    TranslationCache.Remove(existingNode);
-                    TranslationCache.AddLast(existingNode);
-                    added = false;
-                }
-                else
-                {
-                    if (TranslationCacheIndex.Count >= MAX_CACHE_SIZE)
-                    {
-                        var oldest = TranslationCache.First!;
-                        TranslationCache.RemoveFirst();
-                        TranslationCacheIndex.Remove(oldest.Value.Key);
-                    }
+                // Another request may have cached the same text while this one translated.
+                if (TryRefreshEntry(message.OriginalText, out _)) return message;
 
-                    var node = TranslationCache.AddLast(new KeyValuePair<string, string>(message.OriginalText, translatedText));
-                    TranslationCacheIndex[message.OriginalText] = node;
-                    added = true;
-                }
+                TranslationCache.Add(message.OriginalText, translatedText);
+                if (TranslationCache.Count > MAX_CACHE_SIZE)
+                    TranslationCache.RemoveAt(0);
             }
-
-            if (added)
-                _ = Task.Run(SaveCache);
+            _ = Task.Run(SaveCache);
         }
 
         return message;
@@ -176,10 +165,7 @@ internal static class TranslationHandler
     public static void ClearTranslationCache()
     {
         lock (TranslationCacheLock)
-        {
             TranslationCache.Clear();
-            TranslationCacheIndex.Clear();
-        }
 
         _ = Task.Run(SaveCache);
     }
