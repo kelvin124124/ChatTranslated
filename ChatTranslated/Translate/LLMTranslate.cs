@@ -35,8 +35,9 @@ internal static partial class OpenAITranslate
     internal static bool IsReasoningModel(string? model) =>
         model?.StartsWith("gpt-4", StringComparison.Ordinal) != true;
 
-    public static async Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage
-        , string baseUrl = OpenAIUrl, string model = "gpt-6-luna", string? apiKey = null)
+    public static async Task<(string, TranslationMode?)> Translate(
+        Message message, string targetLanguage, string model,
+        string baseUrl = OpenAIUrl, string? apiKey = null)
     {
         apiKey ??= Service.configuration.OpenAI_API_Key;
 
@@ -75,28 +76,20 @@ internal static partial class OpenAITranslate
         try
         {
             using var doc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = doc.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString()?.Trim();
-
-            if (translated.IsNullOrWhitespace())
-                throw new Exception("Translation not found in the expected structure.");
+            var translated = RequireTranslatedText(
+                doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content"));
 
             if (translated == message.OriginalText)
-            {
-                Service.pluginLog.Warning("Message was not translated. Falling back to machine translate.");
-                return await MachineTranslate.Translate(message.OriginalText, targetLanguage);
-            }
+                return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
+                    "Message was not translated. Falling back to machine translate.");
 
             var translationMatch = TranslationSectionRegex().Match(translated);
             translated = translationMatch.Success ? translationMatch.Groups[1].Value.Trim() : translated;
 
             // LLM likely generated slop
-            if (translated.Split('\n').Length >= 4)
+            if (translated.AsSpan().Count('\n') >= 3)
             {
-                var trimmed = translated.Split("\n\n", 2)[0].Trim();  // take the first part and call it a day
+                var trimmed = translated.Split("\n\n", 2)[0].Trim();
                 if (!trimmed.IsNullOrWhitespace())
                     translated = trimmed;
             }
@@ -105,8 +98,8 @@ internal static partial class OpenAITranslate
         }
         catch (Exception ex)
         {
-            Service.pluginLog.Warning($"OpenAI Translate failed to translate. Falling back to machine translation.\n{ex.Message}");
-            return await MachineTranslate.Translate(message.OriginalText, targetLanguage);
+            return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
+                "OpenAI Translate failed to translate. Falling back to machine translation.", ex);
         }
     }
 
@@ -148,18 +141,19 @@ internal static partial class OpenAITranslate
             </context>
             """;
     }
-}
 
-internal static class OpenAICompatible
-{
-    public static Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage) =>
-        OpenAITranslate.Translate(message, targetLanguage,
-            Service.configuration.LLM_API_endpoint, Service.configuration.LLM_Model, Service.configuration.LLM_API_Key);
+    internal static string RequireTranslatedText(JsonElement textElement)
+    {
+        var translated = textElement.GetString()?.Trim();
+        if (translated.IsNullOrWhitespace())
+            throw new Exception("Translation not found in the expected structure.");
+        return translated;
+    }
 }
 
 internal static class LLMProxyTranslate
 {
-    private static readonly string? Cfv5 = ReadSecret("ChatTranslated.Resources.cfv5.secret").Replace("\n", string.Empty);
+    private static readonly string? Cfv5 = ReadSecret("ChatTranslated.Resources.cfv5.secret").Trim();
 
     private static string ReadSecret(string resourceName)
     {
@@ -169,41 +163,49 @@ internal static class LLMProxyTranslate
         return reader.ReadToEnd();
     }
 
+    // omit null; keep newest 1500 chars
+    private const int MaxProxyContextChars = 1500;
+
+    internal static string NormalizeProxyContext(string? context)
+    {
+        if (!Service.configuration.UseContext || string.IsNullOrWhiteSpace(context) || context == "null")
+            return "null";
+
+        if (context.Length <= MaxProxyContextChars)
+            return context;
+
+        var start = context.Length - MaxProxyContextChars;
+        var newline = context.IndexOf('\n', Math.Max(0, start - 1));
+        return newline >= 0 ? context[(newline + 1)..] : context[start..];
+    }
+
     public static async Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage)
     {
 #if DEBUG
-        string Cfv5 = Service.configuration.Proxy_API_Key;
+        var apiKey = Service.configuration.Proxy_API_Key;
 #else
-        if (string.IsNullOrEmpty(Cfv5))
-        {
-            Service.pluginLog.Warning("LLMProxy API key not found. Falling back to machine translate.");
-            return await MachineTranslate.Translate(message.OriginalText, targetLanguage);
-        }
+        var apiKey = Cfv5;
+        if (string.IsNullOrEmpty(apiKey))
+            return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
+                "LLMProxy API key not found. Falling back to machine translate.");
 #endif
-
-        if (!Service.configuration.UseContext) message.Context = "null";
-
-        var requestData = new { targetLanguage, message = message.OriginalText, context = message.Context };
-        using var request = new HttpRequestMessage(HttpMethod.Post, Service.configuration.Proxy_Url)
-        {
-            Content = new StringContent(JsonSerializer.Serialize(requestData), Encoding.UTF8, "application/json")
-        };
-        request.Headers.Add("x-api-key", Cfv5);
 
         try
         {
+            var context = NormalizeProxyContext(message.Context);
+            var requestData = new { targetLanguage, message = message.OriginalText, context };
+            using var request = new HttpRequestMessage(HttpMethod.Post, Service.configuration.Proxy_Url)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(requestData), Encoding.UTF8, "application/json")
+            };
+            request.Headers.TryAddWithoutValidation("x-api-key", apiKey);
+
             using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
 
-            var translated = jsonDoc.RootElement.GetProperty("translated").GetString()?.Trim();
-
-            if (translated.IsNullOrWhitespace())
-                throw new Exception("Translation not found in the expected structure.");
-
+            var translated = OpenAITranslate.RequireTranslatedText(jsonDoc.RootElement.GetProperty("translated"));
             if (translated == message.OriginalText)
-            {
-                Service.pluginLog.Warning("Message was not translated. Falling back to machine translate.");
-                return await MachineTranslate.Translate(message.OriginalText, targetLanguage);
-            }
+                return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
+                    "Message was not translated. Falling back to machine translate.");
 
             if (jsonDoc.RootElement.TryGetProperty("responseTime", out var responseTime))
                 Service.pluginLog.Info($"Request processed in: {responseTime}");
@@ -212,8 +214,16 @@ internal static class LLMProxyTranslate
         }
         catch (Exception ex)
         {
-            Service.pluginLog.Warning($"LLMProxy Translate failed to translate. Falling back to machine translate.\n{ex.Message}");
-            return await MachineTranslate.Translate(message.OriginalText, targetLanguage);
+            return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
+                "LLMProxy Translate failed to translate. Falling back to machine translate.", ex);
         }
     }
+}
+
+internal static class OpenAICompatible
+{
+    public static Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage) =>
+        OpenAITranslate.Translate(
+            message, targetLanguage, Service.configuration.LLM_Model,
+            Service.configuration.LLM_API_endpoint, Service.configuration.LLM_API_Key);
 }
