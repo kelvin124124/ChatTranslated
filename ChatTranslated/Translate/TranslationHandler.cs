@@ -117,7 +117,7 @@ internal static class TranslationHandler
     private static string CacheKey(string targetLanguage, string originalText) =>
         targetLanguage + "\0" + originalText;
 
-    public static async Task<Message> TranslateMessage(Message message, string? targetLanguage = null)
+    public static async Task TranslateMessage(Message message, string? targetLanguage = null)
     {
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
@@ -131,7 +131,7 @@ internal static class TranslationHandler
                 if (TryRefreshEntry(cacheKey, out var translation))
                 {
                     message.TranslatedContent = translation;
-                    return message;
+                    return;
                 }
             }
         }
@@ -163,7 +163,7 @@ internal static class TranslationHandler
             lock (TranslationCacheLock)
             {
                 // Another request may have cached the same text while this one translated.
-                if (TryRefreshEntry(cacheKey, out _)) return message;
+                if (TryRefreshEntry(cacheKey, out _)) return;
 
                 TranslationCache.Add(cacheKey, translatedText);
                 if (TranslationCache.Count > MAX_CACHE_SIZE)
@@ -172,7 +172,7 @@ internal static class TranslationHandler
             _ = Task.Run(SaveCache);
         }
 
-        return message;
+        return;
     }
 
     public static void ClearTranslationCache()

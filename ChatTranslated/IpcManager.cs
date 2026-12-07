@@ -15,20 +15,15 @@ public static class IpcManager
     public static void Register(IDalamudPluginInterface pi)
     {
         Unregister();
-
         CallGateTranslate = pi.GetIpcProvider<string, string?, string, Task<string>>("ChatTranslated.Translate");
         CallGateTranslate.RegisterFunc(IpcTranslateText);
     }
 
     private static async Task<string> IpcTranslateText(string originalText, string? context, string toLang)
     {
-        Message IpcMessage = new("IPC", MessageSource.Ipc, originalText)
-        {
-            Context = context
-        };
-
-        var translatedMessage = await TranslationHandler.TranslateMessage(IpcMessage, toLang);
-        return translatedMessage.TranslatedContent!;
+        var message = new Message("IPC", MessageSource.Ipc, originalText) { Context = context };
+        await TranslationHandler.TranslateMessage(message, toLang);
+        return message.TranslatedContent!;
     }
 
     public static void Unregister()
