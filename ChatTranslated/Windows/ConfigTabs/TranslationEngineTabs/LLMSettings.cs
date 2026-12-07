@@ -1,25 +1,27 @@
 using ChatTranslated.Localization;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 
 namespace ChatTranslated.Windows.ConfigTabs.TranslationEngineTabs;
 
 public static class LLMSettings
 {
+    private static readonly (string Label, short Value)[] Providers =
+    [
+        ("LLM Proxy", 0),
+        ("OpenAI", 1),
+        ("OpenAI-compatible API", 2),
+    ];
+
     public static void DrawContextSettings(Configuration configuration)
     {
-        bool _UseContext = configuration.UseContext;
-
-        if (ImGui.Checkbox(Resources.UseContext, ref _UseContext))
-        {
-            configuration.UseContext = _UseContext;
+        if (ImGui.Checkbox(Resources.UseContext, ref configuration.UseContext))
             configuration.Save();
-        }
 
         if (configuration.UseContext)
         {
-            ImGui.Indent(20);
-            ImGui.TextUnformatted(Resources.ChatContextExplanation);
-            ImGui.Unindent(20);
+            using (ImRaii.PushIndent(20))
+                ImGui.TextUnformatted(Resources.ChatContextExplanation);
         }
     }
 
@@ -27,26 +29,14 @@ public static class LLMSettings
     {
         ImGui.TextUnformatted(Resources.LLMProvider + ":");
         ImGui.SameLine();
-        int selectedProvider = configuration.LLM_Provider;
+        var selectedProvider = configuration.LLM_Provider;
+        var posX = ImGui.GetCursorPosX() + 20;
 
-        float posX = ImGui.GetCursorPosX() + 20;
-
-        ImGui.SetCursorPosX(posX);
-        if (ImGui.RadioButton("LLM Proxy", ref selectedProvider, 0))
+        foreach (var (label, value) in Providers)
         {
-            configuration.LLM_Provider = 0;
-            configuration.Save();
-        }
-        ImGui.SetCursorPosX(posX);
-        if (ImGui.RadioButton("OpenAI", ref selectedProvider, 1))
-        {
-            configuration.LLM_Provider = 1;
-            configuration.Save();
-        }
-        ImGui.SetCursorPosX(posX);
-        if (ImGui.RadioButton("OpenAI-compatible API", ref selectedProvider, 2))
-        {
-            configuration.LLM_Provider = 2;
+            ImGui.SetCursorPosX(posX);
+            if (!ImGui.RadioButton(label, ref selectedProvider, value)) continue;
+            configuration.LLM_Provider = value;
             configuration.Save();
         }
     }
