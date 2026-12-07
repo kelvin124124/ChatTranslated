@@ -27,50 +27,50 @@ internal static class LanguageDetector
     // Core languages shipped with the plugin
     private static readonly HashSet<string> ShippedIsoCodes = ["en", "ja", "de", "fr", "zh", "ko", "es"];
 
-    // display name, Lingua enum, ISO 639-1 code
-    public static readonly (string Name, Language Lang, string Iso)[] LanguageTable =
+    // display name, Lingua enum (ISO codes from LanguageInfo.IsoCode6391)
+    public static readonly (string Name, Language Lang)[] LanguageTable =
     [
-        ("English",               Language.English,    "en"),
-        ("Japanese",              Language.Japanese,   "ja"),
-        ("German",                Language.German,     "de"),
-        ("French",                Language.French,     "fr"),
-        ("Chinese (Simplified)",  Language.Chinese,    "zh"),
-        ("Chinese (Traditional)", Language.Chinese,    "zh"),
-        ("Korean",                Language.Korean,     "ko"),
-        ("Spanish",               Language.Spanish,    "es"),
-        ("Arabic",                Language.Arabic,     "ar"),
-        ("Bulgarian",             Language.Bulgarian,  "bg"),
-        ("Czech",                 Language.Czech,      "cs"),
-        ("Danish",                Language.Danish,     "da"),
-        ("Dutch",                 Language.Dutch,      "nl"),
-        ("Estonian",              Language.Estonian,   "et"),
-        ("Finnish",               Language.Finnish,    "fi"),
-        ("Greek",                 Language.Greek,      "el"),
-        ("Hungarian",             Language.Hungarian,  "hu"),
-        ("Indonesian",            Language.Indonesian, "id"),
-        ("Italian",               Language.Italian,    "it"),
-        ("Latvian",               Language.Latvian,    "lv"),
-        ("Lithuanian",            Language.Lithuanian, "lt"),
-        ("Norwegian Bokmal",      Language.Bokmal,     "nb"),
-        ("Polish",                Language.Polish,     "pl"),
-        ("Portuguese",            Language.Portuguese, "pt"),
-        ("Romanian",              Language.Romanian,   "ro"),
-        ("Russian",               Language.Russian,    "ru"),
-        ("Slovak",                Language.Slovak,     "sk"),
-        ("Slovenian",             Language.Slovene,    "sl"),
-        ("Swedish",               Language.Swedish,    "sv"),
-        ("Turkish",               Language.Turkish,    "tr"),
-        ("Ukrainian",             Language.Ukrainian,  "uk"),
+        ("English",               Language.English),
+        ("Japanese",              Language.Japanese),
+        ("German",                Language.German),
+        ("French",                Language.French),
+        ("Chinese (Simplified)",  Language.Chinese),
+        ("Chinese (Traditional)", Language.Chinese),
+        ("Korean",                Language.Korean),
+        ("Spanish",               Language.Spanish),
+        ("Arabic",                Language.Arabic),
+        ("Bulgarian",             Language.Bulgarian),
+        ("Czech",                 Language.Czech),
+        ("Danish",                Language.Danish),
+        ("Dutch",                 Language.Dutch),
+        ("Estonian",              Language.Estonian),
+        ("Finnish",               Language.Finnish),
+        ("Greek",                 Language.Greek),
+        ("Hungarian",             Language.Hungarian),
+        ("Indonesian",            Language.Indonesian),
+        ("Italian",               Language.Italian),
+        ("Latvian",               Language.Latvian),
+        ("Lithuanian",            Language.Lithuanian),
+        ("Norwegian Bokmal",      Language.Bokmal),
+        ("Polish",                Language.Polish),
+        ("Portuguese",            Language.Portuguese),
+        ("Romanian",              Language.Romanian),
+        ("Russian",               Language.Russian),
+        ("Slovak",                Language.Slovak),
+        ("Slovenian",             Language.Slovene),
+        ("Swedish",               Language.Swedish),
+        ("Turkish",               Language.Turkish),
+        ("Ukrainian",             Language.Ukrainian),
     ];
+
+    private static string IsoOf(Language language) =>
+        LanguageInfo.IsoCode6391(language).ToString().ToLowerInvariant();
 
     internal static readonly Dictionary<string, Language> NameToLingua =
         LanguageTable.ToDictionary(e => e.Name, e => e.Lang);
 
     internal static readonly Dictionary<string, string> NameToIsoCode =
-        LanguageTable.ToDictionary(e => e.Name, e => e.Iso);
-
-    private static readonly Dictionary<Language, string> LinguaToIso =
-        LanguageTable.GroupBy(e => e.Lang).ToDictionary(g => g.Key, g => g.First().Iso);
+        LanguageTable.ToDictionary(e => e.Name, e => IsoOf(e.Lang));
 
     private static readonly Dictionary<XivChatType, (int Tick, string? Iso)> _lastChannelDetection = [];
 
@@ -83,22 +83,19 @@ internal static class LanguageDetector
 
         var top = detector.ComputeLanguageConfidenceValues(text).FirstOrDefault();
         if (top.Key == Language.Unknown) return (0.0, null);
-        LinguaToIso.TryGetValue(top.Key, out var iso);
-        return (top.Value, iso);
+        return (top.Value, IsoOf(top.Key));
     }
 
-    internal static readonly Dictionary<string, List<string>> IsoToNames =
-        LanguageTable.GroupBy(e => e.Iso).ToDictionary(g => g.Key, g => g.Select(e => e.Name).ToList());
+    internal static readonly ILookup<string, string> IsoToNames =
+        LanguageTable.ToLookup(e => IsoOf(e.Lang), e => e.Name);
 
     internal static bool IsKnownIsoCode(string? isoCode) =>
         isoCode != null
-        && IsoToNames.TryGetValue(isoCode, out var names)
-        && names.Exists(Service.configuration.KnownLanguages.Contains);
+        && IsoToNames[isoCode].Any(Service.configuration.KnownLanguages.Contains);
 
     internal static bool IsSourceLanguageIsoCode(string? isoCode) =>
         isoCode != null
-        && IsoToNames.TryGetValue(isoCode, out var names)
-        && names.Exists(Service.configuration.SelectedSourceLanguages.Contains);
+        && IsoToNames[isoCode].Any(Service.configuration.SelectedSourceLanguages.Contains);
 
     internal static bool IsTargetIsoCode(string? isoCode) =>
         isoCode != null
@@ -125,8 +122,7 @@ internal static class LanguageDetector
             return true;
         }
 
-        LinguaToIso.TryGetValue(top, out var iso);
-        bool isKnown = IsKnownIsoCode(iso);
+        bool isKnown = IsKnownIsoCode(IsoOf(top));
         Service.pluginLog.Debug($"{text}\n → Lingua: {top}, known: {isKnown}");
         return isKnown;
     }
@@ -192,18 +188,21 @@ internal static class LanguageDetector
             var config = Service.configuration;
             var languageSet = new HashSet<Language>();
 
-            // Add user's known languages
-            foreach (var langName in config.KnownLanguages)
+            // Inclusive: source langs; Exclusive: known langs
+            var selectedNames = config.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
+                ? config.SelectedSourceLanguages
+                : config.KnownLanguages;
+
+            foreach (var langName in selectedNames)
                 if (NameToLingua.TryGetValue(langName, out var linguaLang))
                     languageSet.Add(linguaLang);
 
             // Always include core shipped languages
             foreach (var entry in LanguageTable)
-                if (ShippedIsoCodes.Contains(entry.Iso))
+                if (ShippedIsoCodes.Contains(IsoOf(entry.Lang)))
                     languageSet.Add(entry.Lang);
 
-            // Download any missing models
-            await DownloadMissingModelsAsync(config.KnownLanguages).ConfigureAwait(false);
+            await DownloadMissingModelsAsync(selectedNames).ConfigureAwait(false);
 
             lock (_buildLock)
             {
@@ -237,7 +236,8 @@ internal static class LanguageDetector
                 continue;
 
             var langDir = Path.Combine(modelsDir, isoCode);
-            if (Directory.Exists(langDir) && Directory.EnumerateFiles(langDir).Any())
+            // require full ngram set (partial download can leave one file)
+            if (NgramFiles.All(f => File.Exists(Path.Combine(langDir, f))))
                 continue;
 
             await DownloadLanguageModelAsync(isoCode, langDir);
@@ -256,10 +256,6 @@ internal static class LanguageDetector
 
             try
             {
-                using var response = await TranslationHandler.HttpClient.GetAsync(url);
-                if (!response.IsSuccessStatusCode)
-                    continue;
-
                 var bytes = await response.Content.ReadAsByteArrayAsync();
                 await File.WriteAllBytesAsync(filePath, bytes);
             }
