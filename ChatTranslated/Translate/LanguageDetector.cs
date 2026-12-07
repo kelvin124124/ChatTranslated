@@ -256,7 +256,7 @@ internal static class LanguageDetector
 
             try
             {
-                var bytes = await response.Content.ReadAsByteArrayAsync();
+                var bytes = await TranslationHandler.HttpClient.GetByteArrayAsync(url);
                 await File.WriteAllBytesAsync(filePath, bytes);
             }
             catch (HttpRequestException ex)
