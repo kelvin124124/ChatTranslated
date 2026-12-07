@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,32 +31,32 @@ internal static partial class FormattedText
 
         foreach (var (segText, highlighted) in Parse(text))
         {
-            uint color = highlighted ? accent : disabled;
-            foreach (var token in TokenRegex().Matches(segText).Select(m => m.Value))
+            using (ImRaii.PushColor(ImGuiCol.Text, highlighted ? accent : disabled))
             {
-                float w = ImGui.CalcTextSize(token).X;
-
-                if (!firstOnLine && x + w > maxWidth)
+                foreach (var token in TokenRegex().Matches(segText).Select(m => m.Value))
                 {
-                    x = 0;
-                    firstOnLine = true;
-                    if (string.IsNullOrWhiteSpace(token)) continue;
-                }
+                    float w = ImGui.CalcTextSize(token).X;
 
-                if (!firstOnLine) ImGui.SameLine(0, 0);
-                ImGui.PushStyleColor(ImGuiCol.Text, color);
-                ImGui.TextUnformatted(token);
-                ImGui.PopStyleColor();
+                    if (!firstOnLine && x + w > maxWidth)
+                    {
+                        x = 0;
+                        firstOnLine = true;
+                        if (string.IsNullOrWhiteSpace(token)) continue;
+                    }
 
-                if (token.Contains('\n'))
-                {
-                    x = 0;
-                    firstOnLine = true;
-                }
-                else
-                {
-                    x += w;
-                    firstOnLine = false;
+                    if (!firstOnLine) ImGui.SameLine(0, 0);
+                    ImGui.TextUnformatted(token);
+
+                    if (token.Contains('\n'))
+                    {
+                        x = 0;
+                        firstOnLine = true;
+                    }
+                    else
+                    {
+                        x += w;
+                        firstOnLine = false;
+                    }
                 }
             }
         }
