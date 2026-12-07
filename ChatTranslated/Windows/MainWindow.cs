@@ -4,6 +4,7 @@ using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using ChatTranslated.Windows.ConfigTabs;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using System;
@@ -26,13 +27,13 @@ public partial class MainWindow : Window
     internal string inputText = "";
     private string translatedText = "";
     private string reverseTranslatedText = "";
-    private float lastOutputFieldWidth = 0;
+    private float lastOutputFieldWidth;
     private int lastContentLength = -1;
 
-    [GeneratedRegex(@"(\p{IsCJKUnifiedIdeographs}|[^\x00-\x7F]|\w+|\s+|[^\w\s])")]
+    [GeneratedRegex(@"[^\x00-\x7F]|\w+|\s+|.")]
     private static partial Regex WordRegex();
 
-    public MainWindow(Plugin plugin) : base("ChatTranslated", ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
+    public MainWindow() : base("ChatTranslated", ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)
     {
         Size = new Vector2(360, 220);
         SizeCondition = ImGuiCond.FirstUseEver;
@@ -47,43 +48,39 @@ public partial class MainWindow : Window
 
     private void DrawOutputField(float scale)
     {
-        ImGui.BeginChild("outputField", new Vector2(-1, -68 * scale), false);
-
-        float outputFieldWidth = ImGui.GetContentRegionAvail().X;
-
-        string? contentToWrap = null;
-        lock (sbLock)
+        using (ImRaii.Child("outputField", new Vector2(-1, -68 * scale)))
         {
-            // The history only grows, so its length identifies the last rendered snapshot.
-            if (sb.Length != lastContentLength || Math.Abs(outputFieldWidth - lastOutputFieldWidth) > 0.1f)
+            float outputFieldWidth = ImGui.GetContentRegionAvail().X;
+
+            string? contentToWrap = null;
+            lock (sbLock)
             {
-                contentToWrap = sb.ToString();
-                lastContentLength = sb.Length;
-                lastOutputFieldWidth = outputFieldWidth;
+                // The history only grows, so its length identifies the last rendered snapshot.
+                if (sb.Length != lastContentLength || Math.Abs(outputFieldWidth - lastOutputFieldWidth) > 0.1f)
+                {
+                    contentToWrap = sb.ToString();
+                    lastContentLength = sb.Length;
+                    lastOutputFieldWidth = outputFieldWidth;
+                }
             }
-        }
 
-        if (contentToWrap != null)
-        {
-            outputText = contentToWrap;
-            AddSoftReturnsToText(ref outputText, outputFieldWidth);
-        }
+            if (contentToWrap != null)
+                outputText = AddSoftReturnsToText(contentToWrap, outputFieldWidth);
 
-        int bufferSize = Math.Max(outputText.Length + 4096, 8192);
-        ImGui.InputTextMultiline("##ChatTranslated_MainWindow_output", ref outputText, bufferSize, new Vector2(-1, -1), ImGuiInputTextFlags.ReadOnly);
-        ImGui.EndChild();
-        ImGui.Separator();
+            int bufferSize = Math.Max(outputText.Length + 4096, 8192);
+            ImGui.InputTextMultiline("##ChatTranslated_MainWindow_output", ref outputText, bufferSize, new Vector2(-1, -1), ImGuiInputTextFlags.ReadOnly);
+            bool outputFocused = ImGui.IsItemActive() || ImGui.IsItemFocused();
 
-        if (ImGui.IsKeyPressed(ImGuiKey.C) && (ImGui.GetIO().KeyCtrl || ImGui.GetIO().KeySuper))
-        {
-            Task.Run(() =>
+            // soft-return cleanup for copies from this output field
+            if (outputFocused && ImGui.IsKeyPressed(ImGuiKey.C) && (ImGui.GetIO().KeyCtrl || ImGui.GetIO().KeySuper))
             {
                 string clipboardText = ImGui.GetClipboardText();
                 string cleanedText = RemoveSoftReturns(clipboardText);
                 if (clipboardText != cleanedText)
                     ImGui.SetClipboardText(cleanedText);
-            });
+            }
         }
+        ImGui.Separator();
     }
 
     private void DrawInputField(float scale)
@@ -95,12 +92,11 @@ public partial class MainWindow : Window
             Service.configuration.SelectedMainWindowTargetLanguage = languages[0];
             Service.configuration.Save();
         }
-        string[] localizedLangs = [.. languages.Select(l => Resources.ResourceManager.GetString(l, Resources.Culture) ?? l)];
+        string[] localizedLangs = [.. languages.Select(l => Loc.T(l))];
         ImGui.SetNextItemWidth(140 * scale);
         if (ImGui.Combo("##LanguageCombo", ref langIndex, localizedLangs, 7))
         {
             Service.configuration.SelectedMainWindowTargetLanguage = languages[langIndex];
-            TranslationHandler.ClearTranslationCache();
             Service.configuration.Save();
         }
         ImGui.SameLine();
@@ -111,7 +107,7 @@ public partial class MainWindow : Window
         {
             if (!string.IsNullOrWhiteSpace(inputText))
             {
-                var message = new Message(null!, MessageSource.MainWindow, inputText) { Context = "null" };
+                var message = new Message("", MessageSource.MainWindow, inputText) { Context = "null" };
                 _ = ProcessInputAsync(message);
                 inputText = "";
             }
@@ -138,18 +134,10 @@ public partial class MainWindow : Window
     {
         try
         {
-            var translatedMessage = await TranslationHandler.TranslateMessage(message, Service.configuration.SelectedMainWindowTargetLanguage);
+            await TranslationHandler.TranslateMessage(message, Service.configuration.SelectedMainWindowTargetLanguage);
+            translatedText = message.TranslatedContent!;
 
-            if (translatedMessage.TranslatedContent == null)
-            {
-                translatedText = Resources.Main_Window_Translation_Failed;
-                reverseTranslatedText = "";
-                return;
-            }
-
-            translatedText = translatedMessage.TranslatedContent;
-
-            var (reverseText, _) = await MachineTranslate.Translate(translatedMessage.TranslatedContent, Service.configuration.SelectedPluginLanguage);
+            var (reverseText, _) = await MachineTranslate.Translate(translatedText, Service.configuration.SelectedPluginLanguage);
             reverseTranslatedText = reverseText;
         }
         catch (Exception ex)
@@ -168,16 +156,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void AddSoftReturnsToText(ref string str, float multilineWidth)
-    {
-        var sb = new StringBuilder();
-        foreach (var line in str.Split('\n'))
-        {
-            if (sb.Length > 0) sb.AppendLine();
-            sb.Append(WrapLine(line, multilineWidth));
-        }
-        str = sb.ToString();
-    }
+    private static string AddSoftReturnsToText(string str, float multilineWidth) =>
+        string.Join(Environment.NewLine, str.Split('\n').Select(line => WrapLine(line, multilineWidth)));
 
     private static string WrapLine(string line, float multilineWidth)
     {
