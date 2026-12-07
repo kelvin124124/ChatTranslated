@@ -30,7 +30,8 @@ internal static class TranslationHandler
     {
         using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+        return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
     }
 
     private const int MAX_CACHE_SIZE = 120;
