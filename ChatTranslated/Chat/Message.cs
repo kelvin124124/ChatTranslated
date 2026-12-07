@@ -2,11 +2,9 @@ using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using System.Text;
-using System.Text.RegularExpressions;
-
 namespace ChatTranslated.Chat;
 
-public partial class Message(string sender, MessageSource source, SeString originalContent, XivChatType type)
+public class Message(string sender, MessageSource source, SeString originalContent, XivChatType type)
 {
     public string Sender { get; } = sender;
     public MessageSource Source { get; } = source;
@@ -18,7 +16,7 @@ public partial class Message(string sender, MessageSource source, SeString origi
     public string OriginalText => originalText ??= OriginalContent.TextValue;
 
     private string? cleanedContent;
-    public string CleanedContent => cleanedContent ??= Sanitize(ExtractText(OriginalContent));
+    public string CleanedContent => cleanedContent ??= PrivateUse.ToReplacementChar(ExtractText(OriginalContent));
 
     // translation state
     public string? TranslatedContent { get; set; }
@@ -31,37 +29,27 @@ public partial class Message(string sender, MessageSource source, SeString origi
     private static string ExtractText(SeString seString)
     {
         var sb = new StringBuilder();
-        bool inLink = false;
-        for (int i = 0; i < seString.Payloads.Count; i++)
+        var inLink = false;
+        foreach (var payload in seString.Payloads)
         {
-            switch (seString.Payloads[i])
+            switch (payload)
             {
                 case TextPayload textPayload when !inLink:
                     sb.Append(textPayload.Text);
                     break;
-                case PlayerPayload:
-                case ItemPayload:
-                case QuestPayload:
-                case MapLinkPayload:
-                case StatusPayload:
-                case PartyFinderPayload:
+                case PlayerPayload or ItemPayload or QuestPayload or MapLinkPayload or StatusPayload or PartyFinderPayload:
                     inLink = true;
                     break;
-                case RawPayload when inLink: // link terminator (0x27 0x03)
+                case RawPayload: // link terminator (0x27 0x03)
                     inLink = false;
                     break;
                 case AutoTranslatePayload:
-                    i += 2; // self-contained, no link terminator
+                    // self-contained, no link terminator
                     break;
             }
         }
         return sb.ToString();
     }
-
-    private static string Sanitize(string input) => SpecialCharacterRegex().Replace(input, "\uFFFD");
-
-    [GeneratedRegex(@"[\uE000-\uF8FF]+")]
-    private static partial Regex SpecialCharacterRegex();
 }
 
 public enum MessageSource
