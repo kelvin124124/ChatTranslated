@@ -219,11 +219,3 @@ internal static class LLMProxyTranslate
         }
     }
 }
-
-internal static class OpenAICompatible
-{
-    public static Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage) =>
-        OpenAITranslate.Translate(
-            message, targetLanguage, Service.configuration.LLM_Model,
-            Service.configuration.LLM_API_endpoint, Service.configuration.LLM_API_Key);
-}

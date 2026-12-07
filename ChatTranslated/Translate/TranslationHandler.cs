@@ -138,16 +138,18 @@ internal static class TranslationHandler
 
         var (translatedText, mode) = Service.configuration.UseCustomLanguage
             ? await MachineTranslate.Translate(message.OriginalText, targetLanguage)
-            : Service.configuration.SelectedTranslationEngine switch
+            : (Service.configuration.SelectedTranslationEngine, Service.configuration.LLM_Provider) switch
             {
-                Configuration.TranslationEngine.DeepL => await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
-                Configuration.TranslationEngine.LLM => Service.configuration.LLM_Provider switch
-                {
-                    0 => await LLMProxyTranslate.Translate(message, targetLanguage),
-                    1 => await OpenAITranslate.Translate(message, targetLanguage, model: Service.configuration.OpenAI_Model),
-                    2 => await OpenAICompatible.Translate(message, targetLanguage),
-                    _ => (message.OriginalText, null)
-                },
+                (Configuration.TranslationEngine.DeepL, _) =>
+                    await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
+                (Configuration.TranslationEngine.LLM, 0) =>
+                    await LLMProxyTranslate.Translate(message, targetLanguage),
+                (Configuration.TranslationEngine.LLM, 1) =>
+                    await OpenAITranslate.Translate(message, targetLanguage, Service.configuration.OpenAI_Model),
+                (Configuration.TranslationEngine.LLM, 2) =>
+                    await OpenAITranslate.Translate(
+                        message, targetLanguage, Service.configuration.LLM_Model,
+                        Service.configuration.LLM_API_endpoint, Service.configuration.LLM_API_Key),
                 _ => (message.OriginalText, null)
             };
 
@@ -171,8 +173,6 @@ internal static class TranslationHandler
             }
             _ = Task.Run(SaveCache);
         }
-
-        return;
     }
 
     public static void ClearTranslationCache()
