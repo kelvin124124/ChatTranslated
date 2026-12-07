@@ -2,6 +2,7 @@ using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using System.Text;
+
 namespace ChatTranslated.Chat;
 
 public class Message(string sender, MessageSource source, SeString originalContent, XivChatType type)
@@ -12,11 +13,9 @@ public class Message(string sender, MessageSource source, SeString originalConte
     public XivChatType Type { get; } = type;
 
     // text accessors
-    private string? originalText;
-    public string OriginalText => originalText ??= OriginalContent.TextValue;
+    public string OriginalText => field ??= OriginalContent.TextValue;
 
-    private string? cleanedContent;
-    public string CleanedContent => cleanedContent ??= PrivateUse.ToReplacementChar(ExtractText(OriginalContent));
+    public string CleanedContent => field ??= PrivateUse.ToReplacementChar(ExtractText(OriginalContent));
 
     // translation state
     public string? TranslatedContent { get; set; }
@@ -24,7 +23,7 @@ public class Message(string sender, MessageSource source, SeString originalConte
     public string? Context { get; set; }
 
     public Message(string sender, MessageSource source, string input)
-        : this(sender, source, new SeString(new TextPayload(input)), XivChatType.Say) { }
+        : this(sender, source, input, XivChatType.Say) { }
 
     private static string ExtractText(SeString seString)
     {
