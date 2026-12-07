@@ -10,4 +10,5 @@ ChatTranslated.Tests/
 
 *.user
 CLAUDE.md
-AGENTS.md
+
+# AGENTS.md is tracked (architecture guide for agents)
