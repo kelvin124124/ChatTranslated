@@ -17,57 +17,49 @@ namespace ChatTranslated.Chat;
 
 internal partial class ChatHandler
 {
-
-    public ChatHandler()
-    {
-        Service.chatGui.ChatMessage += OnChatMessage;
-    }
+    public ChatHandler() => Service.chatGui.ChatMessage += OnChatMessage;
 
     public void Dispose() => Service.chatGui.ChatMessage -= OnChatMessage;
 
-    private void OnChatMessage(IHandleableChatMessage message)
+    private async void OnChatMessage(IHandleableChatMessage message)
     {
         if (message.IsHandled) return;
-        HandleChatMessage(message.LogKind, message.Sender, message.Message);
-    }
 
-    private async void HandleChatMessage(XivChatType type, SeString sender, SeString message)
-    {
+        var type = message.LogKind;
+        var sender = message.Sender;
+        var content = message.Message;
+
         try
         {
-            if (!Service.configuration.Enabled || sender.TextValue.Contains("[CT]") || !Service.configuration.SelectedChatTypes.Contains(type))
+            if (!Service.configuration.Enabled
+                || sender.TextValue.Contains("[CT]")
+                || !Service.configuration.SelectedChatTypes.Contains(type))
                 return;
 
             if (!Service.configuration.EnabledInDuty && Service.condition[ConditionFlag.BoundByDuty])
                 return;
 
-            var playerPayload = sender.Payloads.OfType<PlayerPayload>().FirstOrDefault();
-            string playerName = playerPayload?.PlayerName ?? sender.ToString();
-            string localPlayerName = Service.playerState.CharacterName.ToString();
-            if (type == XivChatType.TellOutgoing)
-                playerName = localPlayerName;
+            var localPlayerName = Service.playerState.CharacterName.ToString();
+            var playerName = type == XivChatType.TellOutgoing
+                ? localPlayerName
+                : sender.Payloads.OfType<PlayerPayload>().FirstOrDefault()?.PlayerName ?? sender.ToString();
+            var isOwnMessage = !string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName);
 
-            if (!string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName))
+            var chatMessage = new Message(playerName, MessageSource.Chat, content, type);
+
+            if (isOwnMessage || IsFilteredMessage(playerName, chatMessage.CleanedContent))
             {
-                Service.mainWindow.PrintToOutput($"{playerName}: {message.TextValue}");
-                return;
-            }
-
-            var chatMessage = new Message(playerName, MessageSource.Chat, message, type);
-
-            if (IsFilteredMessage(playerName, chatMessage.CleanedContent))
-            {
-                Service.mainWindow.PrintToOutput($"{playerName}: {message.TextValue}");
+                Service.mainWindow.PrintToOutput($"{playerName}: {content.TextValue}");
                 return;
             }
 
             if (PhraseFilter.TryFilter(chatMessage, out var detectedIso))
                 return;
 
-            string? iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
+            var iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
 
-            bool shouldTranslate = iso != null
-                && LanguageDetector.IsoToNames.ContainsKey(iso)
+            var shouldTranslate = iso != null
+                && LanguageDetector.IsoToNames.Contains(iso)
                 && !LanguageDetector.IsTargetIsoCode(iso)
                 && (Service.configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
                     ? LanguageDetector.IsSourceLanguageIsoCode(iso)
@@ -79,8 +71,16 @@ internal partial class ChatHandler
                 return;
             }
 
-            chatMessage.Context = GetChatMessageContext();
-            await TranslationHandler.TranslateMessage(chatMessage);
+            if (chatMessage.TranslatedContent == null)
+            {
+                // LLM context only; chat panel must be read on the framework thread.
+                if (Service.configuration.UseContext
+                    && !Service.configuration.UseCustomLanguage
+                    && Service.configuration.SelectedTranslationEngine == Configuration.TranslationEngine.LLM)
+                    chatMessage.Context = await Service.framework.RunOnFrameworkThread(GetChatMessageContext);
+                await TranslationHandler.TranslateMessage(chatMessage);
+            }
+
             OutputMessage(chatMessage);
         }
         catch (Exception ex)
@@ -118,67 +118,40 @@ internal partial class ChatHandler
     private bool IsFilteredMessage(string sender, string message)
     {
         var trimmed = message.Trim();
-        bool isMacro = IsMacroMessage(sender);
-
-        if (trimmed.Length < 2)
-        {
-            Service.pluginLog.Debug("Filtered: short/empty.");
-            return true;
-        }
-        if (!HasTranslatableContentRegex().IsMatch(trimmed))
-        {
-            Service.pluginLog.Debug("Filtered: no translatable content.");
-            return true;
-        }
-        if (PureLinkRegex().IsMatch(trimmed))
-        {
-            Service.pluginLog.Debug("Filtered: pure link.");
-            return true;
-        }
-        if (SoundMacroRegex().IsMatch(trimmed))
-        {
-            Service.pluginLog.Debug("Filtered: sound macro.");
-            return true;
-        }
-        if (isMacro)
-        {
-            Service.pluginLog.Debug("Filtered: macro spam.");
-            return true;
-        }
-
-        return false;
+        return trimmed.Length < 2
+            || !HasTranslatableContentRegex().IsMatch(trimmed)
+            || PureLinkRegex().IsMatch(trimmed)
+            || SoundMacroRegex().IsMatch(trimmed)
+            || IsMacroMessage(sender);
     }
 
     private bool IsMacroMessage(string playerName)
     {
-        int now = Environment.TickCount;
+        var now = Environment.TickCount;
 
         if (lastMessageTime.Count > 20)
         {
-            var keysToRemove = lastMessageTime
-                .Where(kv => now - kv.Value > 3000) // 3s
-                .Select(kv => kv.Key)
-                .ToList();
-
-            foreach (var key in keysToRemove)
-                lastMessageTime.Remove(key);
+            foreach (var (sender, tick) in lastMessageTime)
+            {
+                if (now - tick > 3000)
+                    lastMessageTime.Remove(sender);
+            }
         }
 
-        bool isMacro = lastMessageTime.TryGetValue(playerName, out int lastMsgTime) && now - lastMsgTime < 650;
+        var isMacro = lastMessageTime.TryGetValue(playerName, out var lastMsgTime) && now - lastMsgTime < 650;
         lastMessageTime[playerName] = now;
         return isMacro;
     }
 
     internal static void OutputMessage(Message chatMessage)
     {
-        if (PhraseFilter.Normalize(chatMessage.OriginalText) == PhraseFilter.Normalize(chatMessage.TranslatedContent!)
-            && chatMessage.Source != MessageSource.MainWindow) // no need to output if translation is the same
+        if (PhraseFilter.Normalize(chatMessage.OriginalText) == PhraseFilter.Normalize(chatMessage.TranslatedContent!))
         {
             Service.pluginLog.Info("Translation is the same as original. Skipping output.");
             return;
         }
 
-        string outputStr = Service.configuration.ChatIntegration_HideOriginal
+        var outputStr = Service.configuration.ChatIntegration_HideOriginal
             ? chatMessage.TranslatedContent!
             : $"{chatMessage.OriginalText} || {chatMessage.TranslatedContent}";
 
@@ -197,16 +170,16 @@ internal partial class ChatHandler
     {
         try
         {
-            var panel = Service.gameGui.GetAddonByName($"ChatLogPanel_{GetActiveChatLogPanel()}");
-            if (panel == 0) return string.Empty;
+            var chatLog = Service.gameGui.GetAddonByName<AddonChatLog>("ChatLog");
+            var panel = chatLog == null
+                ? null
+                : Service.gameGui.GetAddonByName<AddonChatLogPanel>($"ChatLogPanel_{chatLog->TabIndex}");
+            if (panel == null) return string.Empty;
 
-            var payloads = SeString.Parse((byte*)((AddonChatLogPanel*)panel.Address)->ChatText->GetText()).Payloads;
+            var payloads = SeString.Parse((byte*)panel->ChatText->GetText()).Payloads;
 
-            // The panel renders each message as plain text — sender names and links already
-            // appear once as TextPayloads. Messages are separated by '\r'; long ones are
-            // soft-wrapped with a NewLinePayload followed by indent padding to strip.
             var sb = new StringBuilder();
-            bool afterWrap = false;
+            var afterWrap = false;
             foreach (var payload in payloads)
             {
                 switch (payload)
@@ -214,7 +187,6 @@ internal partial class ChatHandler
                     case NewLinePayload:
                         afterWrap = true;
                         break;
-                    // Tag interactive links; their display name/coords follow as the next TextPayload.
                     case ItemPayload:
                         sb.Append("[Item] ");
                         break;
@@ -234,7 +206,7 @@ internal partial class ChatHandler
                 }
             }
 
-            var lines = PrivateUseRegex().Replace(sb.ToString(), string.Empty)
+            var lines = PrivateUse.Strip(sb.ToString())
                 .Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var context = string.Join('\n', lines.TakeLast(MaxContextLines).Select(CollapseOwnEcho));
 
@@ -250,8 +222,6 @@ internal partial class ChatHandler
         }
     }
 
-    // Our own translations are echoed back as "[CT] Sender: original || translated";
-    // keep only the translation so context isn't bloated with duplicated originals.
     private static string CollapseOwnEcho(string line)
     {
         if (!line.StartsWith("[CT] ", StringComparison.Ordinal)) return line;
@@ -260,12 +230,4 @@ internal partial class ChatHandler
         return colon >= 0 && sep > colon ? $"{line[..colon]}: {line[(sep + 4)..]}" : line;
     }
 
-    [GeneratedRegex(@"[\uE000-\uF8FF]+")]
-    private static partial Regex PrivateUseRegex();
-
-    public unsafe nint GetActiveChatLogPanel()
-    {
-        var addon = (AddonChatLog*)Service.gameGui.GetAddonByName("ChatLog").Address;
-        return addon == null ? 0 : addon->TabIndex;
-    }
 }
