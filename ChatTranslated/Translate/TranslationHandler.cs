@@ -34,6 +34,13 @@ internal static class TranslationHandler
         return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
     }
 
+    internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(
+        string text, string targetLanguage, string label, Exception? ex = null)
+    {
+        Service.pluginLog.Warning(ex == null ? label : label + "\n" + ex.Message);
+        return MachineTranslate.Translate(text, targetLanguage);
+    }
+
     private const int MAX_CACHE_SIZE = 120;
 
     // Oldest entry first. Moving a hit costs at most 119 shifts.
