@@ -58,8 +58,9 @@ internal static class TranslationHandler
                 TranslationCache.Clear();
                 foreach (var pair in entries.TakeLast(MAX_CACHE_SIZE))
                 {
-                    if (pair.Length == 2)
-                        TranslationCache.TryAdd(pair[0], pair[1]);
+                    // language\0text; drop legacy text-only keys
+                    if (pair is [var key, var translation] && key.Contains('\0'))
+                        TranslationCache.TryAdd(key, translation);
                 }
                 Service.pluginLog.Information($"[TranslationHandler] Loaded {TranslationCache.Count} cache entries.");
             }
@@ -77,9 +78,8 @@ internal static class TranslationHandler
             lock (TranslationCacheLock)
             {
                 var path = CacheFilePath;
-                var directory = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 var entries = TranslationCache.Select(pair => new[] { pair.Key, pair.Value });
-                var tempPath = Path.Combine(directory.FullName, Path.GetRandomFileName());
+                var tempPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
                 try
                 {
                     File.WriteAllText(tempPath, JsonSerializer.Serialize(entries));
@@ -105,17 +105,22 @@ internal static class TranslationHandler
         return true;
     }
 
+    // language-scoped so IPC/chat do not share hits across languages
+    private static string CacheKey(string targetLanguage, string originalText) =>
+        targetLanguage + "\0" + originalText;
+
     public static async Task<Message> TranslateMessage(Message message, string? targetLanguage = null)
     {
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
         var cacheEnabled = Service.configuration.EnableTranslationCache;
+        var cacheKey = CacheKey(targetLanguage, message.OriginalText);
 
         if (cacheEnabled)
         {
             lock (TranslationCacheLock)
             {
-                if (TryRefreshEntry(message.OriginalText, out var translation))
+                if (TryRefreshEntry(cacheKey, out var translation))
                 {
                     message.TranslatedContent = translation;
                     return message;
@@ -150,9 +155,9 @@ internal static class TranslationHandler
             lock (TranslationCacheLock)
             {
                 // Another request may have cached the same text while this one translated.
-                if (TryRefreshEntry(message.OriginalText, out _)) return message;
+                if (TryRefreshEntry(cacheKey, out _)) return message;
 
-                TranslationCache.Add(message.OriginalText, translatedText);
+                TranslationCache.Add(cacheKey, translatedText);
                 if (TranslationCache.Count > MAX_CACHE_SIZE)
                     TranslationCache.RemoveAt(0);
             }
