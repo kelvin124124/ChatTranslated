@@ -16,6 +16,11 @@ public class TranslationModeTab
         ImGui.Separator();
         ImGui.Spacing();
 
+        DrawEngineSettings(configuration);
+    }
+
+    internal static void DrawEngineSettings(Configuration configuration)
+    {
         switch (configuration.SelectedTranslationEngine)
         {
             case Configuration.TranslationEngine.DeepL:
@@ -73,7 +78,7 @@ public class TranslationModeTab
             ImGui.SetTooltip("Remove all cached translations.");
     }
 
-    internal static void DrawLLMConfiguration(Configuration configuration)
+    private static void DrawLLMConfiguration(Configuration configuration)
     {
         LLMSettings.DrawContextSettings(configuration);
 

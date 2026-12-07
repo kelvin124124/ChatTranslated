@@ -12,14 +12,7 @@ namespace ChatTranslated.Windows.ConfigTabs;
 public class LanguagesTab
 {
     internal static readonly string[] SupportedLanguages =
-    ["English", "Japanese", "German", "French",
-        "Chinese (Simplified)", "Chinese (Traditional)",
-        "Korean", "Spanish", "Arabic", "Bulgarian",
-        "Czech", "Danish", "Dutch", "Estonian",
-        "Finnish", "Greek", "Hungarian", "Indonesian",
-        "Italian", "Latvian", "Lithuanian", "Norwegian Bokmal",
-        "Polish", "Portuguese", "Romanian", "Russian", "Slovak",
-        "Slovenian", "Swedish", "Turkish", "Ukrainian"];
+        [.. LanguageDetector.LanguageTable.Select(entry => entry.Name)];
 
     public void Draw(Configuration configuration)
     {

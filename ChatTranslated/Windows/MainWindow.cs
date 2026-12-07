@@ -27,7 +27,7 @@ public partial class MainWindow : Window
     private string translatedText = "";
     private string reverseTranslatedText = "";
     private float lastOutputFieldWidth = 0;
-    private int lastContentHash = 0;
+    private int lastContentLength = -1;
 
     [GeneratedRegex(@"(\p{IsCJKUnifiedIdeographs}|[^\x00-\x7F]|\w+|\s+|[^\w\s])")]
     private static partial Regex WordRegex();
@@ -51,20 +51,21 @@ public partial class MainWindow : Window
 
         float outputFieldWidth = ImGui.GetContentRegionAvail().X;
 
-        string currentContent;
-        int currentHash;
-
+        string? contentToWrap = null;
         lock (sbLock)
         {
-            currentContent = sb.ToString();
-            currentHash = currentContent.GetHashCode();
+            // The history only grows, so its length identifies the last rendered snapshot.
+            if (sb.Length != lastContentLength || Math.Abs(outputFieldWidth - lastOutputFieldWidth) > 0.1f)
+            {
+                contentToWrap = sb.ToString();
+                lastContentLength = sb.Length;
+                lastOutputFieldWidth = outputFieldWidth;
+            }
         }
 
-        if (currentHash != lastContentHash || Math.Abs(outputFieldWidth - lastOutputFieldWidth) > 0.1f)
+        if (contentToWrap != null)
         {
-            lastOutputFieldWidth = outputFieldWidth;
-            lastContentHash = currentHash;
-            outputText = currentContent;
+            outputText = contentToWrap;
             AddSoftReturnsToText(ref outputText, outputFieldWidth);
         }
 
@@ -165,7 +166,6 @@ public partial class MainWindow : Window
         {
             sb.Append($"[{DateTime.Now:HH:mm}] {message}\n");
         }
-        lastContentHash = 0;
     }
 
     private static void AddSoftReturnsToText(ref string str, float multilineWidth)

@@ -2,7 +2,6 @@ using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using ChatTranslated.Windows.ConfigTabs;
-using ChatTranslated.Windows.ConfigTabs.TranslationEngineTabs;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 using System;
@@ -182,21 +181,7 @@ public class SetupWizard : Window
         ImGui.Separator();
         ImGui.Spacing();
 
-        switch (configuration.SelectedTranslationEngine)
-        {
-            case Configuration.TranslationEngine.DeepL:
-                ImGui.TextWrapped(Resources.DeepLExplanation);
-                ImGui.Separator();
-                ImGui.Spacing();
-                DeepLSettings.Draw(configuration);
-                break;
-            case Configuration.TranslationEngine.LLM:
-                ImGui.TextWrapped(Resources.LLM_Explanation);
-                ImGui.Separator();
-                ImGui.Spacing();
-                TranslationModeTab.DrawLLMConfiguration(configuration);
-                break;
-        }
+        TranslationModeTab.DrawEngineSettings(configuration);
     }
 
     private static void DrawFinish()
