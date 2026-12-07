@@ -2,8 +2,11 @@ using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility.Raii;
 using GTranslate;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -58,6 +61,7 @@ public class LanguagesTab
         {
             configuration.SelectedLanguageSelectionMode = (Configuration.LanguageSelectionMode)selected;
             configuration.Save();
+            _ = LanguageDetector.RebuildDetectorAsync();
         }
 
         ImGui.TextDisabled(FormattedText.Strip(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
@@ -76,22 +80,17 @@ public class LanguagesTab
 
         if (ImGui.CollapsingHeader(header + idSuffix, ImGuiTreeNodeFlags.DefaultOpen))
         {
-            ImGui.BeginChild("languageList" + idSuffix, new Vector2(0, 7 * ImGui.GetFrameHeightWithSpacing()), true);
-            foreach (string language in SupportedLanguages)
+            using (ImRaii.Child("languageList" + idSuffix, new Vector2(0, 7 * ImGui.GetFrameHeightWithSpacing()), true))
             {
-                bool isSelected = bound.Contains(language);
-                if (ImGui.Checkbox(language + checkboxSuffix, ref isSelected))
+                foreach (var language in SupportedLanguages)
                 {
-                    if (isSelected && !bound.Contains(language))
-                        bound.Add(language);
-                    else if (!isSelected)
-                        bound.RemoveAll(lang => lang == language);
-                    configuration.Save();
-                    if (!isInclusive)
+                    if (DrawLanguageCheckbox(bound, language, language + checkboxSuffix))
+                    {
+                        configuration.Save();
                         _ = LanguageDetector.RebuildDetectorAsync();
+                    }
                 }
             }
-            ImGui.EndChild();
         }
 
         ImGui.TextDisabled(explanation);
@@ -103,9 +102,8 @@ public class LanguagesTab
         ImGui.TextUnformatted(Resources.TargetLang);
         ImGui.SameLine();
 
-        if (configuration.UseCustomLanguage) ImGui.BeginDisabled();
-        DrawTargetLanguageCombo(configuration, "##targetLanguage", 7);
-        if (configuration.UseCustomLanguage) ImGui.EndDisabled();
+        using (ImRaii.Disabled(configuration.UseCustomLanguage))
+            DrawTargetLanguageCombo(configuration, "##targetLanguage", 7);
 
         if (ImGui.CollapsingHeader(Resources.CustomTargetLanguageHeader, ImGuiTreeNodeFlags.None))
         {
@@ -117,37 +115,30 @@ public class LanguagesTab
 
             if (configuration.UseCustomLanguage)
             {
-                ImGui.Indent(20);
-
-                ImGui.InputText("##targetLanguageInput", ref configuration.CustomTargetLanguage, 50);
-                ImGui.SameLine();
-                if (ImGui.Button(Resources.Apply + "###ApplyCustomLanguage"))
+                using (ImRaii.PushIndent(20))
                 {
-                    if (Language.TryGetLanguage(configuration.CustomTargetLanguage, out var lang))
+                    ImGui.InputText("##targetLanguageInput", ref configuration.CustomTargetLanguage, 50);
+                    ImGui.SameLine();
+                    if (ImGui.Button(Resources.Apply + "###ApplyCustomLanguage"))
                     {
-                        Plugin.OutputChatLine("Language applied successfully.");
-                        TranslationHandler.ClearTranslationCache();
-                        configuration.Save();
+                        if (Language.TryGetLanguage(configuration.CustomTargetLanguage, out _))
+                        {
+                            Plugin.OutputChatLine("Language applied successfully.");
+                            TranslationHandler.ClearTranslationCache();
+                            configuration.Save();
+                        }
+                        else
+                        {
+                            configuration.CustomTargetLanguage = "";
+                            Plugin.OutputChatLine("Invalid language.");
+                        }
                     }
-                    else
-                    {
-                        configuration.CustomTargetLanguage = "";
-                        Plugin.OutputChatLine("Invalid language.");
-                    }
-                }
-                ImGui.SameLine();
-                ImGui.TextDisabled("?");
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(Resources.CustomTargetLanguageExplanation);
-                }
+                    ImGui.SameLine();
+                    ImGuiComponents.HelpMarker(Resources.CustomTargetLanguageExplanation);
 
-                if (ImGui.Button(Resources.SeeLanguageList))
-                {
-                    Dalamud.Utility.Util.OpenLink("https://github.com/d4n3436/GTranslate/blob/master/src/GTranslate/LanguageDictionary.cs#L164");
+                    if (ImGui.Button(Resources.SeeLanguageList))
+                        Dalamud.Utility.Util.OpenLink("https://github.com/d4n3436/GTranslate/blob/master/src/GTranslate/LanguageDictionary.cs#L164");
                 }
-
-                ImGui.Unindent(20);
             }
         }
 
@@ -161,12 +152,26 @@ public class LanguagesTab
         }
     }
 
+    // shared with setup wizard
+    internal static bool DrawLanguageCheckbox(List<string> bound, string language, string id)
+    {
+        bool isSelected = bound.Contains(language);
+        if (!ImGui.Checkbox(id, ref isSelected))
+            return false;
+
+        if (isSelected)
+            bound.Add(language);
+        else
+            bound.RemoveAll(lang => lang == language);
+        return true;
+    }
+
     internal static void DrawTargetLanguageCombo(Configuration configuration, string id, int popupHeight)
     {
         int currentIndex = Array.IndexOf(SupportedLanguages, configuration.SelectedTargetLanguage);
         if (currentIndex == -1) currentIndex = 0;
 
-        string[] localizedLanguages = [.. SupportedLanguages.Select(lang => Resources.ResourceManager.GetString(lang, Resources.Culture) ?? lang)];
+        string[] localizedLanguages = [.. SupportedLanguages.Select(lang => Loc.T(lang))];
 
         if (ImGui.Combo(id, ref currentIndex, localizedLanguages, popupHeight))
         {
