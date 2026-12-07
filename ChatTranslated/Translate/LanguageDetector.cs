@@ -72,8 +72,6 @@ internal static class LanguageDetector
     private static readonly Dictionary<Language, string> LinguaToIso =
         LanguageTable.GroupBy(e => e.Lang).ToDictionary(g => g.Key, g => g.First().Iso);
 
-    internal static readonly HashSet<string> ValidIsoCodes = new(LanguageTable.Select(e => e.Iso));
-
     private static readonly Dictionary<XivChatType, (int Tick, string? Iso)> _lastChannelDetection = [];
 
     // Returns Lingua's top detected language as (confidence score, ISO 639-1 code).
@@ -150,7 +148,7 @@ internal static class LanguageDetector
         return (reliability, linguaIso);
     }
 
-    private static bool IsCJK(char c) =>
+    internal static bool IsCJK(char c) =>
         c >= '\u2E80' && c <= '\u9FFF' || c >= '\uAC00' && c <= '\uD7AF' || c >= '\uFF65' && c <= '\uFF9F';
 
     private static double GetChannelBoost(XivChatType channel, string? linguaIso, double lengthFactor)

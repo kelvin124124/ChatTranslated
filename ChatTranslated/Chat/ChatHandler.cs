@@ -47,7 +47,6 @@ internal partial class ChatHandler
             if (type == XivChatType.TellOutgoing)
                 playerName = localPlayerName;
 
-            // comment for debugging
             if (!string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName))
             {
                 Service.mainWindow.PrintToOutput($"{playerName}: {message.TextValue}");
@@ -65,10 +64,10 @@ internal partial class ChatHandler
             if (PhraseFilter.TryFilter(chatMessage, out var detectedIso))
                 return;
 
-            string? iso = detectedIso ?? await DetectLanguageAsync(chatMessage, type);
+            string? iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
 
             bool shouldTranslate = iso != null
-                && LanguageDetector.ValidIsoCodes.Contains(iso)
+                && LanguageDetector.IsoToNames.ContainsKey(iso)
                 && !LanguageDetector.IsTargetIsoCode(iso)
                 && (Service.configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
                     ? LanguageDetector.IsSourceLanguageIsoCode(iso)
@@ -80,13 +79,9 @@ internal partial class ChatHandler
                 return;
             }
 
-            if (chatMessage.TranslatedContent == null)
-            {
-                chatMessage.Context = GetChatMessageContext();
-                await TranslationHandler.TranslateMessage(chatMessage);
-            }
-
-            OutputMessage(chatMessage, type);
+            chatMessage.Context = GetChatMessageContext();
+            await TranslationHandler.TranslateMessage(chatMessage);
+            OutputMessage(chatMessage);
         }
         catch (Exception ex)
         {
@@ -94,24 +89,19 @@ internal partial class ChatHandler
         }
     }
 
-    private static Task<string?> DetectLanguageAsync(Message message, XivChatType type) =>
-        Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
-            ? DetectOnlineWithFallback(message, type)
-            : DetectLocalAsync(message, type);
-
-    private static async Task<string?> DetectLocalAsync(Message message, XivChatType type)
+    private static async Task<string?> DetectLanguageAsync(Message message)
     {
+        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
+        {
+            var iso = await OnlineLanguageDetector.DetectIsoAsync(message.CleanedContent)
+                   ?? (await Task.Run(() => LanguageDetector.GetLinguaResult(message.CleanedContent))).Iso;
+            LanguageDetector.UpdateChannelCache(message.Type, iso);
+            return iso;
+        }
+
         var (reliability, linguaIso) = await LanguageDetector.ComputeReliabilityAsync(
-            message.CleanedContent, type, PhraseFilter.HasEnToken(message.CleanedContent));
+            message.CleanedContent, message.Type, PhraseFilter.HasEnToken(message.CleanedContent));
         return reliability >= 0.40 ? linguaIso : await LanguageDetector.DetectIsoAsync(message) ?? linguaIso;
-    }
-
-    private static async Task<string?> DetectOnlineWithFallback(Message message, XivChatType type)
-    {
-        var iso = await OnlineLanguageDetector.DetectIsoAsync(message.CleanedContent)
-               ?? (await Task.Run(() => LanguageDetector.GetLinguaResult(message.CleanedContent))).Iso;
-        LanguageDetector.UpdateChannelCache(type, iso);
-        return iso;
     }
 
     [GeneratedRegex(@"^<se\.\d+>$")]
@@ -179,7 +169,7 @@ internal partial class ChatHandler
         return isMacro;
     }
 
-    internal static void OutputMessage(Message chatMessage, XivChatType type = XivChatType.Say)
+    internal static void OutputMessage(Message chatMessage)
     {
         if (PhraseFilter.Normalize(chatMessage.OriginalText) == PhraseFilter.Normalize(chatMessage.TranslatedContent!)
             && chatMessage.Source != MessageSource.MainWindow) // no need to output if translation is the same
@@ -196,7 +186,7 @@ internal partial class ChatHandler
 
         if (Service.configuration.ChatIntegration)
         {
-            var outputType = Service.configuration.ChatIntegration_UseEchoChannel ? XivChatType.Echo : type;
+            var outputType = Service.configuration.ChatIntegration_UseEchoChannel ? XivChatType.Echo : chatMessage.Type;
             Plugin.OutputChatLine(outputType, chatMessage.Sender, outputStr);
         }
     }
