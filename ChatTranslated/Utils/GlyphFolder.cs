@@ -49,36 +49,17 @@ internal static partial class GlyphFolder
         if (string.IsNullOrEmpty(text) || SupportedChars.Value.Count == 0)
             return text;
 
-        StringBuilder? sb = null;
-        for (var i = 0; i < text.Length; i++)
+        var folded = new StringBuilder(text.Length);
+        foreach (char c in text)
         {
-            var c = text[i];
             if (IsRenderable(c))
-            {
-                sb?.Append(c);
-                continue;
-            }
-
-            // a lookalike the font does carry, if one exists
-            if (TryLookalike(c, out var lookalike) && IsRenderable(lookalike))
-            {
-                sb ??= new StringBuilder(text.Length + 8).Append(text, 0, i);
-                sb.Append(lookalike);
-                continue;
-            }
-
-            var stripped = StripDiacritics(c);
-            if (stripped == null)
-            {
-                sb?.Append(c);
-                continue;
-            }
-
-            sb ??= new StringBuilder(text.Length + 8).Append(text, 0, i);
-            sb.Append(stripped);
+                folded.Append(c);
+            else if (TryLookalike(c, out var lookalike) && IsRenderable(lookalike))
+                folded.Append(lookalike);
+            else
+                folded.Append(StripDiacritics(c) ?? c.ToString());
         }
-
-        return sb?.ToString() ?? text;
+        return folded.ToString();
     }
 
     // private use area holds the game's own icons
