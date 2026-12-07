@@ -12,7 +12,6 @@ internal static class ChatTwoDetector
     // older builds lack the glyph range, so they need folding too
     private static readonly Version MinimumGlyphCoverage = new(1, 40, 7);
 
-    public static bool IsLoaded { get; private set; }
     public static bool HasGlyphCoverage { get; private set; }
 
     public static void Register()
@@ -23,18 +22,17 @@ internal static class ChatTwoDetector
 
     public static void Unregister() => Service.pluginInterface.ActivePluginsChanged -= OnActivePluginsChanged;
 
-    private static void OnActivePluginsChanged(IActivePluginsChangedEventArgs args) => Refresh();
+    private static void OnActivePluginsChanged(IActivePluginsChangedEventArgs _) => Refresh();
 
     private static void Refresh()
     {
-        var chatTwo = Service.pluginInterface.InstalledPlugins
-            .FirstOrDefault(plugin => plugin.InternalName == ChatTwoInternalName && plugin.IsLoaded);
-
-        IsLoaded = chatTwo != null;
         // a local build keeps the old version number, so trust whoever compiled it
-        HasGlyphCoverage = chatTwo != null && (chatTwo.Version >= MinimumGlyphCoverage || chatTwo.IsDev);
+        HasGlyphCoverage = Service.pluginInterface.InstalledPlugins.Any(plugin =>
+            plugin.InternalName == ChatTwoInternalName
+            && plugin.IsLoaded
+            && (plugin.Version >= MinimumGlyphCoverage || plugin.IsDev));
 
         Service.pluginLog.Information(
-            $"[ChatTwoDetector] Chat 2 loaded: {IsLoaded}, glyph coverage: {HasGlyphCoverage}");
+            $"[ChatTwoDetector] Chat 2 glyph coverage: {HasGlyphCoverage}");
     }
 }
