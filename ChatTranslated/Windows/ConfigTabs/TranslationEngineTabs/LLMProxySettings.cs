@@ -44,7 +44,7 @@ public static class LLMProxySettings
         {
             configuration.Proxy_API_Key = ProxyApiKeyInput;
             configuration.Save();
-            Plugin.OutputChatLine($"Proxy API Key {configuration.Proxy_API_Key} saved successfully.");
+            Plugin.OutputChatLine("Proxy API Key saved successfully.");
         }
     }
 #endif

@@ -19,7 +19,7 @@ public static class DeepLSettings
             configuration.DeepL_API_Key = DeepLApiKeyInput;
             configuration.Save();
 
-            Plugin.OutputChatLine($"DeepL API Key {configuration.DeepL_API_Key[..12]}... saved successfully.");
+            Plugin.OutputChatLine("DeepL API Key saved successfully.");
         }
     }
 }

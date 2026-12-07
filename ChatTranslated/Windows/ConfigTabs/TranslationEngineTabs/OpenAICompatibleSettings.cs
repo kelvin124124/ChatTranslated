@@ -59,7 +59,7 @@ public static class OpenAICompatibleSettings
         if (ImGui.Button(Resources.Apply + "###LLM_API_Key"))
         {
             configuration.LLM_API_Key = LLMApiKeyInput;
-            Plugin.OutputChatLine($"LLM API Key {configuration.LLM_API_Key[..12]}... saved successfully.");
+            Plugin.OutputChatLine("LLM API Key saved successfully.");
             configuration.Save();
             _ = ValidateApiKey(LLMApiKeyInput, LLMApiEndpointInput);
         }

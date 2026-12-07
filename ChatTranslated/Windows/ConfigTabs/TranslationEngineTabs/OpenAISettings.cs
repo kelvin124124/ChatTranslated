@@ -48,7 +48,7 @@ public static class OpenAISettings
         {
             configuration.OpenAI_API_Key = OpenAIApiKeyInput;
             configuration.Save();
-            Plugin.OutputChatLine($"OpenAI API Key {configuration.OpenAI_API_Key[..12]}... saved successfully.");
+            Plugin.OutputChatLine("OpenAI API Key saved successfully.");
             _ = ValidateApiKey(OpenAIApiKeyInput);
         }
 
