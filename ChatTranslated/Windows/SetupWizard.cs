@@ -3,6 +3,7 @@ using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using ChatTranslated.Windows.ConfigTabs;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using System.Numerics;
 
@@ -13,10 +14,9 @@ public class SetupWizard : Window
     private const int TotalSteps = 6;
 
     private int step;
-    private bool knownLanguagesChanged;
     private bool showSkipConfirm;
 
-    public SetupWizard(Plugin plugin) : base(
+    public SetupWizard() : base(
         Resources.Wizard_Title + "##ChatTranslatedSetupWizard",
         ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoDocking)
     {
@@ -27,7 +27,6 @@ public class SetupWizard : Window
     public override void OnOpen()
     {
         step = 1;
-        knownLanguagesChanged = false;
         showSkipConfirm = false;
     }
 
@@ -38,7 +37,7 @@ public class SetupWizard : Window
         ImGui.TextDisabled(string.Format(Resources.Wizard_Step_Format, step, TotalSteps));
         ImGui.Separator();
 
-        if (ImGui.BeginChild("WizardBody", new Vector2(-1, -36), true))
+        using (ImRaii.Child("WizardBody", new Vector2(-1, -36), true))
         {
             switch (step)
             {
@@ -50,7 +49,6 @@ public class SetupWizard : Window
                 case 6: DrawFinish(); break;
             }
         }
-        ImGui.EndChild();
 
         ImGui.Separator();
         DrawFooter(configuration);
@@ -90,11 +88,10 @@ public class SetupWizard : Window
             configuration.SelectedDetectionSource = (Configuration.DetectionSource)source;
             configuration.Save();
         }
-        ImGui.Indent(20);
-        FormattedText.Draw(configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
-            ? Resources.DetectionSource_Online_Help
-            : Resources.DetectionSource_Local_Help);
-        ImGui.Unindent(20);
+        using (ImRaii.PushIndent(20))
+            FormattedText.Draw(configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
+                ? Resources.DetectionSource_Online_Help
+                : Resources.DetectionSource_Local_Help);
 
         ImGui.Spacing();
         ImGui.Separator();
@@ -107,11 +104,10 @@ public class SetupWizard : Window
             configuration.SelectedLanguageSelectionMode = (Configuration.LanguageSelectionMode)mode;
             configuration.Save();
         }
-        ImGui.Indent(20);
-        FormattedText.Draw(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-            ? Resources.SelectionMode_Inclusive_Help
-            : Resources.SelectionMode_Exclusive_Help);
-        ImGui.Unindent(20);
+        using (ImRaii.PushIndent(20))
+            FormattedText.Draw(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
+                ? Resources.SelectionMode_Inclusive_Help
+                : Resources.SelectionMode_Exclusive_Help);
     }
 
     private static bool DrawLabeledCombo(string label, string id, string[] options, ref int selected)
@@ -136,28 +132,17 @@ public class SetupWizard : Window
         ImGui.TextWrapped(body);
         ImGui.Spacing();
 
-        if (ImGui.BeginChild("WizardLanguageList", new Vector2(-1, 0), true))
+        using (ImRaii.Child("WizardLanguageList", new Vector2(-1, 0), true))
         {
-            ImGui.Columns(2, "WizardLangCols", false);
+            using var columns = ImRaii.Columns(2, "WizardLangCols", false);
             foreach (var language in LanguagesTab.SupportedLanguages)
             {
-                bool isSelected = bound.Contains(language);
-                string label = Resources.ResourceManager.GetString(language, Resources.Culture) ?? language;
-                if (ImGui.Checkbox(label + idSuffix + language, ref isSelected))
-                {
-                    if (isSelected && !bound.Contains(language))
-                        bound.Add(language);
-                    else if (!isSelected)
-                        bound.RemoveAll(l => l == language);
-
+                var label = Loc.T(language);
+                if (LanguagesTab.DrawLanguageCheckbox(bound, language, label + idSuffix + language))
                     configuration.Save();
-                    if (!isInclusive) knownLanguagesChanged = true;
-                }
-                ImGui.NextColumn();
+                columns.Next();
             }
-            ImGui.Columns(1);
         }
-        ImGui.EndChild();
     }
 
     private static void DrawEngine(Configuration configuration)
@@ -199,22 +184,24 @@ public class SetupWizard : Window
             ImGui.SameLine();
         }
 
-        var popupFlags = ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove;
-        if (ImGui.BeginPopupModal("##wizardSkipConfirm", ref showSkipConfirm, popupFlags))
+        using (var popup = ImRaii.PopupModal("##wizardSkipConfirm", ref showSkipConfirm,
+                   ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove))
         {
-            ImGui.TextUnformatted(Resources.Wizard_Skip_Confirm);
-            ImGui.Spacing();
-            ImGui.Separator();
-            ImGui.Spacing();
-            if (ImGui.Button(Resources.Wizard_Back + "##confirmBack", new Vector2(120, 0)))
-                ImGui.CloseCurrentPopup();
-            ImGui.SameLine();
-            if (ImGui.Button("OK##confirmOk", new Vector2(120, 0)))
+            if (popup)
             {
-                ImGui.CloseCurrentPopup();
-                Complete(configuration);
+                ImGui.TextUnformatted(Resources.Wizard_Skip_Confirm);
+                ImGui.Spacing();
+                ImGui.Separator();
+                ImGui.Spacing();
+                if (ImGui.Button(Resources.Wizard_Back + "##confirmBack", new Vector2(120, 0)))
+                    ImGui.CloseCurrentPopup();
+                ImGui.SameLine();
+                if (ImGui.Button("OK##confirmOk", new Vector2(120, 0)))
+                {
+                    ImGui.CloseCurrentPopup();
+                    Complete(configuration);
+                }
             }
-            ImGui.EndPopup();
         }
 
         string rightLabel = step < TotalSteps ? Resources.Wizard_Next : Resources.Wizard_Finish;
@@ -232,8 +219,7 @@ public class SetupWizard : Window
         configuration.ShowedWizard = true;
         configuration.Save();
 
-        if (knownLanguagesChanged)
-            _ = LanguageDetector.RebuildDetectorAsync();
+        _ = LanguageDetector.RebuildDetectorAsync();
 
         IsOpen = false;
     }
