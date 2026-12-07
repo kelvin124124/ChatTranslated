@@ -16,10 +16,10 @@ internal static class DeepLTranslate
 {
     public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage)
     {
-        if (!TryGetLanguageCode(targetLanguage, out var languageCode))
+        if (!LanguageDetector.NameToIsoCode.TryGetValue(targetLanguage, out var iso))
             return ("Target language not supported by DeepL.", null);
 
-        var requestBody = new { text = new[] { text }, target_lang = languageCode, context = "FFXIV, MMORPG" };
+        var requestBody = new { text = new[] { text }, target_lang = iso.ToUpperInvariant(), context = "FFXIV, MMORPG" };
         using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "https://api-free.deepl.com/v2/translate")
         {
             Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json"),
@@ -28,9 +28,7 @@ internal static class DeepLTranslate
 
         try
         {
-            var response = await TranslationHandler.HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            using var doc = await TranslationHandler.SendJsonAsync(requestMessage).ConfigureAwait(false);
             var translated = doc.RootElement
                 .GetProperty("translations")[0]
                 .GetProperty("text")
@@ -47,17 +45,6 @@ internal static class DeepLTranslate
             return await MachineTranslate.Translate(text, targetLanguage);
         }
     }
-
-    internal static bool TryGetLanguageCode(string language, out string? languageCode)
-    {
-        if (LanguageDetector.NameToIsoCode.TryGetValue(language, out var iso))
-        {
-            languageCode = iso.ToUpperInvariant();
-            return true;
-        }
-        languageCode = null;
-        return false;
-    }
 }
 
 // Based on DeepLX: https://github.com/OwO-Network/DeepLX
@@ -66,19 +53,13 @@ internal static class DeeplsTranslate
     private const string BaseUrl = "https://oneshot-free.www.deepl.com/v1/translate";
     private static readonly string InstanceId = Guid.NewGuid().ToString();
 
-    private static readonly Dictionary<string, string> NameToOneshotLang = BuildNameToOneshotLang();
-
-    private static Dictionary<string, string> BuildNameToOneshotLang()
+    private static readonly Dictionary<string, string> NameToOneshotLang = new(LanguageDetector.NameToIsoCode)
     {
-        var dict = new Dictionary<string, string>();
-        foreach (var (name, _, iso) in LanguageDetector.LanguageTable)
-            dict[name] = iso;
-        dict["English"] = "en-US";
-        dict["Portuguese"] = "pt-BR";
-        dict["Chinese (Simplified)"] = "zh-Hans";
-        dict["Chinese (Traditional)"] = "zh-Hant";
-        return dict;
-    }
+        ["English"] = "en-US",
+        ["Portuguese"] = "pt-BR",
+        ["Chinese (Simplified)"] = "zh-Hans",
+        ["Chinese (Traditional)"] = "zh-Hant"
+    };
 
     public static async Task<(string, TranslationMode?)> Translate(string message, string targetLanguage)
     {
@@ -109,10 +90,7 @@ internal static class DeeplsTranslate
 
         try
         {
-            var response = await TranslationHandler.HttpClient.SendAsync(request).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-
-            using var jsonDoc = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
             var translated = jsonDoc.RootElement
                 .GetProperty("translations")[0]
                 .GetProperty("text")

@@ -25,6 +25,13 @@ internal static class TranslationHandler
         Timeout = TimeSpan.FromSeconds(20)
     };
 
+    internal static async Task<JsonDocument> SendJsonAsync(HttpRequestMessage request)
+    {
+        using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+    }
+
     private const int MAX_CACHE_SIZE = 120;
 
     private static readonly LinkedList<KeyValuePair<string, string>> TranslationCache = new();

@@ -40,9 +40,7 @@ internal static partial class OpenAITranslate
     {
         apiKey ??= Service.configuration.OpenAI_API_Key;
 
-        var prompt = Service.configuration.UseCustomPrompt
-            ? BuildCustomPrompt(targetLanguage, message.Context)
-            : BuildPrompt(message.Context);
+        var prompt = BuildPrompt(targetLanguage, message.Context);
 
         // Official OpenAI rejects max_tokens. Reasoning models also reject any temperature but the
         // default, and they spend part of the token budget on hidden reasoning.
@@ -76,9 +74,7 @@ internal static partial class OpenAITranslate
 
         try
         {
-            var response = await TranslationHandler.HttpClient.SendAsync(request).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            using var doc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
             var translated = doc.RootElement
                 .GetProperty("choices")[0]
                 .GetProperty("message")
@@ -136,16 +132,12 @@ internal static partial class OpenAITranslate
         [Only the translated text goes here]
         """;
 
-    public static string BuildPrompt(string? context) => AppendContext(DefaultPrompt, context);
-
-    public static string BuildCustomPrompt(string targetLanguage, string? context)
+    private static string BuildPrompt(string targetLanguage, string? context)
     {
-        string prompt = Service.configuration.LLM_CustomPrompt.Replace("{targetLanguage}", targetLanguage);
-        return AppendContext(prompt, context);
-    }
+        var prompt = Service.configuration.UseCustomPrompt
+            ? Service.configuration.LLM_CustomPrompt.Replace("{targetLanguage}", targetLanguage)
+            : DefaultPrompt;
 
-    private static string AppendContext(string prompt, string? context)
-    {
         if (!Service.configuration.UseContext || context == null) return prompt;
         return prompt + $"""
 
@@ -200,9 +192,7 @@ internal static class LLMProxyTranslate
 
         try
         {
-            var response = await TranslationHandler.HttpClient.SendAsync(request).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            using var jsonDoc = JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+            using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
 
             var translated = jsonDoc.RootElement.GetProperty("translated").GetString()?.Trim();
 
