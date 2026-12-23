@@ -15,7 +15,7 @@ After copy, MSBuild `StripLinguaLanguageModels` keeps only `de;en;es;fr;ja;ko;zh
 ## Message flow
 
 ```
-Chat / PF / MainWindow / IPC
+Chat / PF / MainWindow
   → Message (ExtractText + Sanitize private-use → U+FFFD)
   → Chat path only: IsFilteredMessage, PhraseFilter lookup
   → DetectLanguageAsync (Online or Local)
@@ -29,7 +29,6 @@ Chat / PF / MainWindow / IPC
 | `ChatHandler` | `Chat` | Chat event |
 | `Plugin.TranslatePF` | `PartyFinder` | PF context-menu Translate |
 | `MainWindow.ProcessInputAsync` | `MainWindow` | Manual translate (+ reverse via MachineTranslate) |
-| `IpcManager.IpcTranslateText` | `Ipc` | IPC `ChatTranslated.Translate` |
 
 ## Chat (`Chat/`)
 
@@ -38,7 +37,7 @@ Chat / PF / MainWindow / IPC
 - Context for LLM: only when `UseContext` and the engine is LLM (not DeepL / custom-target). Read on the **framework thread** via `IFramework.RunOnFrameworkThread` after detection. Uses `GetAddonByName<T>` for `AddonChatLog` / `AddonChatLogPanel`.
 - Macro spam: same sender within 650ms (`TickCount`); prune map when size > 20.
 
-**Message** — Chat uses Lumina `ReadOnlySeString`. Plain input from IPC, Party Finder and the main window stays literal. `CleanedContent` walks payloads: skip link interiors; `MacroCode.Fixed` is self-contained (**do not** skip following payloads). Private-use glyphs go through `PrivateUse` (U+FFFD in cleaned text; stripped from LLM context).
+**Message** — Chat uses Lumina `ReadOnlySeString`. Plain input from Party Finder and the main window stays literal. `CleanedContent` walks payloads: skip link interiors; `MacroCode.Fixed` is self-contained (**do not** skip following payloads). Private-use glyphs go through `PrivateUse` (U+FFFD in cleaned text; stripped from LLM context).
 
 **PhraseFilter** — Embedded `phrases.json`. `TryFilter` may set `detectedIso` and/or `TranslatedContent`, or swallow emoticons (`true`). It does **not** print. ChatHandler applies the same language eligibility as for live translation before `OutputMessage`.
 
@@ -59,13 +58,12 @@ Each provider does **its own** fallback (typically via `TranslationHandler.Fallb
 
 **LLMProxyTranslate** — Release key from embedded secret (`.Trim()` line endings); request build inside try/catch. Context normalized to string `"null"` or truncated to 1500 chars (newest lines). Do not assume worker sources live in this repo (`debug/` is gitignored).
 
-## Utils / UI / IPC
+## Utils / UI
 
 - **Service** — IoC `[PluginService]` locator (+ windows/handlers). Includes `IFramework`.
 - **GlyphFolder** / **ChatTwoDetector** — Fold unsupported AXIS glyphs unless Chat 2 has glyph coverage.
 - **FormattedText** / **Loc.T** — Highlight tags in help text; shared UI string lookup.
 - **Windows** — Config tabs, setup wizard, main window. Prefer ImRaii / `HelpMarker` for scoped UI.
-- **IpcManager** — `ChatTranslated.Translate(text, context?, toLang)`.
 
 ## Configuration
 

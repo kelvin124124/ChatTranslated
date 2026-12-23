@@ -113,7 +113,6 @@ internal static class TranslationHandler
         return true;
     }
 
-    // language-scoped so IPC/chat do not share hits across languages
     private static string CacheKey(string targetLanguage, string originalText) =>
         targetLanguage + "\0" + originalText;
 
