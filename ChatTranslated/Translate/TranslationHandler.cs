@@ -7,6 +7,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,12 +30,25 @@ internal static class TranslationHandler
         Timeout = TimeSpan.FromSeconds(20)
     };
 
-    internal static async Task<JsonDocument> SendJsonAsync(HttpRequestMessage request)
+    internal static HttpRequestMessage JsonPost(string url, object body, JsonSerializerOptions? options = null) =>
+        new(HttpMethod.Post, url)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(body, options), Encoding.UTF8, "application/json")
+        };
+
+    internal static async Task<JsonElement> SendJsonAsync(HttpRequestMessage request)
     {
         using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-        return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<JsonElement>().ConfigureAwait(false);
+    }
+
+    internal static string RequireTranslation(JsonElement value, string? original = null)
+    {
+        var text = value.GetString()?.Trim();
+        if (string.IsNullOrEmpty(text) || text == original)
+            throw new JsonException("No translation returned.");
+        return text;
     }
 
     internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(
@@ -120,12 +135,11 @@ internal static class TranslationHandler
 
     public static async Task TranslateMessage(Message message, string? targetLanguage = null)
     {
-        targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
+        var config = Service.configuration;
+        targetLanguage ??= config.EffectiveTargetLanguage;
 
-        var cacheEnabled = Service.configuration.EnableTranslationCache;
-        var cacheKey = CacheKey(targetLanguage, message.OriginalText);
-
-        if (cacheEnabled)
+        var cacheKey = config.EnableTranslationCache ? CacheKey(targetLanguage, message.OriginalText) : null;
+        if (cacheKey != null)
         {
             lock (TranslationCacheLock)
             {
@@ -137,43 +151,38 @@ internal static class TranslationHandler
             }
         }
 
-        var (translatedText, mode) = Service.configuration.UseCustomLanguage
+        var (translatedText, mode) = config.UseCustomLanguage
             ? await MachineTranslate.Translate(message.OriginalText, targetLanguage)
-            : (Service.configuration.SelectedTranslationEngine, Service.configuration.LLM_Provider) switch
+            : (config.SelectedTranslationEngine, config.LLM_Provider) switch
             {
                 (Configuration.TranslationEngine.DeepL, _) =>
                     await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 0) =>
                     await LLMProxyTranslate.Translate(message, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 1) =>
-                    await OpenAITranslate.Translate(message, targetLanguage, Service.configuration.OpenAI_Model),
+                    await OpenAITranslate.Translate(message, targetLanguage, config.OpenAI_Model),
                 (Configuration.TranslationEngine.LLM, 2) =>
                     await OpenAITranslate.Translate(
-                        message, targetLanguage, Service.configuration.LLM_Model,
-                        Service.configuration.LLM_API_endpoint, Service.configuration.LLM_API_Key),
+                        message, targetLanguage, config.LLM_Model,
+                        config.LLM_API_endpoint, config.LLM_API_Key),
                 _ => (message.OriginalText, null)
             };
 
         message.TranslatedContent = translatedText;
         message.TranslationMode = mode;
 
-        // a null mode means every translator failed; don't remember that
-        if (cacheEnabled
-            && message.Source != MessageSource.MainWindow
-            && message.TranslationMode != null
-            && message.TranslationMode != Configuration.TranslationMode.MachineTranslate)
-        {
-            lock (TranslationCacheLock)
-            {
-                // Another request may have cached the same text while this one translated.
-                if (TryRefreshEntry(cacheKey, out _)) return;
+        if (cacheKey == null || message.Source == MessageSource.MainWindow
+            || mode is null or Configuration.TranslationMode.MachineTranslate) return;
 
-                TranslationCache.Add(cacheKey, translatedText);
-                if (TranslationCache.Count > MAX_CACHE_SIZE)
-                    TranslationCache.RemoveAt(0);
-            }
-            _ = Task.Run(SaveCache);
+        lock (TranslationCacheLock)
+        {
+            // A concurrent request may have finished first.
+            if (TryRefreshEntry(cacheKey, out _)) return;
+            TranslationCache.Add(cacheKey, translatedText);
+            if (TranslationCache.Count > MAX_CACHE_SIZE)
+                TranslationCache.RemoveAt(0);
         }
+        _ = Task.Run(SaveCache);
     }
 
     public static void ClearTranslationCache()

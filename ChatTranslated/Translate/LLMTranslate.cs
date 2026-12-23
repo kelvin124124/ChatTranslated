@@ -4,9 +4,7 @@ using Dalamud.Utility;
 
 using System;
 using System.IO;
-using System.Net.Http;
 using System.Reflection;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -24,6 +22,12 @@ internal static partial class OpenAITranslate
 
     // Chat Completions reasoning_effort values. "low" is the default.
     internal static readonly string[] ReasoningEfforts = ["minimal", "low", "medium", "high"];
+
+    internal static int ReasoningEffortIndex(string effort)
+    {
+        var index = Array.IndexOf(ReasoningEfforts, effort);
+        return index < 0 ? Array.IndexOf(ReasoningEfforts, "low") : index;
+    }
 
     // optional request fields are left out instead of sent as null
     private static readonly JsonSerializerOptions RequestJsonOptions = new()
@@ -48,16 +52,14 @@ internal static partial class OpenAITranslate
         var isOpenAI = baseUrl == OpenAIUrl;
         var isReasoningModel = isOpenAI && IsReasoningModel(model);
         var maxTokens = Math.Max(prompt.Length, 80) + (isReasoningModel ? 1024 : 0);
-        var reasoningEffort = Service.configuration.OpenAI_ReasoningEffort;
-        if (Array.IndexOf(ReasoningEfforts, reasoningEffort) < 0)
-            reasoningEffort = "low";
+        var effort = ReasoningEffortIndex(Service.configuration.OpenAI_ReasoningEffort);
 
         var userMsg = $"Translate to: {targetLanguage}\n#### Original Text\n{message.OriginalText}";
         var requestData = new
         {
             model,
             temperature = isReasoningModel ? (double?)null : 0.6,
-            reasoning_effort = isReasoningModel ? reasoningEffort : null,
+            reasoning_effort = isReasoningModel ? ReasoningEfforts[effort] : null,
             max_tokens = isOpenAI ? (int?)null : maxTokens,
             max_completion_tokens = isOpenAI ? maxTokens : (int?)null,
             messages = new[]
@@ -67,21 +69,13 @@ internal static partial class OpenAITranslate
             }
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, baseUrl)
-        {
-            Content = new StringContent(JsonSerializer.Serialize(requestData, RequestJsonOptions), Encoding.UTF8, "application/json"),
-            Headers = { { "Authorization", $"Bearer {apiKey}" } }
-        };
-
         try
         {
-            using var doc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = RequireTranslatedText(
-                doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content"));
-
-            if (translated == message.OriginalText)
-                return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
-                    "Message was not translated. Falling back to machine translate.");
+            using var request = TranslationHandler.JsonPost(baseUrl, requestData, RequestJsonOptions);
+            request.Headers.Add("Authorization", $"Bearer {apiKey}");
+            var response = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
+            var translated = TranslationHandler.RequireTranslation(
+                response.GetProperty("choices")[0].GetProperty("message").GetProperty("content"), message.OriginalText);
 
             var translationMatch = TranslationSectionRegex().Match(translated);
             translated = translationMatch.Success ? translationMatch.Groups[1].Value.Trim() : translated;
@@ -141,14 +135,6 @@ internal static partial class OpenAITranslate
             </context>
             """;
     }
-
-    internal static string RequireTranslatedText(JsonElement textElement)
-    {
-        var translated = textElement.GetString()?.Trim();
-        if (translated.IsNullOrWhitespace())
-            throw new Exception("Translation not found in the expected structure.");
-        return translated;
-    }
 }
 
 internal static class LLMProxyTranslate
@@ -194,20 +180,12 @@ internal static class LLMProxyTranslate
         {
             var context = NormalizeProxyContext(message.Context);
             var requestData = new { targetLanguage, message = message.OriginalText, context };
-            using var request = new HttpRequestMessage(HttpMethod.Post, Service.configuration.Proxy_Url)
-            {
-                Content = new StringContent(JsonSerializer.Serialize(requestData), Encoding.UTF8, "application/json")
-            };
+            using var request = TranslationHandler.JsonPost(Service.configuration.Proxy_Url, requestData);
             request.Headers.TryAddWithoutValidation("x-api-key", apiKey);
 
-            using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-
-            var translated = OpenAITranslate.RequireTranslatedText(jsonDoc.RootElement.GetProperty("translated"));
-            if (translated == message.OriginalText)
-                return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
-                    "Message was not translated. Falling back to machine translate.");
-
-            if (jsonDoc.RootElement.TryGetProperty("responseTime", out var responseTime))
+            var response = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
+            var translated = TranslationHandler.RequireTranslation(response.GetProperty("translated"), message.OriginalText);
+            if (response.TryGetProperty("responseTime", out var responseTime))
                 Service.pluginLog.Info($"Request processed in: {responseTime}");
 
             return (translated.Replace("\n", string.Empty), TranslationMode.LLMProxy);

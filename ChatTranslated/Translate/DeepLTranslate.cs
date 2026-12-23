@@ -1,9 +1,6 @@
 using ChatTranslated.Utils;
-using Dalamud.Utility;
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using static ChatTranslated.Configuration;
@@ -18,16 +15,12 @@ internal static class DeepLTranslate
             return ("Target language not supported by DeepL.", null);
 
         var requestBody = new { text = new[] { text }, target_lang = iso.ToUpperInvariant(), context = "FFXIV, MMORPG" };
-        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "https://api-free.deepl.com/v2/translate")
-        {
-            Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json"),
-            Headers = { { "Authorization", $"DeepL-Auth-Key {Service.configuration.DeepL_API_Key}" } }
-        };
-
         try
         {
-            using var doc = await TranslationHandler.SendJsonAsync(requestMessage).ConfigureAwait(false);
-            return (ReadTranslation(doc), TranslationMode.DeepL);
+            using var request = TranslationHandler.JsonPost("https://api-free.deepl.com/v2/translate", requestBody);
+            request.Headers.Add("Authorization", $"DeepL-Auth-Key {Service.configuration.DeepL_API_Key}");
+            var response = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
+            return (ReadTranslation(response), TranslationMode.DeepL);
         }
         catch (Exception ex)
         {
@@ -36,13 +29,8 @@ internal static class DeepLTranslate
         }
     }
 
-    internal static string ReadTranslation(JsonDocument doc)
-    {
-        var translated = doc.RootElement.GetProperty("translations")[0].GetProperty("text").GetString()?.Trim();
-        if (translated.IsNullOrWhitespace())
-            throw new Exception("Translation not found in the expected JSON structure.");
-        return translated;
-    }
+    internal static string ReadTranslation(JsonElement response, string? original = null) =>
+        TranslationHandler.RequireTranslation(response.GetProperty("translations")[0].GetProperty("text"), original);
 }
 
 // Based on DeepLX: https://github.com/OwO-Network/DeepLX
@@ -92,20 +80,14 @@ internal static class DeeplsTranslate
             }
         };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, BaseUrl)
-        {
-            Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
-        };
-        foreach (var (key, value) in StaticHeaders)
-            request.Headers.TryAddWithoutValidation(key, value);
-
         try
         {
-            using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = DeepLTranslate.ReadTranslation(jsonDoc);
-            if (translated == message)
-                throw new Exception("Translation is the same as the original text.");
-            return (translated, TranslationMode.DeepL);
+            using var request = TranslationHandler.JsonPost(BaseUrl, requestBody);
+            foreach (var (key, value) in StaticHeaders)
+                request.Headers.TryAddWithoutValidation(key, value);
+
+            var response = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
+            return (DeepLTranslate.ReadTranslation(response, message), TranslationMode.DeepL);
         }
         catch (Exception ex)
         {
