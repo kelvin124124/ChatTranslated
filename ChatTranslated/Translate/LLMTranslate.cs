@@ -154,14 +154,14 @@ internal static class LLMProxyTranslate
 
     internal static string NormalizeProxyContext(string? context)
     {
-        if (!Service.configuration.UseContext || string.IsNullOrWhiteSpace(context) || context == "null")
+        if (!Service.configuration.UseContext || string.IsNullOrWhiteSpace(context))
             return "null";
 
-        if (context.Length <= MaxProxyContextChars)
-            return context;
-
+        context = context.TrimEnd('\r', '\n');
         var start = context.Length - MaxProxyContextChars;
-        var newline = context.IndexOf('\n', Math.Max(0, start - 1));
+        if (start <= 0) return context;
+
+        var newline = context.IndexOf('\n', start - 1);
         return newline >= 0 ? context[(newline + 1)..] : context[start..];
     }
 
