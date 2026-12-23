@@ -66,9 +66,6 @@ internal static class LanguageDetector
     private static string IsoOf(Language language) =>
         LanguageInfo.IsoCode6391(language).ToString().ToLowerInvariant();
 
-    internal static readonly Dictionary<string, Language> NameToLingua =
-        LanguageTable.ToDictionary(e => e.Name, e => e.Lang);
-
     internal static readonly Dictionary<string, string> NameToIsoCode =
         LanguageTable.ToDictionary(e => e.Name, e => IsoOf(e.Lang));
 
@@ -76,7 +73,7 @@ internal static class LanguageDetector
 
     // Returns Lingua's top detected language as (confidence score, ISO 639-1 code).
     // Returns (0.0, null) for undetectable text (emoji, numbers, Language.Unknown).
-    internal static (double Score, string? Iso) GetLinguaResult(string text)
+    private static (double Score, string? Iso) GetLinguaResult(string text)
     {
         var detector = _detector;
         if (detector == null) return (0.0, null);
@@ -86,45 +83,24 @@ internal static class LanguageDetector
         return (top.Value, IsoOf(top.Key));
     }
 
-    internal static readonly ILookup<string, string> IsoToNames =
-        LanguageTable.ToLookup(e => IsoOf(e.Lang), e => e.Name);
+    private static readonly ILookup<string, string> IsoToNames =
+        NameToIsoCode.ToLookup(pair => pair.Value, pair => pair.Key);
 
-    internal static bool IsKnownIsoCode(string? isoCode) =>
-        isoCode != null
-        && IsoToNames[isoCode].Any(Service.configuration.KnownLanguages.Contains);
+    internal static bool ShouldTranslate(string? iso)
+    {
+        var config = Service.configuration;
+        if (iso == null || !IsoToNames.Contains(iso) || NameToIsoCode.GetValueOrDefault(config.EffectiveTargetLanguage) == iso)
+            return false;
 
-    internal static bool IsSourceLanguageIsoCode(string? isoCode) =>
-        isoCode != null
-        && IsoToNames[isoCode].Any(Service.configuration.SelectedSourceLanguages.Contains);
-
-    internal static bool IsTargetIsoCode(string? isoCode) =>
-        isoCode != null
-        && NameToIsoCode.TryGetValue(Service.configuration.EffectiveTargetLanguage, out var targetIso)
-        && targetIso == isoCode;
+        var selected = IsoToNames[iso].Any(config.ActiveLanguages.Contains);
+        return config.IsInclusive ? selected : !selected;
+    }
 
 #if DEBUG
-    // Returns true if the text is detected as one of the user's known languages.
-    // Returns true for undetectable text (emoji, numbers). Debug-only diagnostic.
     public static bool IsKnownLanguageOrMeaningless(string text)
     {
-        var detector = _detector;
-        if (detector == null)
-        {
-            Service.pluginLog.Warning("Lingua detector not initialized.");
-            return true;
-        }
-        var top = detector.DetectLanguageOf(text);
-        Service.pluginLog.Debug($"Lingua raw detection for '{text}': {top}");
-
-        if (top == Language.Unknown)
-        {
-            Service.pluginLog.Debug($"Lingua: undetectable: {text}");
-            return true;
-        }
-
-        bool isKnown = IsKnownIsoCode(IsoOf(top));
-        Service.pluginLog.Debug($"{text}\n → Lingua: {top}, known: {isKnown}");
-        return isKnown;
+        var language = _detector?.DetectLanguageOf(text) ?? Language.Unknown;
+        return language == Language.Unknown || IsoToNames[IsoOf(language)].Any(Service.configuration.KnownLanguages.Contains);
     }
 #endif
 
@@ -183,42 +159,32 @@ internal static class LanguageDetector
     internal static void UpdateChannelCache(XivChatType channel, string? iso)
         => _lastChannelDetection[channel] = (Environment.TickCount, iso);
 
+    private static Language[] ModelLanguages(List<string> selected) =>
+        LanguageTable.Where(e => ShippedIsoCodes.Contains(NameToIsoCode[e.Name]) || selected.Contains(e.Name))
+            .Select(e => e.Lang).Distinct().ToArray();
+
     public static async Task RebuildDetectorAsync()
     {
         try
         {
-            var config = Service.configuration;
-            var languageSet = new HashSet<Language>();
-
-            // Inclusive: source langs; Exclusive: known langs
-            var selectedNames = config.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-                ? config.SelectedSourceLanguages
-                : config.KnownLanguages;
-
-            foreach (var langName in selectedNames)
-                if (NameToLingua.TryGetValue(langName, out var linguaLang))
-                    languageSet.Add(linguaLang);
-
-            // Always include core shipped languages
-            foreach (var entry in LanguageTable)
-                if (ShippedIsoCodes.Contains(IsoOf(entry.Lang)))
-                    languageSet.Add(entry.Lang);
-
-            await DownloadMissingModelsAsync(selectedNames).ConfigureAwait(false);
+            var languages = ModelLanguages(Service.configuration.ActiveLanguages);
+            var modelsDir = Path.Combine(Service.pluginInterface.AssemblyLocation.DirectoryName!, "Lingua", "LanguageModels");
+            foreach (var iso in languages.Select(IsoOf).Except(ShippedIsoCodes))
+                await DownloadLanguageModelAsync(iso, Path.Combine(modelsDir, iso)).ConfigureAwait(false);
 
             lock (_buildLock)
             {
                 var old = _detector;
                 _detector = LanguageDetectorBuilder
-                    .FromLanguages([.. languageSet])
+                    .FromLanguages(languages)
                     .WithMinimumRelativeDistance(0.2)
-                    .WithLanguageModelsDirectory(GetModelsDirectory())
+                    .WithLanguageModelsDirectory(modelsDir)
                     .WithPreloadedLanguageModels()
                     .Build();
                 old?.UnloadLanguageModels();
             }
 
-            Service.pluginLog.Info($"Lingua detector rebuilt with {languageSet.Count} languages.");
+            Service.pluginLog.Info($"Lingua detector rebuilt with {languages.Length} languages.");
         }
         catch (Exception ex)
         {
@@ -226,28 +192,10 @@ internal static class LanguageDetector
         }
     }
 
-    private static string GetModelsDirectory() =>
-        Path.Combine(Service.pluginInterface.AssemblyLocation.DirectoryName!, "Lingua", "LanguageModels");
-
-    private static async Task DownloadMissingModelsAsync(List<string> knownLanguages)
-    {
-        var modelsDir = GetModelsDirectory();
-        foreach (var langName in knownLanguages)
-        {
-            if (!NameToIsoCode.TryGetValue(langName, out var isoCode) || ShippedIsoCodes.Contains(isoCode))
-                continue;
-
-            var langDir = Path.Combine(modelsDir, isoCode);
-            // require full ngram set (partial download can leave one file)
-            if (NgramFiles.All(f => File.Exists(Path.Combine(langDir, f))))
-                continue;
-
-            await DownloadLanguageModelAsync(isoCode, langDir);
-        }
-    }
-
     private static async Task DownloadLanguageModelAsync(string isoCode, string langDir)
     {
+        if (NgramFiles.All(f => File.Exists(Path.Combine(langDir, f)))) return;
+
         Service.pluginLog.Info($"Downloading language model for '{isoCode}'...");
         Directory.CreateDirectory(langDir);
 
@@ -266,8 +214,6 @@ internal static class LanguageDetector
                 Service.pluginLog.Warning($"Failed to download {url}: {ex.Message}");
             }
         }
-
-        Service.pluginLog.Info($"Language model for '{isoCode}' downloaded.");
     }
 
     public static void Dispose()

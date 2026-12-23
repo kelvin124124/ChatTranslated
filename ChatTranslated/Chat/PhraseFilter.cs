@@ -69,15 +69,13 @@ internal static partial class PhraseFilter
     // Returns true when the text contains at least one known English token
     internal static bool HasEnToken(string text)
     {
-        foreach (var c in text)
-            if (LanguageDetector.IsCJK(c)) return false;
+        if (text.Any(LanguageDetector.IsCJK)) return false;
 
         foreach (var word in TokenSplitRegex().Split(text.ToLowerInvariant()))
         {
             if (word.Length == 0) continue;
             if (EnTokens.Contains(word)) return true;
-            var collapsed = RepeatedCharRegex().Replace(word, "$1$1");
-            if (collapsed != word && EnTokens.Contains(collapsed)) return true;
+            if (EnTokens.Contains(RepeatedCharRegex().Replace(word, "$1$1"))) return true;
         }
         return false;
     }

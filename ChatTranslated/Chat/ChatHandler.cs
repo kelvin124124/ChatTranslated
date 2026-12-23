@@ -68,15 +68,7 @@ internal partial class ChatHandler
                 return;
 
             var iso = detectedIso ?? await LanguageDetector.DetectIsoAsync(chatMessage);
-
-            var shouldTranslate = iso != null
-                && LanguageDetector.IsoToNames.Contains(iso)
-                && !LanguageDetector.IsTargetIsoCode(iso)
-                && (Service.configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-                    ? LanguageDetector.IsSourceLanguageIsoCode(iso)
-                    : !LanguageDetector.IsKnownIsoCode(iso));
-
-            if (!shouldTranslate)
+            if (!LanguageDetector.ShouldTranslate(iso))
             {
                 Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {chatMessage.CleanedContent}");
                 return;

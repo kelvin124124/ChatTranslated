@@ -44,6 +44,9 @@ public class Configuration : IPluginConfiguration
     public List<string> KnownLanguages { get; set; } = [];
     public List<string> SelectedSourceLanguages { get; set; } = [];
 
+    internal bool IsInclusive => SelectedLanguageSelectionMode == LanguageSelectionMode.Inclusive;
+    internal List<string> ActiveLanguages => IsInclusive ? SelectedSourceLanguages : KnownLanguages;
+
     public bool ShowedWizard = false;
 
     public string SelectedTargetLanguage { get; set; } = "English";
