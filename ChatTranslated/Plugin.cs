@@ -92,7 +92,7 @@ public sealed partial class Plugin : IDalamudPlugin
             args.AddMenuItem(contextMenuItem);
     }
 
-    private unsafe void TranslatePF(IMenuItemClickedArgs args)
+    private static unsafe void TranslatePF(IMenuItemClickedArgs args)
     {
         var addon = (AddonLookingForGroupDetail*)args.AddonPtr;
 
@@ -112,13 +112,7 @@ public sealed partial class Plugin : IDalamudPlugin
             Context = $"Tags: {(string.IsNullOrWhiteSpace(category) ? "null" : category)}, Duty: {(string.IsNullOrWhiteSpace(duty) ? "null" : duty)}"
         };
 
-        _ = Task.Run(() => TranslatePFAsync(message));
-    }
-
-    private static async Task TranslatePFAsync(Message message)
-    {
-        await TranslationHandler.TranslateMessage(message);
-        ChatHandler.OutputMessage(message);
+        _ = Task.Run(() => ChatHandler.TranslateAndOutputAsync(message));
     }
 
     private static string ForChatLog(string message) =>

@@ -18,7 +18,7 @@ public class Message(string sender, MessageSource source, ReadOnlySeString origi
     // text accessors
     public string OriginalText { get; } = GetOriginalText(originalContent.AsSpan());
 
-    public string CleanedContent => field ??= PrivateUse.ToReplacementChar(ExtractText(OriginalContent.AsSpan()));
+    public string CleanedContent => field ??= PrivateUse.ToReplacementChar(TextWithoutLinks(OriginalContent.AsSpan()));
 
     // translation state
     public string? TranslatedContent { get; set; }
@@ -34,34 +34,34 @@ public class Message(string sender, MessageSource source, ReadOnlySeString origi
 
     private static string GetOriginalText(ReadOnlySeStringSpan content)
     {
-        StringBuilder? text = null;
-        var start = 0;
+        if (content.IsTextOnly()) return content.ExtractText();
+
+        var text = new StringBuilder();
         foreach (var part in content.GetOffsetEnumerator())
         {
             var payload = part.Payload;
-            if (!payload.IsMacro(MacroCode.Fixed)) continue;
+            ReadOnlySeStringSpan segment = content.Data.Slice(part.Offset, payload.EnvelopeByteLength);
+            if (!payload.IsMacro(MacroCode.Fixed))
+            {
+                text.Append(segment.ExtractText());
+                continue;
+            }
 
-            // Resolve only the fixed macro, leaving surrounding chat text and links untouched.
-            text ??= new StringBuilder();
-            text.Append(new ReadOnlySeStringSpan(content.Data[start..part.Offset]).ExtractText());
-            start = part.Offset + payload.EnvelopeByteLength;
-            var macro = new ReadOnlySeStringSpan(content.Data[part.Offset..start]);
-            var value = Service.seStringEvaluator.Evaluate(macro).ExtractText();
-            if (payload.TryGetExpression(out var group) && group.TryGetInt(out var id) && id is 100 or 200)
-                text.Append(value);
-            else
-                text.Append($"{(char)SeIconChar.AutoTranslateOpen} {value} {(char)SeIconChar.AutoTranslateClose}");
+            var value = Service.seStringEvaluator.Evaluate(segment).ExtractText();
+            text.Append(FirstInt(payload) is 100 or 200
+                ? value
+                : $"{(char)SeIconChar.AutoTranslateOpen} {value} {(char)SeIconChar.AutoTranslateClose}");
         }
-
-        if (text == null) return content.ExtractText();
-        return text.Append(new ReadOnlySeStringSpan(content.Data[start..]).ExtractText()).ToString();
+        return text.ToString();
     }
 
-    internal static LinkMacroPayloadType? LinkKind(ReadOnlySePayloadSpan payload) =>
-        payload.IsMacro(MacroCode.Link) && payload.TryGetExpression(out var kind) && kind.TryGetInt(out var id)
-            ? (LinkMacroPayloadType)id : null;
+    private static int? FirstInt(ReadOnlySePayloadSpan payload) =>
+        payload.TryGetExpression(out var expression) && expression.TryGetInt(out var value) ? value : null;
 
-    private static string ExtractText(ReadOnlySeStringSpan content)
+    internal static LinkMacroPayloadType? LinkKind(ReadOnlySePayloadSpan payload) =>
+        payload.IsMacro(MacroCode.Link) ? (LinkMacroPayloadType?)FirstInt(payload) : null;
+
+    private static string TextWithoutLinks(ReadOnlySeStringSpan content)
     {
         var sb = new StringBuilder();
         var inLink = false;

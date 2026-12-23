@@ -21,7 +21,7 @@ Chat / PF / MainWindow
   → DetectLanguageAsync (Online or Local)
   → Inclusive / Exclusive language gate (Chat path)
   → TranslationHandler.TranslateMessage (LRU cache, then provider)
-  → OutputMessage → MainWindow + optional game chat ([CT] prefix)
+  → TranslateAndOutputAsync → MainWindow + optional game chat ([CT] prefix)
 ```
 
 | Entry | MessageSource | Trigger |
@@ -39,7 +39,7 @@ Chat / PF / MainWindow
 
 **Message** — Chat uses Lumina `ReadOnlySeString`. Plain input from Party Finder and the main window stays literal. `CleanedContent` walks payloads: skip link interiors; `MacroCode.Fixed` is self-contained (**do not** skip following payloads). Private-use glyphs go through `PrivateUse` (U+FFFD in cleaned text; stripped from LLM context).
 
-**PhraseFilter** — Embedded `phrases.json`. `TryFilter` may set `detectedIso` and/or `TranslatedContent`, or swallow emoticons (`true`). It does **not** print. ChatHandler applies the same language eligibility as for live translation before `OutputMessage`.
+**PhraseFilter** — Embedded `phrases.json`. `TryFilter` may set `detectedIso` and/or `TranslatedContent`, or swallow emoticons (`true`). It does **not** print. ChatHandler applies the same language eligibility as for live translation before `TranslateAndOutputAsync`.
 
 ## Translation (`Translate/`)
 

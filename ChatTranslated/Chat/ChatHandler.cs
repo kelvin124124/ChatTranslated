@@ -38,16 +38,16 @@ internal partial class ChatHandler
 
         var type = message.LogKind;
         var sender = message.Sender;
-        var content = message.Message;
+        var config = Service.configuration;
 
         try
         {
-            if (!Service.configuration.Enabled
+            if (!config.Enabled
                 || sender.ContainsText("[CT]")
-                || !Service.configuration.SelectedChatTypes.Contains(type))
+                || !config.SelectedChatTypes.Contains(type))
                 return;
 
-            if (!Service.configuration.EnabledInDuty && Service.condition[ConditionFlag.BoundByDuty])
+            if (!config.EnabledInDuty && Service.condition[ConditionFlag.BoundByDuty])
                 return;
 
             var localPlayerName = Service.playerState.CharacterName.ToString();
@@ -56,7 +56,7 @@ internal partial class ChatHandler
                 : GetPlayerName(sender.AsSpan());
             var isOwnMessage = !string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName);
 
-            var chatMessage = new Message(playerName, MessageSource.Chat, content, type);
+            var chatMessage = new Message(playerName, MessageSource.Chat, message.Message, type);
 
             if (isOwnMessage || IsFilteredMessage(playerName, chatMessage.CleanedContent))
             {
@@ -82,17 +82,11 @@ internal partial class ChatHandler
                 return;
             }
 
-            if (chatMessage.TranslatedContent == null)
-            {
-                // LLM context only; chat panel must be read on the framework thread.
-                if (Service.configuration.UseContext
-                    && !Service.configuration.UseCustomLanguage
-                    && Service.configuration.SelectedTranslationEngine == Configuration.TranslationEngine.LLM)
-                    chatMessage.Context = await Service.framework.RunOnFrameworkThread(GetChatMessageContext);
-                await TranslationHandler.TranslateMessage(chatMessage);
-            }
+            if (chatMessage.TranslatedContent == null && config.UseContext && !config.UseCustomLanguage
+                && config.SelectedTranslationEngine == Configuration.TranslationEngine.LLM)
+                chatMessage.Context = await Service.framework.RunOnFrameworkThread(GetChatMessageContext);
 
-            OutputMessage(chatMessage);
+            await TranslateAndOutputAsync(chatMessage);
         }
         catch (Exception ex)
         {
@@ -154,30 +148,26 @@ internal partial class ChatHandler
         return isMacro;
     }
 
-    internal static void OutputMessage(Message chatMessage)
+    internal static async Task TranslateAndOutputAsync(Message message)
     {
-        if (PhraseFilter.Normalize(chatMessage.OriginalText) == PhraseFilter.Normalize(chatMessage.TranslatedContent!))
-        {
-            Service.pluginLog.Info("Translation is the same as original. Skipping output.");
+        if (message.TranslatedContent == null)
+            await TranslationHandler.TranslateMessage(message);
+
+        var translated = message.TranslatedContent!;
+        if (PhraseFilter.Normalize(message.OriginalText) == PhraseFilter.Normalize(translated))
             return;
-        }
 
-        var outputStr = Service.configuration.ChatIntegration_HideOriginal
-            ? chatMessage.TranslatedContent!
-            : $"{chatMessage.OriginalText} || {chatMessage.TranslatedContent}";
+        var config = Service.configuration;
+        var output = config.ChatIntegration_HideOriginal ? translated : $"{message.OriginalText} || {translated}";
+        Service.mainWindow.PrintToOutput($"{message.Sender}: {output}");
 
-        Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {outputStr}");
-
-        if (Service.configuration.ChatIntegration)
-        {
-            var outputType = Service.configuration.ChatIntegration_UseEchoChannel ? XivChatType.Echo : chatMessage.Type;
-            Plugin.OutputChatLine(outputType, chatMessage.Sender, outputStr);
-        }
+        if (config.ChatIntegration)
+            Plugin.OutputChatLine(config.ChatIntegration_UseEchoChannel ? XivChatType.Echo : message.Type, message.Sender, output);
     }
 
     private const int MaxContextLines = 10;
 
-    public unsafe string GetChatMessageContext()
+    private static unsafe string GetChatMessageContext()
     {
         try
         {
@@ -187,35 +177,7 @@ internal partial class ChatHandler
                 : Service.gameGui.GetAddonByName<AddonChatLogPanel>($"ChatLogPanel_{chatLog->TabIndex}");
             if (panel == null || panel->ChatText == null) return string.Empty;
 
-            var payloads = panel->ChatText->GetText().AsReadOnlySeStringSpan();
-
-            var sb = new StringBuilder();
-            var afterWrap = false;
-            foreach (var payload in payloads)
-            {
-                if (payload.IsMacro(MacroCode.NewLine))
-                    afterWrap = true;
-                else if (Message.LinkKind(payload) is { } type)
-                    sb.Append(type switch
-                    {
-                        LinkMacroPayloadType.Item => "[Item] ",
-                        LinkMacroPayloadType.MapPosition => "[Map] ",
-                        LinkMacroPayloadType.Quest => "[Quest] ",
-                        LinkMacroPayloadType.Status => "[Status] ",
-                        _ => string.Empty
-                    });
-                else if (payload.Type == ReadOnlySePayloadType.Text)
-                {
-                    var text = Encoding.UTF8.GetString(payload.Body);
-                    sb.Append(afterWrap ? text.TrimStart() : text);
-                    afterWrap = false;
-                }
-            }
-
-            var lines = PrivateUse.Strip(sb.ToString())
-                .Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var context = string.Join('\n', lines.TakeLast(MaxContextLines).Select(CollapseOwnEcho));
-
+            var context = FormatContext(panel->ChatText->GetText().AsReadOnlySeStringSpan());
             if (Service.condition[ConditionFlag.BoundByDuty]) context += "\nIn instanced area: true";
             if (Service.condition[ConditionFlag.InCombat]) context += "\nIn combat: true";
 
@@ -228,6 +190,36 @@ internal partial class ChatHandler
         }
     }
 
+    private static string FormatContext(ReadOnlySeStringSpan payloads)
+    {
+        var sb = new StringBuilder();
+        var afterWrap = false;
+        foreach (var payload in payloads)
+        {
+            if (payload.IsMacro(MacroCode.NewLine))
+                afterWrap = true;
+            else if (Message.LinkKind(payload) is { } type)
+                sb.Append(type switch
+                {
+                    LinkMacroPayloadType.Item => "[Item] ",
+                    LinkMacroPayloadType.MapPosition => "[Map] ",
+                    LinkMacroPayloadType.Quest => "[Quest] ",
+                    LinkMacroPayloadType.Status => "[Status] ",
+                    _ => string.Empty
+                });
+            else if (payload.Type == ReadOnlySePayloadType.Text)
+            {
+                var text = Encoding.UTF8.GetString(payload.Body);
+                sb.Append(afterWrap ? text.TrimStart() : text);
+                afterWrap = false;
+            }
+        }
+
+        var lines = PrivateUse.Strip(sb.ToString())
+            .Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return string.Join('\n', lines.TakeLast(MaxContextLines).Select(CollapseOwnEcho));
+    }
+
     private static string CollapseOwnEcho(string line)
     {
         if (!line.StartsWith("[CT] ", StringComparison.Ordinal)) return line;
@@ -235,5 +227,4 @@ internal partial class ChatHandler
         var sep = line.IndexOf(" || ", StringComparison.Ordinal);
         return colon >= 0 && sep > colon ? $"{line[..colon]}: {line[(sep + 4)..]}" : line;
     }
-
 }
