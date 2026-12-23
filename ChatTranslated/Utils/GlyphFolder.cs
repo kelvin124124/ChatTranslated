@@ -1,7 +1,7 @@
-﻿using Dalamud.Interface.GameFonts;
+using Dalamud.Interface.GameFonts;
+using Dalamud.Plugin;
 using System;
 using System.Collections.Frozen;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -26,13 +26,9 @@ internal static partial class GlyphFolder
                 return FrozenSet<char>.Empty;
             }
 
-            var chars = new HashSet<char>();
-            foreach (var glyph in new FdtReader(file.Data).Glyphs)
-                if (glyph.CharInt <= char.MaxValue)
-                    chars.Add(glyph.Char);
-
-            Service.pluginLog.Information($"[GlyphFolder] Loaded {chars.Count} game glyphs.");
-            return chars.ToFrozenSet();
+            return new FdtReader(file.Data).Glyphs
+                .Where(glyph => glyph.CharInt <= char.MaxValue)
+                .Select(glyph => glyph.Char).ToFrozenSet();
         }
         catch (Exception ex)
         {
@@ -41,10 +37,15 @@ internal static partial class GlyphFolder
         }
     }
 
+    private static readonly Version MinimumChatTwoVersion = new(1, 40, 7);
+
+    private static bool HasGlyphCoverage(IExposedPlugin plugin) =>
+        plugin.InternalName == "ChatTwo" && plugin.IsLoaded && (plugin.IsDev || plugin.Version >= MinimumChatTwoVersion);
+
     // letters with no sensible substitute are left untouched
     public static string Fold(string text)
     {
-        if (string.IsNullOrEmpty(text) || SupportedChars.Value.Count == 0)
+        if (string.IsNullOrEmpty(text) || Service.pluginInterface.InstalledPlugins.Any(HasGlyphCoverage) || SupportedChars.Value.Count == 0)
             return text;
 
         var folded = new StringBuilder(text.Length);
@@ -72,15 +73,8 @@ internal static partial class GlyphFolder
         if (CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned)
             return null;
 
-        var sb = new StringBuilder(4);
-        foreach (var d in c.ToString().Normalize(NormalizationForm.FormD))
-            if (CharUnicodeInfo.GetUnicodeCategory(d) != UnicodeCategory.NonSpacingMark)
-                sb.Append(d);
-
-        if (sb.Length == 0)
-            return null;
-
-        var stripped = sb.ToString();
-        return stripped.All(IsRenderable) ? stripped : null;
+        var stripped = string.Concat(c.ToString().Normalize(NormalizationForm.FormD)
+            .Where(d => CharUnicodeInfo.GetUnicodeCategory(d) != UnicodeCategory.NonSpacingMark));
+        return stripped.Length > 0 && stripped.All(IsRenderable) ? stripped : null;
     }
 }

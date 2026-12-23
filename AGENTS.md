@@ -61,7 +61,7 @@ Each provider does **its own** fallback (typically via `TranslationHandler.Fallb
 ## Utils / UI
 
 - **Service** — IoC `[PluginService]` locator (+ windows/handlers). Includes `IFramework`.
-- **GlyphFolder** / **ChatTwoDetector** — Fold unsupported AXIS glyphs unless Chat 2 has glyph coverage.
+- **GlyphFolder** — Fold unsupported AXIS glyphs unless Chat 2 has glyph coverage.
 - **FormattedText** / **Loc.T** — Highlight tags in help text; shared UI string lookup.
 - **Windows** — Config tabs, setup wizard, main window. Prefer ImRaii / `HelpMarker` for scoped UI.
 

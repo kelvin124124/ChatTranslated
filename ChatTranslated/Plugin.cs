@@ -37,8 +37,6 @@ public sealed partial class Plugin : IDalamudPlugin
         var configuration = Service.configuration =
             pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        ChatTwoDetector.Register();
-
         configWindow = new ConfigWindow();
         Service.mainWindow = new MainWindow();
         setupWizard = new SetupWizard();
@@ -116,7 +114,7 @@ public sealed partial class Plugin : IDalamudPlugin
     }
 
     private static string ForChatLog(string message) =>
-        Message.ForSeString(ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message));
+        Message.ForSeString(GlyphFolder.Fold(message));
 
     public static void OutputChatLine(XivChatType type, string sender, string message)
     {
@@ -141,7 +139,6 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         Service.contextMenu.MenuOpened -= OnContextMenuOpened;
-        ChatTwoDetector.Unregister();
         LanguageDetector.Dispose();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();
