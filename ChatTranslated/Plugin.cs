@@ -3,15 +3,14 @@ using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using ChatTranslated.Windows;
 using ChatTranslated.Windows.ConfigTabs;
+using Dalamud.Game.Chat;
 using Dalamud.Game.Command;
 using Dalamud.Game.Gui.ContextMenu;
-using Dalamud.Game.Text;
-using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -60,7 +59,7 @@ public sealed partial class Plugin : IDalamudPlugin
             Name = "Translate",
             OnClicked = TranslatePF
         };
-        Service.contextMenu.OnMenuOpened += OnContextMenuOpened;
+        Service.contextMenu.MenuOpened += OnContextMenuOpened;
 
         Service.commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
@@ -124,34 +123,31 @@ public sealed partial class Plugin : IDalamudPlugin
     }
 
     private static string ForChatLog(string message) =>
-        ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message);
+        Message.ForSeString(ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message));
 
     public static void OutputChatLine(XivChatType type, string sender, string message)
     {
-        var sb = new SeStringBuilder();
+        using var builder = new RentedSeStringBuilder();
+        var name = "[CT] " + Message.ForSeString(sender);
+        var linkedSender = builder.PushLinkCharacter(name).Append(name).PopLink().ToReadOnlySeString();
+        builder.Clear();
         if (!Service.configuration.ChatIntegration_ShowColoredText)
-            sb.AddUiForegroundOff();
-        sb.Append(ForChatLog(message));
+            builder.PopColorType();
 
-        Service.chatGui.Print(new XivChatEntry
+        Service.chatGui.Print(new PrintableChatMessage
         {
-            Type = type,
-            Name = new SeString(new PlayerPayload("[CT] " + sender, 0)),
-            Message = sb.Build()
+            LogKind = type,
+            Sender = linkedSender,
+            Message = builder.Append(ForChatLog(message)).ToReadOnlySeString()
         });
     }
 
-    public static void OutputChatLine(string message)
-    {
-        var sb = new SeStringBuilder()
-            .AddUiForeground("[CT] ", 58)
-            .Append(ForChatLog(message));
-
-        Service.chatGui.Print(new XivChatEntry { Message = sb.Build() });
-    }
+    public static void OutputChatLine(string message) =>
+        Service.chatGui.Print((ReadOnlySeString)ForChatLog(message), "CT", 58);
 
     public void Dispose()
     {
+        Service.contextMenu.MenuOpened -= OnContextMenuOpened;
         IpcManager.Unregister();
         ChatTwoDetector.Unregister();
         LanguageDetector.Dispose();

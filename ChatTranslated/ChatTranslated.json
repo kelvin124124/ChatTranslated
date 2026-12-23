@@ -6,6 +6,7 @@
     "RepoUrl": "https://github.com/kelvin124124/ChatTranslated",
     "InternalName": "ChatTranslated",
     "ApplicableVersion": "any",
+    "DalamudApiLevel": 16,
     "Tags": [
         "chat",
         "translate",

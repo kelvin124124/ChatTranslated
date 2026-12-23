@@ -1,6 +1,6 @@
 using ChatTranslated.Utils;
 using Dalamud.Configuration;
-using Dalamud.Game.Text;
+using Dalamud.Game.Chat;
 using System;
 using System.Collections.Generic;
 

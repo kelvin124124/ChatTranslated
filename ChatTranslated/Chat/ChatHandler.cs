@@ -2,10 +2,10 @@ using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Game.Chat;
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Game.Text;
-using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Game.Text.SeStringHandling.Payloads;
+using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using Lumina.Text.Payloads;
+using Lumina.Text.ReadOnly;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +21,17 @@ internal partial class ChatHandler
 
     public void Dispose() => Service.chatGui.ChatMessage -= OnChatMessage;
 
+    private static string GetPlayerName(ReadOnlySeStringSpan sender)
+    {
+        foreach (var payload in sender)
+            if (payload.IsMacro(MacroCode.Link)
+                && payload.TryReadLink(out var kind, out _, out _, out _, out var name)
+                && kind == LinkMacroPayloadType.Character
+                && name.TryGetString(out var player))
+                return player.ExtractText();
+        return sender.ExtractText();
+    }
+
     private async void OnChatMessage(IHandleableChatMessage message)
     {
         if (message.IsHandled) return;
@@ -32,7 +43,7 @@ internal partial class ChatHandler
         try
         {
             if (!Service.configuration.Enabled
-                || sender.TextValue.Contains("[CT]")
+                || sender.ContainsText("[CT]")
                 || !Service.configuration.SelectedChatTypes.Contains(type))
                 return;
 
@@ -42,14 +53,14 @@ internal partial class ChatHandler
             var localPlayerName = Service.playerState.CharacterName.ToString();
             var playerName = type == XivChatType.TellOutgoing
                 ? localPlayerName
-                : sender.Payloads.OfType<PlayerPayload>().FirstOrDefault()?.PlayerName ?? sender.ToString();
+                : GetPlayerName(sender.AsSpan());
             var isOwnMessage = !string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName);
 
             var chatMessage = new Message(playerName, MessageSource.Chat, content, type);
 
             if (isOwnMessage || IsFilteredMessage(playerName, chatMessage.CleanedContent))
             {
-                Service.mainWindow.PrintToOutput($"{playerName}: {content.TextValue}");
+                Service.mainWindow.PrintToOutput($"{playerName}: {chatMessage.OriginalText}");
                 return;
             }
 
@@ -174,35 +185,30 @@ internal partial class ChatHandler
             var panel = chatLog == null
                 ? null
                 : Service.gameGui.GetAddonByName<AddonChatLogPanel>($"ChatLogPanel_{chatLog->TabIndex}");
-            if (panel == null) return string.Empty;
+            if (panel == null || panel->ChatText == null) return string.Empty;
 
-            var payloads = SeString.Parse((byte*)panel->ChatText->GetText()).Payloads;
+            var payloads = panel->ChatText->GetText().AsReadOnlySeStringSpan();
 
             var sb = new StringBuilder();
             var afterWrap = false;
             foreach (var payload in payloads)
             {
-                switch (payload)
+                if (payload.IsMacro(MacroCode.NewLine))
+                    afterWrap = true;
+                else if (Message.LinkKind(payload) is { } type)
+                    sb.Append(type switch
+                    {
+                        LinkMacroPayloadType.Item => "[Item] ",
+                        LinkMacroPayloadType.MapPosition => "[Map] ",
+                        LinkMacroPayloadType.Quest => "[Quest] ",
+                        LinkMacroPayloadType.Status => "[Status] ",
+                        _ => string.Empty
+                    });
+                else if (payload.Type == ReadOnlySePayloadType.Text)
                 {
-                    case NewLinePayload:
-                        afterWrap = true;
-                        break;
-                    case ItemPayload:
-                        sb.Append("[Item] ");
-                        break;
-                    case MapLinkPayload:
-                        sb.Append("[Map] ");
-                        break;
-                    case QuestPayload:
-                        sb.Append("[Quest] ");
-                        break;
-                    case StatusPayload:
-                        sb.Append("[Status] ");
-                        break;
-                    case TextPayload { Text: { } text }:
-                        sb.Append(afterWrap ? text.TrimStart() : text);
-                        afterWrap = false;
-                        break;
+                    var text = Encoding.UTF8.GetString(payload.Body);
+                    sb.Append(afterWrap ? text.TrimStart() : text);
+                    afterWrap = false;
                 }
             }
 

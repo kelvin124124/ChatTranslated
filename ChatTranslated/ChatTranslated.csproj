@@ -2,6 +2,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
     <PropertyGroup>
+        <Use_Dalamud_Lumina_Excel>false</Use_Dalamud_Lumina_Excel>
         <Authors>kelvin124124</Authors>
         <Company></Company>
         <Version>3.6.1.4</Version>
@@ -13,6 +14,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Reference Include="Dalamud.Common" Private="false" />
         <PackageReference Include="GTranslate" Version="2.3.0" />
         <PackageReference Include="SearchPioneer.Lingua" Version="1.0.5" />
     </ItemGroup>

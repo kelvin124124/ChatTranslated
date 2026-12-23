@@ -8,7 +8,7 @@ Dalamud plugin that translates FFXIV chat and Party Finder text. Solution: one p
 dotnet build ChatTranslated.sln -p:EnableWindowsTargeting=true   # needed on non-Windows
 ```
 
-Requires a Dalamud install (`DalamudLibPath` / SDK). Packages: `GTranslate` 2.3.0, `SearchPioneer.Lingua` 1.0.5.
+Set `DALAMUD_HOME` or `DalamudLibPath` to the extracted [API 16 preview](https://github.com/goatcorp/dalamud-distrib/tree/main/api16). SDK 15 supplies the build tooling. The source manifest sets API 16. Packages: `GTranslate` 2.3.0, `SearchPioneer.Lingua` 1.0.5.
 
 After copy, MSBuild `StripLinguaLanguageModels` keeps only `de;en;es;fr;ja;ko;zh` and fails if it removes nothing. CI-only `Secrets` / `EmbedSecrets` embed `PLOGON_SECRET_cfv5` as `ChatTranslated.Resources.cfv5.secret` when that env var is set.
 
@@ -38,7 +38,7 @@ Chat / PF / MainWindow / IPC
 - Context for LLM: only when `UseContext` and the engine is LLM (not DeepL / custom-target). Read on the **framework thread** via `IFramework.RunOnFrameworkThread` after detection. Uses `GetAddonByName<T>` for `AddonChatLog` / `AddonChatLogPanel`.
 - Macro spam: same sender within 650ms (`TickCount`); prune map when size > 20.
 
-**Message** — Primary constructor over `SeString`. `CleanedContent` walks payloads: skip link interiors; `AutoTranslatePayload` is self-contained (**do not** skip following payloads). Private-use glyphs go through `PrivateUse` (U+FFFD in cleaned text; stripped from LLM context).
+**Message** — Chat uses Lumina `ReadOnlySeString`. Plain input from IPC, Party Finder and the main window stays literal. `CleanedContent` walks payloads: skip link interiors; `MacroCode.Fixed` is self-contained (**do not** skip following payloads). Private-use glyphs go through `PrivateUse` (U+FFFD in cleaned text; stripped from LLM context).
 
 **PhraseFilter** — Embedded `phrases.json`. `TryFilter` may set `detectedIso` and/or `TranslatedContent`, or swallow emoticons (`true`). It does **not** print. ChatHandler applies the same language eligibility as for live translation before `OutputMessage`.
 
