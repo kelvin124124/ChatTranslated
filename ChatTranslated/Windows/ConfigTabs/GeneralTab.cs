@@ -63,7 +63,7 @@ public class GeneralTab
 
         if (configuration.ChatIntegration)
         {
-            using (ImRaii.PushIndent(20))
+            using (ImRaii.PushIndent(20f, scaled: false))
             {
                 if (ImGui.Checkbox(Resources.ChatIntegration_HideOriginal, ref configuration.ChatIntegration_HideOriginal))
                     configuration.Save();

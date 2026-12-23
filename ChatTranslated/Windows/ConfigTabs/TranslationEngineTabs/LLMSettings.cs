@@ -20,7 +20,7 @@ public static class LLMSettings
 
         if (configuration.UseContext)
         {
-            using (ImRaii.PushIndent(20))
+            using (ImRaii.PushIndent(20f, scaled: false))
                 ImGui.TextUnformatted(Resources.ChatContextExplanation);
         }
     }

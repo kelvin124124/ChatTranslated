@@ -88,7 +88,7 @@ public class SetupWizard : Window
             configuration.SelectedDetectionSource = (Configuration.DetectionSource)source;
             configuration.Save();
         }
-        using (ImRaii.PushIndent(20))
+        using (ImRaii.PushIndent(20f, scaled: false))
             FormattedText.Draw(configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
                 ? Resources.DetectionSource_Online_Help
                 : Resources.DetectionSource_Local_Help);
@@ -104,7 +104,7 @@ public class SetupWizard : Window
             configuration.SelectedLanguageSelectionMode = (Configuration.LanguageSelectionMode)mode;
             configuration.Save();
         }
-        using (ImRaii.PushIndent(20))
+        using (ImRaii.PushIndent(20f, scaled: false))
             FormattedText.Draw(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
                 ? Resources.SelectionMode_Inclusive_Help
                 : Resources.SelectionMode_Exclusive_Help);
