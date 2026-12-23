@@ -115,7 +115,7 @@ public class LanguagesTab
 
             if (configuration.UseCustomLanguage)
             {
-                using (ImRaii.PushIndent(20))
+                using (ImRaii.PushIndent(20f, scaled: false))
                 {
                     ImGui.InputText("##targetLanguageInput", ref configuration.CustomTargetLanguage, 50);
                     ImGui.SameLine();
