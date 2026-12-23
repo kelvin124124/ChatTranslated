@@ -21,22 +21,19 @@ public class TranslationModeTab
 
     internal static void DrawEngineSettings(Configuration configuration)
     {
-        switch (configuration.SelectedTranslationEngine)
-        {
-            case Configuration.TranslationEngine.DeepL:
-                ImGui.TextWrapped(Resources.DeepLExplanation);
-                ImGui.Separator();
-                ImGui.Spacing();
-                DeepLSettings.Draw(configuration);
-                break;
+        bool deepL = configuration.SelectedTranslationEngine == Configuration.TranslationEngine.DeepL;
+        ImGui.TextWrapped(deepL ? Resources.DeepLExplanation : Resources.LLM_Explanation);
+        ImGui.Separator();
+        ImGui.Spacing();
+        if (deepL) DeepLSettings.Draw(configuration);
+        else DrawLLMConfiguration(configuration);
+    }
 
-            case Configuration.TranslationEngine.LLM:
-                ImGui.TextWrapped(Resources.LLM_Explanation);
-                ImGui.Separator();
-                ImGui.Spacing();
-                DrawLLMConfiguration(configuration);
-                break;
-        }
+    internal static bool DrawApplyField(string inputId, ref string input, string buttonId, int size = 200)
+    {
+        ImGui.InputText(inputId, ref input, size);
+        ImGui.SameLine();
+        return ImGui.Button(Resources.Apply + buttonId);
     }
 
     internal static void DrawEngineSelection(Configuration configuration)

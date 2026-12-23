@@ -4,6 +4,7 @@ using ChatTranslated.Windows.ConfigTabs;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace ChatTranslated.Windows;
@@ -19,6 +20,15 @@ public class ConfigWindow : Window
 
     public ConfigWindow() : base("ChatTranslated config window", ImGuiWindowFlags.AlwaysAutoResize) =>
         Size = new Vector2(700, 340);
+
+    internal static bool DrawListCheckbox<T>(string label, List<T> selection, T value) where T : notnull
+    {
+        var selected = selection.Contains(value);
+        if (!ImGui.Checkbox(label, ref selected)) return false;
+        if (selected) selection.Add(value);
+        else selection.RemoveAll(item => value.Equals(item));
+        return true;
+    }
 
     public override void Draw()
     {

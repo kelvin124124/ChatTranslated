@@ -41,12 +41,12 @@ public class SetupWizard : Window
         {
             switch (step)
             {
-                case 1: DrawWelcome(); break;
+                case 1: DrawIntro(Resources.Wizard_Welcome_Header, Resources.Wizard_Welcome_Body); break;
                 case 2: DrawTargetLanguage(configuration); break;
                 case 3: DrawDetectionConfig(configuration); break;
                 case 4: DrawLanguagesList(configuration); break;
                 case 5: DrawEngine(configuration); break;
-                case 6: DrawFinish(); break;
+                case 6: DrawIntro(Resources.Wizard_Finish_Header, Resources.Wizard_Finish_Body); break;
             }
         }
 
@@ -54,91 +54,45 @@ public class SetupWizard : Window
         DrawFooter(configuration);
     }
 
-    private static void DrawWelcome()
+    private static void DrawIntro(string header, string body)
     {
-        ImGui.TextWrapped(Resources.Wizard_Welcome_Header);
+        ImGui.TextUnformatted(header);
         ImGui.Spacing();
-        ImGui.TextWrapped(Resources.Wizard_Welcome_Body);
+        ImGui.TextWrapped(body);
     }
 
     private static void DrawTargetLanguage(Configuration configuration)
     {
-        ImGui.TextUnformatted(Resources.Wizard_TargetLanguage_Header);
+        DrawIntro(Resources.Wizard_TargetLanguage_Header, Resources.Wizard_TargetLanguage_Body);
         ImGui.Spacing();
-        ImGui.TextWrapped(Resources.Wizard_TargetLanguage_Body);
-        ImGui.Spacing();
-
         ImGui.SetNextItemWidth(280);
         LanguagesTab.DrawTargetLanguageCombo(configuration, "##wizardTargetLang", LanguagesTab.SupportedLanguages.Length);
     }
 
     private static void DrawDetectionConfig(Configuration configuration)
     {
-        ImGui.TextUnformatted(Resources.Wizard_Behavior_Header);
-        ImGui.Spacing();
-        ImGui.TextWrapped(Resources.Wizard_Behavior_Body);
+        DrawIntro(Resources.Wizard_Behavior_Header, Resources.Wizard_Behavior_Body);
         ImGui.Spacing();
         ImGui.Separator();
         ImGui.Spacing();
-
-        int source = (int)configuration.SelectedDetectionSource;
-        if (DrawLabeledCombo(Resources.DetectionSource_Label, "##wizardDetectionSource",
-                [Resources.DetectionSource_Local, Resources.DetectionSource_Online], ref source))
-        {
-            configuration.SelectedDetectionSource = (Configuration.DetectionSource)source;
-            configuration.Save();
-        }
-        using (ImRaii.PushIndent(20f, scaled: false))
-            FormattedText.Draw(configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
-                ? Resources.DetectionSource_Online_Help
-                : Resources.DetectionSource_Local_Help);
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-
-        int mode = (int)configuration.SelectedLanguageSelectionMode;
-        if (DrawLabeledCombo(Resources.SelectionMode_Label, "##wizardSelectionMode",
-                [Resources.SelectionMode_Inclusive, Resources.SelectionMode_Exclusive], ref mode))
-        {
-            configuration.SelectedLanguageSelectionMode = (Configuration.LanguageSelectionMode)mode;
-            configuration.Save();
-        }
-        using (ImRaii.PushIndent(20f, scaled: false))
-            FormattedText.Draw(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-                ? Resources.SelectionMode_Inclusive_Help
-                : Resources.SelectionMode_Exclusive_Help);
+        LanguagesTab.DrawDetectionSettings(configuration, wizard: true);
     }
 
-    private static bool DrawLabeledCombo(string label, string id, string[] options, ref int selected)
+    private static void DrawLanguagesList(Configuration configuration)
     {
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(label);
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(280);
-        return ImGui.Combo(id, ref selected, options, options.Length);
-    }
-
-    private void DrawLanguagesList(Configuration configuration)
-    {
-        bool isInclusive = configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive;
-        string header = isInclusive ? Resources.Wizard_Languages_Inclusive_Header : Resources.Wizard_Languages_Exclusive_Header;
-        string body = isInclusive ? Resources.Wizard_Languages_Inclusive_Body : Resources.Wizard_Languages_Exclusive_Body;
-        var bound = isInclusive ? configuration.SelectedSourceLanguages : configuration.KnownLanguages;
-        string idSuffix = isInclusive ? "##wizardSrcLang" : "##wizardKnownLang";
-
-        ImGui.TextUnformatted(header);
-        ImGui.Spacing();
-        ImGui.TextWrapped(body);
+        var inclusive = configuration.IsInclusive;
+        DrawIntro(inclusive ? Resources.Wizard_Languages_Inclusive_Header : Resources.Wizard_Languages_Exclusive_Header,
+            inclusive ? Resources.Wizard_Languages_Inclusive_Body : Resources.Wizard_Languages_Exclusive_Body);
         ImGui.Spacing();
 
+        var idSuffix = inclusive ? "##wizardSrcLang" : "##wizardKnownLang";
         using (ImRaii.Child("WizardLanguageList", new Vector2(-1, 0), true))
         {
             using var columns = ImRaii.Columns(2, "WizardLangCols", false);
             foreach (var language in LanguagesTab.SupportedLanguages)
             {
                 var label = Loc.T(language);
-                if (LanguagesTab.DrawLanguageCheckbox(bound, language, label + idSuffix + language))
+                if (ConfigWindow.DrawListCheckbox(label + idSuffix + language, configuration.ActiveLanguages, language))
                     configuration.Save();
                 columns.Next();
             }
@@ -156,13 +110,6 @@ public class SetupWizard : Window
         ImGui.Spacing();
 
         TranslationModeTab.DrawEngineSettings(configuration);
-    }
-
-    private static void DrawFinish()
-    {
-        ImGui.TextUnformatted(Resources.Wizard_Finish_Header);
-        ImGui.Spacing();
-        ImGui.TextWrapped(Resources.Wizard_Finish_Body);
     }
 
     private void DrawFooter(Configuration configuration)
@@ -184,25 +131,7 @@ public class SetupWizard : Window
             ImGui.SameLine();
         }
 
-        using (var popup = ImRaii.PopupModal("##wizardSkipConfirm", ref showSkipConfirm,
-                   ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove))
-        {
-            if (popup)
-            {
-                ImGui.TextUnformatted(Resources.Wizard_Skip_Confirm);
-                ImGui.Spacing();
-                ImGui.Separator();
-                ImGui.Spacing();
-                if (ImGui.Button(Resources.Wizard_Back + "##confirmBack", new Vector2(120, 0)))
-                    ImGui.CloseCurrentPopup();
-                ImGui.SameLine();
-                if (ImGui.Button("OK##confirmOk", new Vector2(120, 0)))
-                {
-                    ImGui.CloseCurrentPopup();
-                    Complete(configuration);
-                }
-            }
-        }
+        DrawSkipConfirmation(configuration);
 
         string rightLabel = step < TotalSteps ? Resources.Wizard_Next : Resources.Wizard_Finish;
         float rightButtonWidth = 80;
@@ -211,6 +140,26 @@ public class SetupWizard : Window
         {
             if (step < TotalSteps) step++;
             else Complete(configuration);
+        }
+    }
+
+    private void DrawSkipConfirmation(Configuration configuration)
+    {
+        using var popup = ImRaii.PopupModal("##wizardSkipConfirm", ref showSkipConfirm,
+            ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove);
+        if (!popup) return;
+
+        ImGui.TextUnformatted(Resources.Wizard_Skip_Confirm);
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
+        if (ImGui.Button(Resources.Wizard_Back + "##confirmBack", new Vector2(120, 0)))
+            ImGui.CloseCurrentPopup();
+        ImGui.SameLine();
+        if (ImGui.Button("OK##confirmOk", new Vector2(120, 0)))
+        {
+            ImGui.CloseCurrentPopup();
+            Complete(configuration);
         }
     }
 

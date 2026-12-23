@@ -2,7 +2,6 @@ using ChatTranslated.Localization;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Chat;
 using Dalamud.Interface.Utility.Raii;
-using System;
 using System.Collections.Generic;
 
 namespace ChatTranslated.Windows.ConfigTabs;
@@ -50,30 +49,15 @@ public class ChatChannelsTab
     {
         using var tab = ImRaii.TabItem(label);
         if (!tab) return;
-        DrawChatTypesColumns(chatTypes, configuration);
-    }
 
-    private static void DrawChatTypesColumns(List<XivChatType> chatTypes, Configuration configuration)
-    {
-        var rows = (int)Math.Ceiling(chatTypes.Count / 2.0);
+        var rows = (chatTypes.Count + 1) / 2;
         using var columns = ImRaii.Columns(2, "ChatTypeColumns", false);
         for (var i = 0; i < chatTypes.Count; i++)
         {
             if (i == rows) columns.Next();
-            DrawChatTypeCheckbox(chatTypes[i], configuration);
+            var type = chatTypes[i];
+            if (ConfigWindow.DrawListCheckbox(Loc.T(type.ToString()), configuration.SelectedChatTypes, type))
+                configuration.Save();
         }
-    }
-
-    private static void DrawChatTypeCheckbox(XivChatType type, Configuration configuration)
-    {
-        var typeEnabled = configuration.SelectedChatTypes.Contains(type);
-        var label = Loc.T(type.ToString());
-        if (!ImGui.Checkbox(label, ref typeEnabled)) return;
-
-        if (typeEnabled)
-            configuration.SelectedChatTypes.Add(type);
-        else
-            configuration.SelectedChatTypes.RemoveAll(t => t == type);
-        configuration.Save();
     }
 }

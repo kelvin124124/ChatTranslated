@@ -20,31 +20,34 @@ public static class OpenAICompatibleSettings
         ImGui.TextUnformatted(Resources.LLMApiEndpoint);
         ImGui.SameLine();
         ImGuiComponents.HelpMarker(Resources.LLMApiEndpointExample);
-        DrawApplyField("##APIEndpoint", ref LLMApiEndpointInput, "###LLM_API_Endpoint", value =>
+        if (TranslationModeTab.DrawApplyField("##APIEndpoint", ref LLMApiEndpointInput, "###LLM_API_Endpoint"))
         {
-            configuration.LLM_API_endpoint = value;
-            Plugin.OutputChatLine($"LLM API Endpoint {value} saved successfully.");
-        }, configuration);
+            configuration.LLM_API_endpoint = LLMApiEndpointInput;
+            configuration.Save();
+            Plugin.OutputChatLine($"LLM API Endpoint {LLMApiEndpointInput} saved successfully.");
+        }
 
         ImGui.Spacing();
 
         // API Key
         ImGui.TextUnformatted(Resources.LLMAPIKey);
-        DrawApplyField("##APIKey", ref LLMApiKeyInput, "###LLM_API_Key", value =>
+        if (TranslationModeTab.DrawApplyField("##APIKey", ref LLMApiKeyInput, "###LLM_API_Key"))
         {
-            configuration.LLM_API_Key = value;
+            configuration.LLM_API_Key = LLMApiKeyInput;
+            configuration.Save();
             Plugin.OutputChatLine("LLM API Key saved successfully.");
-        }, configuration);
+        }
 
         ImGui.Spacing();
 
         // Model
         ImGui.TextUnformatted(Resources.LLMModel);
-        DrawApplyField("##Model", ref LLMModelInput, "###LLM_Model", value =>
+        if (TranslationModeTab.DrawApplyField("##Model", ref LLMModelInput, "###LLM_Model"))
         {
-            configuration.LLM_Model = value;
-            Plugin.OutputChatLine($"LLM Model {value} saved successfully.");
-        }, configuration);
+            configuration.LLM_Model = LLMModelInput;
+            configuration.Save();
+            Plugin.OutputChatLine($"LLM Model {LLMModelInput} saved successfully.");
+        }
 
         ImGui.Spacing();
         ImGui.TextUnformatted(Resources.OpenAICompatibleInfo);
@@ -54,15 +57,5 @@ public static class OpenAICompatibleSettings
 
         // Advanced Settings
         CustomPromptEditor.DrawSettings(configuration);
-    }
-
-    private static void DrawApplyField(
-        string inputId, ref string input, string buttonId, System.Action<string> apply, Configuration configuration)
-    {
-        ImGui.InputText(inputId, ref input, 200);
-        ImGui.SameLine();
-        if (!ImGui.Button(Resources.Apply + buttonId)) return;
-        apply(input);
-        configuration.Save();
     }
 }

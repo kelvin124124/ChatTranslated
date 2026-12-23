@@ -29,9 +29,22 @@ public class GeneralTab
 
     public void Draw(Configuration configuration)
     {
-        DrawPluginToggles(configuration);
+        void Toggle(string label, ref bool value)
+        {
+            if (ImGui.Checkbox(label, ref value)) configuration.Save();
+        }
+
+        Toggle(Resources.EnablePlugin, ref configuration.Enabled);
+        Toggle(Resources.EnableInDuties, ref configuration.EnabledInDuty);
         ImGui.Separator();
-        DrawChatIntegrationSettings(configuration);
+        Toggle(Resources.ChatIntegration, ref configuration.ChatIntegration);
+        if (configuration.ChatIntegration)
+        {
+            using var indent = ImRaii.PushIndent(20f, scaled: false);
+            Toggle(Resources.ChatIntegration_HideOriginal, ref configuration.ChatIntegration_HideOriginal);
+            Toggle(Resources.ChatIntegration_ShowColoredText, ref configuration.ChatIntegration_ShowColoredText);
+            Toggle(Resources.ChatIntegration_UseEchoChannel, ref configuration.ChatIntegration_UseEchoChannel);
+        }
         ImGui.Separator();
         DrawPluginLangSelection(configuration);
 
@@ -45,36 +58,6 @@ public class GeneralTab
         if (ImGui.Button("Magic button"))
             Service.pluginLog.Info($"IsKnownLanguage returned: {LanguageDetector.IsKnownLanguageOrMeaningless(testInput)} for input: {testInput}");
 #endif
-    }
-
-    private static void DrawPluginToggles(Configuration configuration)
-    {
-        if (ImGui.Checkbox(Resources.EnablePlugin, ref configuration.Enabled))
-            configuration.Save();
-
-        if (ImGui.Checkbox(Resources.EnableInDuties, ref configuration.EnabledInDuty))
-            configuration.Save();
-    }
-
-    private static void DrawChatIntegrationSettings(Configuration configuration)
-    {
-        if (ImGui.Checkbox(Resources.ChatIntegration, ref configuration.ChatIntegration))
-            configuration.Save();
-
-        if (configuration.ChatIntegration)
-        {
-            using (ImRaii.PushIndent(20f, scaled: false))
-            {
-                if (ImGui.Checkbox(Resources.ChatIntegration_HideOriginal, ref configuration.ChatIntegration_HideOriginal))
-                    configuration.Save();
-
-                if (ImGui.Checkbox(Resources.ChatIntegration_ShowColoredText, ref configuration.ChatIntegration_ShowColoredText))
-                    configuration.Save();
-
-                if (ImGui.Checkbox(Resources.ChatIntegration_UseEchoChannel, ref configuration.ChatIntegration_UseEchoChannel))
-                    configuration.Save();
-            }
-        }
     }
 
     private static void DrawPluginLangSelection(Configuration configuration)

@@ -21,7 +21,6 @@ public partial class MainWindow : Window
 {
     private static readonly StringBuilder sb = new();
     private static readonly Lock sbLock = new();
-    private static readonly string[] languages = LanguagesTab.SupportedLanguages;
 
     internal string outputText = "";
     internal string inputText = "";
@@ -85,39 +84,26 @@ public partial class MainWindow : Window
 
     private void DrawInputField(float scale)
     {
-        int langIndex = Array.IndexOf(languages, Service.configuration.SelectedMainWindowTargetLanguage);
-        if (langIndex < 0)
-        {
-            langIndex = 0;
-            Service.configuration.SelectedMainWindowTargetLanguage = languages[0];
-            Service.configuration.Save();
-        }
-        string[] localizedLangs = [.. languages.Select(l => Loc.T(l))];
+        var config = Service.configuration;
         ImGui.SetNextItemWidth(140 * scale);
-        if (ImGui.Combo("##LanguageCombo", ref langIndex, localizedLangs, 7))
+        var language = LanguagesTab.DrawLanguageCombo("##LanguageCombo", config.SelectedMainWindowTargetLanguage, 7, resetUnknown: true);
+        if (language != null)
         {
-            Service.configuration.SelectedMainWindowTargetLanguage = languages[langIndex];
-            Service.configuration.Save();
+            config.SelectedMainWindowTargetLanguage = language;
+            config.Save();
         }
         ImGui.SameLine();
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - (120 * scale));
         ImGui.InputText("##input", ref inputText, 500);
         ImGui.SameLine();
-        if (ImGui.Button(Resources.Translate, new Vector2(60 * scale, 0)))
+        if (ImGui.Button(Resources.Translate, new Vector2(60 * scale, 0)) && !string.IsNullOrWhiteSpace(inputText))
         {
-            if (!string.IsNullOrWhiteSpace(inputText))
-            {
-                var message = new Message("", MessageSource.MainWindow, inputText) { Context = "null" };
-                _ = ProcessInputAsync(message);
-                inputText = "";
-            }
+            _ = ProcessInputAsync(new Message("", MessageSource.MainWindow, inputText) { Context = "null" });
+            inputText = "";
         }
         ImGui.SameLine();
-        if (ImGui.Button(Resources.Copy, new Vector2(45 * scale, 0)))
-        {
-            if (!string.IsNullOrEmpty(translatedText))
-                ImGui.SetClipboardText(translatedText);
-        }
+        if (ImGui.Button(Resources.Copy, new Vector2(45 * scale, 0)) && !string.IsNullOrEmpty(translatedText))
+            ImGui.SetClipboardText(translatedText);
 
         ImGui.TextDisabled("TL:");
         if (ImGui.IsItemHovered()) ImGui.SetTooltip(Resources.Main_Window_Translated_text);
@@ -151,9 +137,7 @@ public partial class MainWindow : Window
     public void PrintToOutput(string message)
     {
         lock (sbLock)
-        {
             sb.Append($"[{DateTime.Now:HH:mm}] {message}\n");
-        }
     }
 
     private static string AddSoftReturnsToText(string str, float multilineWidth) =>

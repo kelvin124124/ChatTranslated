@@ -1,8 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
 
@@ -29,53 +27,27 @@ internal static partial class FormattedText
         float x = 0;
         bool firstOnLine = true;
 
-        foreach (var (segText, highlighted) in Parse(text))
+        // Localized help alternates plain and highlighted spans.
+        var spans = text.Split([OpenTag, CloseTag], StringSplitOptions.None);
+        for (int i = 0; i < spans.Length; i++)
         {
-            using (ImRaii.PushColor(ImGuiCol.Text, highlighted ? accent : disabled))
+            using var color = ImRaii.PushColor(ImGuiCol.Text, i % 2 == 0 ? disabled : accent);
+            foreach (Match match in TokenRegex().Matches(spans[i]))
             {
-                foreach (var token in TokenRegex().Matches(segText).Select(m => m.Value))
+                var token = match.Value;
+                var width = ImGui.CalcTextSize(token).X;
+                if (!firstOnLine && x + width > maxWidth)
                 {
-                    float w = ImGui.CalcTextSize(token).X;
-
-                    if (!firstOnLine && x + w > maxWidth)
-                    {
-                        x = 0;
-                        firstOnLine = true;
-                        if (string.IsNullOrWhiteSpace(token)) continue;
-                    }
-
-                    if (!firstOnLine) ImGui.SameLine(0, 0);
-                    ImGui.TextUnformatted(token);
-
-                    if (token.Contains('\n'))
-                    {
-                        x = 0;
-                        firstOnLine = true;
-                    }
-                    else
-                    {
-                        x += w;
-                        firstOnLine = false;
-                    }
+                    x = 0;
+                    firstOnLine = true;
+                    if (string.IsNullOrWhiteSpace(token)) continue;
                 }
+
+                if (!firstOnLine) ImGui.SameLine(0, 0);
+                ImGui.TextUnformatted(token);
+                firstOnLine = token.Contains('\n');
+                x = firstOnLine ? 0 : x + width;
             }
-        }
-    }
-
-    private static IEnumerable<(string Text, bool Highlighted)> Parse(string text)
-    {
-        int pos = 0;
-        while (pos < text.Length)
-        {
-            int start = text.IndexOf(OpenTag, pos, StringComparison.Ordinal);
-            if (start < 0) { yield return (text[pos..], false); yield break; }
-            if (start > pos) yield return (text[pos..start], false);
-
-            int end = text.IndexOf(CloseTag, start, StringComparison.Ordinal);
-            if (end < 0) { yield return (text[(start + OpenTag.Length)..], false); yield break; }
-
-            yield return (text[(start + OpenTag.Length)..end], true);
-            pos = end + CloseTag.Length;
         }
     }
 }
