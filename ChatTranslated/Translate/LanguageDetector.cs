@@ -128,19 +128,37 @@ internal static class LanguageDetector
     }
 #endif
 
-    internal static async Task<(double Reliability, string? Iso)> ComputeReliabilityAsync(string text, XivChatType channel, bool hasEnTokens = false)
+    internal static async Task<string?> DetectIsoAsync(Message message)
+    {
+        var text = message.CleanedContent;
+        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
+        {
+            var iso = await MachineTranslate.DetectIsoAsync(text)
+                ?? (await Task.Run(() => GetLinguaResult(text))).Iso;
+            UpdateChannelCache(message.Type, iso);
+            return iso;
+        }
+
+        var (reliability, linguaIso) = await ComputeReliabilityAsync(text, message.Type);
+        if (reliability >= 0.40) return linguaIso;
+
+        var fallback = await MachineTranslate.DetectIsoAsync(text, googleOnly: true);
+        if (fallback != null) UpdateChannelCache(message.Type, fallback);
+        return fallback ?? linguaIso;
+    }
+
+    private static async Task<(double Reliability, string? Iso)> ComputeReliabilityAsync(string text, XivChatType channel)
     {
         var (confidence, linguaIso) = await Task.Run(() => GetLinguaResult(text));
 
-        // Boost EN confidence when known EN tokens are present and Lingua agrees it's English
-        if (hasEnTokens && linguaIso == "en")
+        if (linguaIso == "en" && PhraseFilter.HasEnToken(text))
             confidence = Math.Min(confidence + 0.10, 1.0);
 
         double lengthFactor = Math.Clamp((text.Length + text.Count(IsCJK) * 2) / 20.0, 0.0, 1.0);  // length of incoming text, higher is better, 3x for CJK chars
         double channelBoost = GetChannelBoost(channel, linguaIso, lengthFactor); // +boost if Lingua result consistent with recent detection, -boost if inconsistent
         double reliability = Math.Clamp((confidence * lengthFactor) + (channelBoost * (1.0 - lengthFactor) * 0.5), 0.0, 1.0);
 
-        Service.pluginLog.Debug($"Confidence for '{text}': {reliability:F2} (lingua={confidence:F2} [{linguaIso ?? "?"}], length={lengthFactor:F2}, channelBoost={channelBoost:F2}, enTok={hasEnTokens})");
+        Service.pluginLog.Debug($"Confidence for '{text}': {reliability:F2} (lingua={confidence:F2} [{linguaIso ?? "?"}], length={lengthFactor:F2}, channelBoost={channelBoost:F2})");
         return (reliability, linguaIso);
     }
 
@@ -164,22 +182,6 @@ internal static class LanguageDetector
 
     internal static void UpdateChannelCache(XivChatType channel, string? iso)
         => _lastChannelDetection[channel] = (Environment.TickCount, iso);
-
-    internal static async Task<string?> DetectIsoAsync(Message message)
-    {
-        try
-        {
-            var lang = await MachineTranslate.G2Translator.DetectLanguageAsync(message.CleanedContent).ConfigureAwait(false);
-            var iso = lang.ISO6391.Split('-')[0];
-            UpdateChannelCache(message.Type, iso);
-            return iso;
-        }
-        catch (Exception ex)
-        {
-            Service.pluginLog.Warning($"Google language detection failed: {ex.Message}");
-            return null;
-        }
-    }
 
     public static async Task RebuildDetectorAsync()
     {

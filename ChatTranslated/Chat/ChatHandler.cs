@@ -67,7 +67,7 @@ internal partial class ChatHandler
             if (PhraseFilter.TryFilter(chatMessage, out var detectedIso))
                 return;
 
-            var iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
+            var iso = detectedIso ?? await LanguageDetector.DetectIsoAsync(chatMessage);
 
             var shouldTranslate = iso != null
                 && LanguageDetector.IsoToNames.Contains(iso)
@@ -92,21 +92,6 @@ internal partial class ChatHandler
         {
             Service.pluginLog.Error(ex, "Error processing chat message.");
         }
-    }
-
-    private static async Task<string?> DetectLanguageAsync(Message message)
-    {
-        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
-        {
-            var iso = await OnlineLanguageDetector.DetectIsoAsync(message.CleanedContent)
-                   ?? (await Task.Run(() => LanguageDetector.GetLinguaResult(message.CleanedContent))).Iso;
-            LanguageDetector.UpdateChannelCache(message.Type, iso);
-            return iso;
-        }
-
-        var (reliability, linguaIso) = await LanguageDetector.ComputeReliabilityAsync(
-            message.CleanedContent, message.Type, PhraseFilter.HasEnToken(message.CleanedContent));
-        return reliability >= 0.40 ? linguaIso : await LanguageDetector.DetectIsoAsync(message) ?? linguaIso;
     }
 
     [GeneratedRegex(@"^<se\.\d+>$")]

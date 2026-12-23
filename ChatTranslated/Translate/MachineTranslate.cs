@@ -8,35 +8,54 @@ namespace ChatTranslated.Translate;
 
 internal static class MachineTranslate
 {
-    private static readonly Lazy<GoogleTranslator2> LazyG2Translator = new(() => new GoogleTranslator2(TranslationHandler.HttpClient));
-    private static readonly Lazy<MicrosoftTranslator> LazyMicrosoftTranslator = new(() => new MicrosoftTranslator(TranslationHandler.HttpClient));
-    private static readonly Lazy<YandexTranslator> LazyYTranslator = new(() => new YandexTranslator(TranslationHandler.HttpClient));
+    // GTranslate sets client-specific headers and base addresses and disposes each client.
+    private static readonly GoogleTranslator2 Google = new(TranslationHandler.CreateHttpClient());
+    private static readonly MicrosoftTranslator Microsoft = new(TranslationHandler.CreateHttpClient());
+    private static readonly YandexTranslator Yandex = new(TranslationHandler.CreateHttpClient());
 
-    public static GoogleTranslator2 G2Translator => LazyG2Translator.Value;
-    public static MicrosoftTranslator MicrosoftTranslator => LazyMicrosoftTranslator.Value;
-    public static YandexTranslator YTranslator => LazyYTranslator.Value;
+    private static readonly ITranslator[] Translators = [Microsoft, Google];
+    private static readonly ITranslator[] Detectors = [Yandex, Google, Microsoft];
 
-    // Try Microsoft first, then Google2 as fallback
-    private static readonly (string Name, Func<ITranslator> Get)[] Translators =
-    [
-        ("Microsoft", () => MicrosoftTranslator),
-        ("Google2", () => G2Translator),
-    ];
-
-    public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage)
+    internal static void Dispose()
     {
-        foreach (var (name, get) in Translators)
+        Google.Dispose();
+        Microsoft.Dispose();
+        Yandex.Dispose();
+    }
+
+    internal static async Task<string?> DetectIsoAsync(string text, bool googleOnly = false)
+    {
+        foreach (var detector in Detectors)
         {
+            if (googleOnly && detector != Google) continue;
             try
             {
-                var translation = (await get().TranslateAsync(text, targetLanguage).ConfigureAwait(false)).Translation;
-                if (!string.IsNullOrWhiteSpace(translation) && translation != text)
-                    return (translation, TranslationMode.MachineTranslate);
-                Service.pluginLog.Warning($"{name} Translate returned an invalid translation.");
+                var language = await detector.DetectLanguageAsync(text).ConfigureAwait(false);
+                var iso = language?.ISO6391?.Split('-')[0].ToLowerInvariant();
+                if (!string.IsNullOrEmpty(iso)) return iso;
             }
             catch (Exception ex)
             {
-                Service.pluginLog.Warning($"{name} failed.\n{ex.Message}");
+                Service.pluginLog.Warning($"Online language detection failed: {ex.Message}");
+            }
+        }
+        return null;
+    }
+
+    public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage)
+    {
+        foreach (var translator in Translators)
+        {
+            try
+            {
+                var translation = (await translator.TranslateAsync(text, targetLanguage).ConfigureAwait(false)).Translation;
+                if (!string.IsNullOrWhiteSpace(translation) && translation != text)
+                    return (translation, TranslationMode.MachineTranslate);
+                Service.pluginLog.Warning($"{translator.Name} Translate returned an invalid translation.");
+            }
+            catch (Exception ex)
+            {
+                Service.pluginLog.Warning($"{translator.Name} failed.\n{ex.Message}");
             }
         }
 

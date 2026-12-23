@@ -18,7 +18,7 @@ After copy, MSBuild `StripLinguaLanguageModels` keeps only `de;en;es;fr;ja;ko;zh
 Chat / PF / MainWindow
   → Message (ExtractText + Sanitize private-use → U+FFFD)
   → Chat path only: IsFilteredMessage, PhraseFilter lookup
-  → DetectLanguageAsync (Online or Local)
+  → LanguageDetector.DetectIsoAsync (Online or Local)
   → Inclusive / Exclusive language gate (Chat path)
   → TranslationHandler.TranslateMessage (LRU cache, then provider)
   → TranslateAndOutputAsync → MainWindow + optional game chat ([CT] prefix)
@@ -43,7 +43,7 @@ Chat / PF / MainWindow
 
 ## Translation (`Translate/`)
 
-**TranslationHandler** — Shared `HttpClient` (Happy Eyeballs, decompress, HTTP/3-or-lower, **20s** timeout). Disk-backed LRU (`OrderedDictionary`, max 120) keyed by `targetLanguage + '\0' + OriginalText`. Legacy text-only keys are dropped on load. Atomic save (temp file + move). Cache skips MainWindow and MachineTranslate results. Custom target language forces MachineTranslate.
+**TranslationHandler** — Shared `HttpClient` for JSON requests and models (Happy Eyeballs, decompress, HTTP/3-or-lower, **20s** timeout). Disk-backed LRU (`OrderedDictionary`, max 120) keyed by `targetLanguage + '\0' + OriginalText`. Legacy text-only keys are dropped on load. Atomic save (temp file + move). Cache skips MainWindow and MachineTranslate results. Custom target language forces MachineTranslate.
 
 **Provider selection (shipped)** — There is **no** `TranslationChain` / `FallbackChain`. `TranslateMessage` picks one primary:
 
@@ -52,7 +52,7 @@ Chat / PF / MainWindow
 
 Each provider does **its own** fallback (typically via `TranslationHandler.FallbackToMachine`; Deepls may try DeepL API if a non-placeholder key is set). Failures return original text / null mode rather than throwing out of the handler.
 
-**MachineTranslate** — Microsoft, then Google2. Yandex is used for **online detection** only.
+**MachineTranslate** — Microsoft, then Google2. Yandex is used for **online detection** only. Each GTranslate instance owns a separate client with the same network settings.
 
 **LanguageDetector** — Lingua over shipped (+ selected) models; optional download of missing ngrams (requires the full ngram set before treating a language as present). Inclusive mode builds from `SelectedSourceLanguages`; Exclusive from `KnownLanguages`. Online detection: Yandex → Google2 → Microsoft, then Lingua.
 
