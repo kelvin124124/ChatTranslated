@@ -1,10 +1,8 @@
 using ChatTranslated.Utils;
 using Dalamud.Utility;
-
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -29,21 +27,21 @@ internal static class DeepLTranslate
         try
         {
             using var doc = await TranslationHandler.SendJsonAsync(requestMessage).ConfigureAwait(false);
-            var translated = doc.RootElement
-                .GetProperty("translations")[0]
-                .GetProperty("text")
-                .GetString()?.Trim();
-
-            if (translated.IsNullOrWhitespace())
-                throw new Exception("Translation not found in the expected JSON structure.");
-
-            return (translated, TranslationMode.DeepL);
+            return (ReadTranslation(doc), TranslationMode.DeepL);
         }
         catch (Exception ex)
         {
-            Service.pluginLog.Warning($"DeepL Translate failed to translate. Falling back to machine translation.\n{ex.Message}");
-            return await MachineTranslate.Translate(text, targetLanguage);
+            return await TranslationHandler.FallbackToMachine(text, targetLanguage,
+                "DeepL Translate failed to translate. Falling back to machine translation.", ex);
         }
+    }
+
+    internal static string ReadTranslation(JsonDocument doc)
+    {
+        var translated = doc.RootElement.GetProperty("translations")[0].GetProperty("text").GetString()?.Trim();
+        if (translated.IsNullOrWhitespace())
+            throw new Exception("Translation not found in the expected JSON structure.");
+        return translated;
     }
 }
 
@@ -60,6 +58,19 @@ internal static class DeeplsTranslate
         ["Chinese (Simplified)"] = "zh-Hans",
         ["Chinese (Traditional)"] = "zh-Hant"
     };
+
+    private static readonly (string Key, string Value)[] StaticHeaders =
+    [
+        ("Authorization", "None"),
+        ("Accept", "*/*"),
+        ("Accept-Language", "en-US,en;q=0.9"),
+        ("Accept-Encoding", "gzip, deflate, br"),
+        ("Origin", "chrome-extension://cofdbpoegempjloogbagkncekinflcnj"),
+        ("Sec-Fetch-Dest", "empty"),
+        ("Sec-Fetch-Mode", "cors"),
+        ("Sec-Fetch-Site", "cross-site"),
+        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"),
+    ];
 
     public static async Task<(string, TranslationMode?)> Translate(string message, string targetLanguage)
     {
@@ -85,53 +96,26 @@ internal static class DeeplsTranslate
         {
             Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
         };
-
-        SetHeaders(request);
+        foreach (var (key, value) in StaticHeaders)
+            request.Headers.TryAddWithoutValidation(key, value);
 
         try
         {
             using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = jsonDoc.RootElement
-                .GetProperty("translations")[0]
-                .GetProperty("text")
-                .GetString();
-
-            if (translated.IsNullOrWhitespace())
-                throw new Exception("Translation not found in the expected JSON structure.");
-
+            var translated = DeepLTranslate.ReadTranslation(jsonDoc);
             if (translated == message)
                 throw new Exception("Translation is the same as the original text.");
-
             return (translated, TranslationMode.DeepL);
         }
         catch (Exception ex)
         {
-            Service.pluginLog.Warning($"DeeplsTranslate failed to translate. Falling back to DeepL API / machine translation.\n{ex.Message}");
             if (Service.configuration.DeepL_API_Key != "YOUR-API-KEY:fx")
+            {
+                Service.pluginLog.Warning("DeeplsTranslate failed. Falling back to DeepL API.\n" + ex.Message);
                 return await DeepLTranslate.Translate(message, targetLanguage);
-            else
-                return await MachineTranslate.Translate(message, targetLanguage);
+            }
+            return await TranslationHandler.FallbackToMachine(message, targetLanguage,
+                "DeeplsTranslate failed. Falling back to machine translation.", ex);
         }
-    }
-
-    private static readonly KeyValuePair<string, string>[] StaticHeaders =
-    [
-        new("Authorization", "None"),
-        new("Accept-Language", "en-US,en;q=0.9"),
-        new("Accept-Encoding", "gzip, deflate, br"),
-        new("Origin", "chrome-extension://cofdbpoegempjloogbagkncekinflcnj"),
-        new("Sec-Fetch-Dest", "empty"),
-        new("Sec-Fetch-Mode", "cors"),
-        new("Sec-Fetch-Site", "cross-site"),
-        new("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"),
-    ];
-
-    private static void SetHeaders(HttpRequestMessage request)
-    {
-        request.Headers.Accept.Clear();
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
-
-        foreach (var header in StaticHeaders)
-            request.Headers.TryAddWithoutValidation(header.Key, header.Value);
     }
 }

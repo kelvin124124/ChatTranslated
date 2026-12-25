@@ -15,7 +15,9 @@ namespace ChatTranslated.Translate;
 
 internal static class TranslationHandler
 {
-    internal static readonly HttpClient HttpClient = new(new SocketsHttpHandler
+    internal static readonly HttpClient HttpClient = CreateHttpClient();
+
+    internal static HttpClient CreateHttpClient() => new(new SocketsHttpHandler
     {
         ConnectCallback = new HappyEyeballsCallback().ConnectCallback,
         AutomaticDecompression = DecompressionMethods.All
@@ -30,7 +32,15 @@ internal static class TranslationHandler
     {
         using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
+        await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+        return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
+    }
+
+    internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(
+        string text, string targetLanguage, string label, Exception? ex = null)
+    {
+        Service.pluginLog.Warning(ex == null ? label : label + "\n" + ex.Message);
+        return MachineTranslate.Translate(text, targetLanguage);
     }
 
     private const int MAX_CACHE_SIZE = 120;
@@ -58,8 +68,9 @@ internal static class TranslationHandler
                 TranslationCache.Clear();
                 foreach (var pair in entries.TakeLast(MAX_CACHE_SIZE))
                 {
-                    if (pair.Length == 2)
-                        TranslationCache.TryAdd(pair[0], pair[1]);
+                    // language\0text; drop legacy text-only keys
+                    if (pair is [var key, var translation] && key.Contains('\0'))
+                        TranslationCache.TryAdd(key, translation);
                 }
                 Service.pluginLog.Information($"[TranslationHandler] Loaded {TranslationCache.Count} cache entries.");
             }
@@ -77,9 +88,8 @@ internal static class TranslationHandler
             lock (TranslationCacheLock)
             {
                 var path = CacheFilePath;
-                var directory = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 var entries = TranslationCache.Select(pair => new[] { pair.Key, pair.Value });
-                var tempPath = Path.Combine(directory.FullName, Path.GetRandomFileName());
+                var tempPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
                 try
                 {
                     File.WriteAllText(tempPath, JsonSerializer.Serialize(entries));
@@ -105,36 +115,43 @@ internal static class TranslationHandler
         return true;
     }
 
-    public static async Task<Message> TranslateMessage(Message message, string? targetLanguage = null)
+    // language-scoped so IPC/chat do not share hits across languages
+    private static string CacheKey(string targetLanguage, string originalText) =>
+        targetLanguage + "\0" + originalText;
+
+    public static async Task TranslateMessage(Message message, string? targetLanguage = null)
     {
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
         var cacheEnabled = Service.configuration.EnableTranslationCache;
+        var cacheKey = CacheKey(targetLanguage, message.OriginalText);
 
         if (cacheEnabled)
         {
             lock (TranslationCacheLock)
             {
-                if (TryRefreshEntry(message.OriginalText, out var translation))
+                if (TryRefreshEntry(cacheKey, out var translation))
                 {
                     message.TranslatedContent = translation;
-                    return message;
+                    return;
                 }
             }
         }
 
         var (translatedText, mode) = Service.configuration.UseCustomLanguage
             ? await MachineTranslate.Translate(message.OriginalText, targetLanguage)
-            : Service.configuration.SelectedTranslationEngine switch
+            : (Service.configuration.SelectedTranslationEngine, Service.configuration.LLM_Provider) switch
             {
-                Configuration.TranslationEngine.DeepL => await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
-                Configuration.TranslationEngine.LLM => Service.configuration.LLM_Provider switch
-                {
-                    0 => await LLMProxyTranslate.Translate(message, targetLanguage),
-                    1 => await OpenAITranslate.Translate(message, targetLanguage, model: Service.configuration.OpenAI_Model),
-                    2 => await OpenAICompatible.Translate(message, targetLanguage),
-                    _ => (message.OriginalText, null)
-                },
+                (Configuration.TranslationEngine.DeepL, _) =>
+                    await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
+                (Configuration.TranslationEngine.LLM, 0) =>
+                    await LLMProxyTranslate.Translate(message, targetLanguage),
+                (Configuration.TranslationEngine.LLM, 1) =>
+                    await OpenAITranslate.Translate(message, targetLanguage, Service.configuration.OpenAI_Model),
+                (Configuration.TranslationEngine.LLM, 2) =>
+                    await OpenAITranslate.Translate(
+                        message, targetLanguage, Service.configuration.LLM_Model,
+                        Service.configuration.LLM_API_endpoint, Service.configuration.LLM_API_Key),
                 _ => (message.OriginalText, null)
             };
 
@@ -150,16 +167,14 @@ internal static class TranslationHandler
             lock (TranslationCacheLock)
             {
                 // Another request may have cached the same text while this one translated.
-                if (TryRefreshEntry(message.OriginalText, out _)) return message;
+                if (TryRefreshEntry(cacheKey, out _)) return;
 
-                TranslationCache.Add(message.OriginalText, translatedText);
+                TranslationCache.Add(cacheKey, translatedText);
                 if (TranslationCache.Count > MAX_CACHE_SIZE)
                     TranslationCache.RemoveAt(0);
             }
             _ = Task.Run(SaveCache);
         }
-
-        return message;
     }
 
     public static void ClearTranslationCache()

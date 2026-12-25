@@ -3,6 +3,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace ChatTranslated.Utils;
@@ -40,9 +41,6 @@ internal static partial class GlyphFolder
         }
     }
 
-    // load up front so the first translation does not pay for it
-    public static void Warmup() => _ = SupportedChars.Value;
-
     // letters with no sensible substitute are left untouched
     public static string Fold(string text)
     {
@@ -79,18 +77,10 @@ internal static partial class GlyphFolder
             if (CharUnicodeInfo.GetUnicodeCategory(d) != UnicodeCategory.NonSpacingMark)
                 sb.Append(d);
 
-        if (sb.Length == 0 || (sb.Length == 1 && sb[0] == c))
+        if (sb.Length == 0)
             return null;
 
         var stripped = sb.ToString();
-        return IsRenderable(stripped) ? stripped : null;
-    }
-
-    private static bool IsRenderable(string text)
-    {
-        foreach (var c in text)
-            if (!IsRenderable(c))
-                return false;
-        return true;
+        return stripped.All(IsRenderable) ? stripped : null;
     }
 }

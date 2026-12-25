@@ -2,6 +2,7 @@ using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Components;
 using System.Numerics;
 
 namespace ChatTranslated.Windows.ConfigTabs.TranslationEngineTabs;
@@ -12,13 +13,8 @@ public static class CustomPromptEditor
 
     public static void DrawSettings(Configuration configuration)
     {
-        bool _UseCustomPrompt = configuration.UseCustomPrompt;
-
-        if (ImGui.Checkbox(Resources.UseCustomPrompt + "##UseCustomPromptCheckbox", ref _UseCustomPrompt))
-        {
-            configuration.UseCustomPrompt = _UseCustomPrompt;
+        if (ImGui.Checkbox(Resources.UseCustomPrompt + "##UseCustomPromptCheckbox", ref configuration.UseCustomPrompt))
             configuration.Save();
-        }
 
         if (configuration.UseCustomPrompt)
             DrawEditor(configuration);
@@ -28,28 +24,27 @@ public static class CustomPromptEditor
     {
         ImGui.TextUnformatted(Resources.CustomSystemPrompt);
         ImGui.SameLine();
-        ImGui.TextDisabled("?");
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip(Resources.CustomPromptTooltip);
+        ImGuiComponents.HelpMarker(Resources.CustomPromptTooltip);
 
         ImGui.InputTextMultiline("##CustomPrompt", ref CustomPromptInput, 10000, new Vector2(-1, 200));
 
         if (ImGui.Button("Apply##CustomPromptApply"))
-        {
-            configuration.LLM_CustomPrompt = CustomPromptInput;
-            configuration.Save();
-            TranslationHandler.ClearTranslationCache();
-            Plugin.OutputChatLine("Custom prompt saved successfully.");
-        }
+            SavePrompt(configuration, CustomPromptInput, "Custom prompt saved successfully.");
 
         ImGui.SameLine();
         if (ImGui.Button("Reset to Default##CustomPromptReset"))
         {
-            configuration.LLM_CustomPrompt = OpenAITranslate.DefaultPrompt;
-            CustomPromptInput = configuration.LLM_CustomPrompt;
-            configuration.Save();
-            TranslationHandler.ClearTranslationCache();
-            Plugin.OutputChatLine("Prompt reset to default.");
+            CustomPromptInput = OpenAITranslate.DefaultPrompt;
+            SavePrompt(configuration, CustomPromptInput, "Prompt reset to default.");
         }
+    }
+
+    private static void SavePrompt(Configuration configuration, string prompt, string confirmation)
+    {
+        configuration.LLM_CustomPrompt = prompt;
+        configuration.Save();
+        TranslationHandler.ClearTranslationCache();
+        Plugin.OutputChatLine(confirmation);
     }
 
     private static string GetCustomPromptInput() =>
