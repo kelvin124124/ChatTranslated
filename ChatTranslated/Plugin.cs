@@ -156,6 +156,7 @@ public sealed partial class Plugin : IDalamudPlugin
         ChatTwoDetector.Unregister();
         LanguageDetector.Dispose();
         TranslationHandler.SaveCache();
+        MachineTranslate.Dispose();
         TranslationHandler.HttpClient.Dispose();
 
         WindowSystem.RemoveAllWindows();

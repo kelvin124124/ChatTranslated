@@ -8,13 +8,21 @@ namespace ChatTranslated.Translate;
 
 internal static class MachineTranslate
 {
-    private static readonly Lazy<GoogleTranslator2> LazyG2Translator = new(() => new GoogleTranslator2(TranslationHandler.HttpClient));
-    private static readonly Lazy<MicrosoftTranslator> LazyMicrosoftTranslator = new(() => new MicrosoftTranslator(TranslationHandler.HttpClient));
-    private static readonly Lazy<YandexTranslator> LazyYTranslator = new(() => new YandexTranslator(TranslationHandler.HttpClient));
+    // GTranslate configures and disposes each translator's client.
+    private static readonly Lazy<GoogleTranslator2> LazyG2Translator = new(() => new GoogleTranslator2(TranslationHandler.CreateHttpClient()));
+    private static readonly Lazy<MicrosoftTranslator> LazyMicrosoftTranslator = new(() => new MicrosoftTranslator(TranslationHandler.CreateHttpClient()));
+    private static readonly Lazy<YandexTranslator> LazyYTranslator = new(() => new YandexTranslator(TranslationHandler.CreateHttpClient()));
 
     public static GoogleTranslator2 G2Translator => LazyG2Translator.Value;
     public static MicrosoftTranslator MicrosoftTranslator => LazyMicrosoftTranslator.Value;
     public static YandexTranslator YTranslator => LazyYTranslator.Value;
+
+    public static void Dispose()
+    {
+        if (LazyG2Translator.IsValueCreated) G2Translator.Dispose();
+        if (LazyMicrosoftTranslator.IsValueCreated) MicrosoftTranslator.Dispose();
+        if (LazyYTranslator.IsValueCreated) YTranslator.Dispose();
+    }
 
     // Try Microsoft first, then Google2 as fallback
     private static readonly (string Name, Func<ITranslator> Get)[] Translators =

@@ -15,7 +15,9 @@ namespace ChatTranslated.Translate;
 
 internal static class TranslationHandler
 {
-    internal static readonly HttpClient HttpClient = new(new SocketsHttpHandler
+    internal static readonly HttpClient HttpClient = CreateHttpClient();
+
+    internal static HttpClient CreateHttpClient() => new(new SocketsHttpHandler
     {
         ConnectCallback = new HappyEyeballsCallback().ConnectCallback,
         AutomaticDecompression = DecompressionMethods.All
