@@ -38,7 +38,6 @@ public sealed partial class Plugin : IDalamudPlugin
         var configuration = Service.configuration =
             pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
-        IpcManager.Register(pluginInterface);
         ChatTwoDetector.Register();
 
         configWindow = new ConfigWindow();
@@ -152,7 +151,6 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        IpcManager.Unregister();
         ChatTwoDetector.Unregister();
         LanguageDetector.Dispose();
         TranslationHandler.SaveCache();
