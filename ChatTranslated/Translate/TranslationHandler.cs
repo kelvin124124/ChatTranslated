@@ -151,7 +151,7 @@ internal static class TranslationHandler
             : (Service.configuration.SelectedTranslationEngine, Service.configuration.LLM_Provider) switch
             {
                 (Configuration.TranslationEngine.DeepL, _) =>
-                    await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
+                    await DeepLxTranslate.Translate(message.OriginalText, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 0) =>
                     await LLMProxyTranslate.Translate(message, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 1) =>

@@ -66,6 +66,7 @@ internal sealed class AssetManager(string directory, HttpClient http, Action<str
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromMinutes(5));
             await asset.DownloadAsync(http, timeout.Token).ConfigureAwait(false);
+            if (asset == Helper) Service.deepLx.OnRepaired();
             asset.Status = AssetStatus.Ready;
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }

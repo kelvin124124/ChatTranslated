@@ -41,6 +41,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
         var directory = pluginInterface.ConfigDirectory.FullName;
         Service.assets = new AssetManager(directory, TranslationHandler.HttpClient, NotifyDownload);
+        Service.deepLx = new DeepLxClient(Service.assets.Helper);
         ChatTwoDetector.Register();
 
         configWindow = new ConfigWindow();
@@ -166,6 +167,7 @@ public sealed partial class Plugin : IDalamudPlugin
         ChatTwoDetector.Unregister();
         chatHandler.Dispose();
         Service.assets.Dispose();
+        Service.deepLx.Dispose();
         LanguageDetector.Dispose();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();

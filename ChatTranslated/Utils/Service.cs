@@ -11,6 +11,7 @@ internal class Service
     internal static Configuration configuration { get; set; } = null!;
     internal static MainWindow mainWindow { get; set; } = null!;
     internal static AssetManager assets { get; set; } = null!;
+    internal static DeepLxClient deepLx { get; set; } = null!;
 
     [PluginService] public static IDalamudPluginInterface pluginInterface { get; set; } = null!;
     [PluginService] public static INotificationManager notificationManager { get; private set; } = null!;
