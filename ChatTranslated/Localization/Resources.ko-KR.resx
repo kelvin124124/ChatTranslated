@@ -176,9 +176,6 @@
 Google 및 Bing 번역은 보조 수단으로 사용돼요.
 DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요.</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>괜찮아요!</value>
-  </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>임무 중 사용</value>
   </data>
@@ -199,9 +196,6 @@ DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요
   </data>
   <data name="German" xml:space="preserve">
     <value>독일어</value>
-  </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>수고하셨습니다!</value>
   </data>
   <data name="Japanese" xml:space="preserve">
     <value>일본어</value>
@@ -238,9 +232,6 @@ DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>LS8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>아니요</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>초보자 채널</value>
@@ -287,14 +278,8 @@ DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>사용자 정의 언어 사용</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>해 보아요!</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>고함치기</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>네</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>번역된 메시지를 출력할 때 원본 메시지 숨기기</value>
@@ -370,12 +355,6 @@ https://api.deepseek.com/chat/completions</value>
 
 이 프롬프트는 OpenAI와 OpenAI 호환 API 간에 공유됩니다.</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>내 언어</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>이러한 언어의 메시지는 번역되지 않습니다.</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>역번역</value>
   </data>
@@ -385,49 +364,8 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>번역 실패.</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>감지 엔드포인트</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>로컬</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>온라인</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>로컬로 실행합니다. [hl]정확도가 낮습니다.[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>[hl]Yandex[/hl]를 호출하여 언어를 감지합니다.
-Google과 Bing을 백업으로 사용합니다.
-
-속도 제한에 도달할 수 있습니다.</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>선택 모드</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>포함 — 선택한 언어 번역</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>제외 — 선택한 언어 건너뛰기</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>선택한 언어가 [hl]번역됩니다.[/hl]
-
-번역이 누락될 수 있습니다.</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>선택한 언어가 [hl]건너뜁니다.[/hl] 
-
-[hl]예기치 않게 속어가 번역될 수 있습니다.[/hl]
-포함 모드가 작동하지 않을 때만 사용하세요.</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>번역할 언어</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>이러한 언어의 메시지만 번역됩니다.</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>ChatTranslated 설정</value>
@@ -446,24 +384,6 @@ Google과 Bing을 백업으로 사용합니다.
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>메시지가 이 언어로 번역됩니다.</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>언어 감지 및 후속 동작 선택</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>두 가지 독립적 선택: 언어 감지를 로컬에서 실행할지 여부와 언어 목록을 해석하는 방법.</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>이미 알고 있는 언어 선택</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>해당 언어의 메시지는 번역되지 않습니다.</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>번역할 원본 언어 선택</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>해당 언어의 메시지만 번역됩니다.</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>번역 엔진 선택</value>
@@ -491,16 +411,21 @@ Google과 Bing을 백업으로 사용합니다.
   <data name="Wizard_Finish" xml:space="preserve">
     <value>완료</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>LLM 프록시</value>
-  </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>오픈AI</value>
-  </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>OpenAI 호환 API</value>
-  </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>설정 마법사를 엽니다.</value>
-  </data>
+  <data name="Sources_All" xml:space="preserve"><value>모두 선택</value></data>
+  <data name="Sources_None" xml:space="preserve"><value>모두 해제</value></data>
+  <data name="Source_Chinese" xml:space="preserve"><value>중국어</value></data>
+  <data name="MixLid_Help" xml:space="preserve"><value>MixLID가 로컬에서 언어를 감지합니다. 여러 언어가 섞인 메시지도 선택한 언어가 포함되면 번역될 수 있습니다. 번역할 대상 언어는 원문 언어에서 제외됩니다.</value></data>
+  <data name="MixLid_Unavailable" xml:space="preserve"><value>MixLID를 불러올 수 없습니다. 설정의 리소스 탭에서 파일을 확인하세요.</value></data>
+  <data name="Assets" xml:space="preserve"><value>리소스</value></data>
+  <data name="Assets_Notice" xml:space="preserve"><value>‘다음’ 또는 ‘상관없습니다’를 누르면 누락되거나 손상된 파일을 자동으로 다운로드합니다. 창을 닫고 나중에 설정의 리소스 탭에서 다시 시도할 수 있습니다.</value></data>
+  <data name="Assets_Model" xml:space="preserve"><value>MixLID는 로컬에서 채팅 언어를 감지합니다 (Hugging Face).</value></data>
+  <data name="Assets_Helper" xml:space="preserve"><value>DeepLX {0}은 DeepL 번역을 위해 로컬에서 실행됩니다 (GitHub).</value></data>
+  <data name="Assets_Checking" xml:space="preserve"><value>확인 중</value></data>
+  <data name="Assets_Ready" xml:space="preserve"><value>정상</value></data>
+  <data name="Assets_Missing" xml:space="preserve"><value>누락</value></data>
+  <data name="Assets_Invalid" xml:space="preserve"><value>손상</value></data>
+  <data name="Assets_Downloading" xml:space="preserve"><value>다운로드 중</value></data>
+  <data name="Assets_Failed" xml:space="preserve"><value>실패</value></data>
+  <data name="Assets_Check" xml:space="preserve"><value>다시 확인</value></data>
+  <data name="Assets_Repair" xml:space="preserve"><value>다시 다운로드</value></data>
 </root>

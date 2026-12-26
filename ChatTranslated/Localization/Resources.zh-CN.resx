@@ -177,9 +177,6 @@
 Google 和 Bing 翻译将被用作备用。
 如果提供了下面的 DeepL API 密钥，将用作备用。</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>别在意。</value>
-  </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>在任务中启用</value>
   </data>
@@ -200,9 +197,6 @@ Google 和 Bing 翻译将被用作备用。
   </data>
   <data name="German" xml:space="preserve">
     <value>德语</value>
-  </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>打得好！辛苦了！</value>
   </data>
   <data name="Japanese" xml:space="preserve">
     <value>日语</value>
@@ -239,9 +233,6 @@ Google 和 Bing 翻译将被用作备用。
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>通讯贝8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>否</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>新人频道</value>
@@ -288,14 +279,8 @@ Google 和 Bing 翻译将被用作备用。
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>使用自定义语言</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>请多指教！</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>呼喊</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>是</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>输出翻译讯息时隐藏原始讯息</value>
@@ -371,12 +356,6 @@ https://api.deepseek.com/chat/completions</value>
 
 此提示词在OpenAI和OpenAI兼容API之间共享。</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>我的语言</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>这些语言将不会被翻译。</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>反向翻译</value>
   </data>
@@ -386,49 +365,8 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>翻译失败。</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>检测端点</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>本地</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>在线</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>本地运行。[hl]准确率较低。[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>调用 [hl]Yandex[/hl] 进行语言检测。
-使用 Google 和 Bing 作为备份。
-
-可能会触及速率限制。</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>选择模式</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>包含 — 翻译所选语言</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>排除 — 跳过所选语言</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>所选语言将被[hl]翻译。[/hl]
-
-可能会遗漏翻译。</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>所选语言将被[hl]跳过。[/hl] 
-
-[hl]可能会意外翻译俚语。[/hl]
-仅在包含模式无效时使用此模式。</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>待翻译语言</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>仅翻译这些语言的消息。</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>ChatTranslated 设置</value>
@@ -447,24 +385,6 @@ https://api.deepseek.com/chat/completions</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>消息将被翻译成这种语言。</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>选择语言检测及后续行为</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>两个独立选择：是否在本地运行语言检测，以及如何解释您的语言列表。</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>选择您已掌握的语言</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>这些语言的消息将不会被翻译。</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>选择翻译的源语言</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>只有这些语言的消息会被翻译。</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>选择翻译引擎</value>
@@ -492,16 +412,21 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>完成</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>LLM 代理</value>
-  </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
-  </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>OpenAI 兼容 API</value>
-  </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>打开设置向导。</value>
-  </data>
+  <data name="Sources_All" xml:space="preserve"><value>全选</value></data>
+  <data name="Sources_None" xml:space="preserve"><value>清空选择</value></data>
+  <data name="Source_Chinese" xml:space="preserve"><value>中文</value></data>
+  <data name="MixLid_Help" xml:space="preserve"><value>MixLID 在本地识别语言。即使一条消息中混有多种语言，选中的语言也可能触发翻译。目标语言始终不会触发翻译。</value></data>
+  <data name="MixLid_Unavailable" xml:space="preserve"><value>无法加载 MixLID。请在设置的“资源”页检查模型文件。</value></data>
+  <data name="Assets" xml:space="preserve"><value>资源</value></data>
+  <data name="Assets_Notice" xml:space="preserve"><value>点击“下一步”或“我不在乎”将自动下载缺失或损坏的文件。关闭窗口可推迟下载，稍后可在设置的“资源”页重试。</value></data>
+  <data name="Assets_Model" xml:space="preserve"><value>MixLID 在本地检测聊天语言（Hugging Face）。</value></data>
+  <data name="Assets_Helper" xml:space="preserve"><value>DeepLX {0} 在本地运行，提供 DeepL 翻译（GitHub）。</value></data>
+  <data name="Assets_Checking" xml:space="preserve"><value>检查中</value></data>
+  <data name="Assets_Ready" xml:space="preserve"><value>可用</value></data>
+  <data name="Assets_Missing" xml:space="preserve"><value>缺失</value></data>
+  <data name="Assets_Invalid" xml:space="preserve"><value>已损坏</value></data>
+  <data name="Assets_Downloading" xml:space="preserve"><value>下载中</value></data>
+  <data name="Assets_Failed" xml:space="preserve"><value>失败</value></data>
+  <data name="Assets_Check" xml:space="preserve"><value>重新检查</value></data>
+  <data name="Assets_Repair" xml:space="preserve"><value>重新下载</value></data>
 </root>

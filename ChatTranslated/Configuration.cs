@@ -1,15 +1,17 @@
+using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Configuration;
 using Dalamud.Game.Text;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ChatTranslated;
 
 [Serializable]
 public class Configuration : IPluginConfiguration
 {
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
 
     public enum TranslationEngine
     {
@@ -25,12 +27,7 @@ public class Configuration : IPluginConfiguration
         LLMProxy
     }
 
-    public enum DetectionSource
-    {
-        Local,
-        Online
-    }
-
+    // Version 8 and earlier only. Read the old settings without writing them back.
     public enum LanguageSelectionMode
     {
         Inclusive,
@@ -38,13 +35,25 @@ public class Configuration : IPluginConfiguration
     }
 
     public TranslationEngine SelectedTranslationEngine { get; set; } = TranslationEngine.DeepL;
-    public DetectionSource SelectedDetectionSource { get; set; } = DetectionSource.Online;
-    public LanguageSelectionMode SelectedLanguageSelectionMode { get; set; } = LanguageSelectionMode.Inclusive;
-
-    public List<string> KnownLanguages { get; set; } = [];
     public List<string> SelectedSourceLanguages { get; set; } = [];
 
+    public LanguageSelectionMode SelectedLanguageSelectionMode { private get; set; }
+    public List<string> KnownLanguages { private get; set; } = [];
+
+    internal void MigrateSourceLanguages()
+    {
+        if (Version >= 9 || SelectedLanguageSelectionMode != LanguageSelectionMode.Exclusive)
+            return;
+
+        // Both Chinese display names share one source ISO code.
+        if (Version < 7) KnownLanguages = [SelectedTargetLanguage];
+        var known = KnownLanguages.Select(name => LanguageDetector.NameToIsoCode.GetValueOrDefault(name)).ToHashSet();
+        SelectedSourceLanguages = [.. LanguageDetector.NameToIsoCode
+            .Where(pair => !known.Contains(pair.Value)).Select(pair => pair.Key)];
+    }
+
     public bool ShowedWizard = false;
+    public bool AcceptedAssetNotice { get; set; }
 
     public string SelectedTargetLanguage { get; set; } = "English";
     public string SelectedMainWindowTargetLanguage { get; set; } = "Japanese";

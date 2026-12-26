@@ -109,7 +109,6 @@ public partial class MainWindow : Window
             {
                 var message = new Message("", MessageSource.MainWindow, inputText) { Context = "null" };
                 _ = ProcessInputAsync(message);
-                inputText = "";
             }
         }
         ImGui.SameLine();
@@ -138,7 +137,8 @@ public partial class MainWindow : Window
             translatedText = message.TranslatedContent!;
 
             reverseTranslatedText = "";
-            var reverseTarget = await DetectInputLanguageAsync(message.OriginalText);
+            var candidates = await LanguageDetector.DetectAsync(message.OriginalText);
+            var reverseTarget = candidates.FirstOrDefault() ?? Service.configuration.EffectiveTargetLanguage;
             var (reverseText, _) = await MachineTranslate.Translate(message.TranslatedContent!, reverseTarget);
             if (translatedText != message.TranslatedContent) return;
             reverseTranslatedText = reverseText;
@@ -149,18 +149,6 @@ public partial class MainWindow : Window
             translatedText = Resources.Main_Window_Translation_Failed;
             reverseTranslatedText = "";
         }
-    }
-
-    private static async Task<string> DetectInputLanguageAsync(string input)
-    {
-        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
-        {
-            var iso = await OnlineLanguageDetector.DetectIsoAsync(input);
-            if (iso != null) return iso;
-        }
-
-        var (score, localIso) = await Task.Run(() => LanguageDetector.GetLinguaResult(input));
-        return score >= 0.40 && localIso != null ? localIso : Service.configuration.EffectiveTargetLanguage;
     }
 
     public void PrintToOutput(string message)

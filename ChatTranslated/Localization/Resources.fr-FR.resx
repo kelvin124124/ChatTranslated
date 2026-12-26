@@ -177,9 +177,6 @@ tout logiciel malveillant ou plugin tiers peut avoir accès à la clé.</value>
 Google et Bing Traduction seront utilisés en tant que sauvegarde.
 Si une clé API DeepL est fournie ci-dessous, elle sera utilisée en tant que sauvegarde à la place.</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>Ce n'est pas grave!</value>
-  </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>Activer en mission</value>
   </data>
@@ -200,9 +197,6 @@ Si une clé API DeepL est fournie ci-dessous, elle sera utilisée en tant que sa
   </data>
   <data name="German" xml:space="preserve">
     <value>Allemand</value>
-  </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>Bon jeu !</value>
   </data>
   <data name="Japanese" xml:space="preserve">
     <value>Japonais</value>
@@ -239,9 +233,6 @@ Si une clé API DeepL est fournie ci-dessous, elle sera utilisée en tant que sa
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>LS8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>Non</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>NoviceNetwork</value>
@@ -288,14 +279,8 @@ Si une clé API DeepL est fournie ci-dessous, elle sera utilisée en tant que sa
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>Utiliser une langue personnalisée</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>Allons-y!</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>Hurler</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Oui</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>Masquer le message original lors de l’affichage du message traduit</value>
@@ -371,12 +356,6 @@ Le contexte (si activé) sera ajouté automatiquement.
 
 Ce prompt est partagé entre l'API OpenAI et les API compatibles OpenAI.</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>Mes langues</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>Les messages dans ces langues ne seront pas traduits.</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>Traduction inversée</value>
   </data>
@@ -386,49 +365,8 @@ Ce prompt est partagé entre l'API OpenAI et les API compatibles OpenAI.</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>Échec de la traduction.</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>Point de détection</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>Local</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>En ligne</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>Exécution locale. [hl]Précision réduite.[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>Appelle [hl]Yandex[/hl] pour la détection de langue.
-Utilise Google et Bing comme solutions de secours.
-
-Peut atteindre les limites de débit.</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>Mode de sélection</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>Inclusif — traduire les langues sélectionnées</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>Exclusif — ignorer les langues sélectionnées</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>Les langues sélectionnées sont [hl]traduites.[/hl]
-
-Peut manquer des traductions.</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>Les langues sélectionnées sont [hl]ignorées.[/hl]
-
-[hl]Peut traduire l’argot de manière inattendue.[/hl]
-À n’utiliser que si le mode inclusif ne fonctionne pas.</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>Langues à traduire</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>Seuls les messages dans ces langues seront traduits.</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Configuration de ChatTranslated</value>
@@ -447,24 +385,6 @@ Peut manquer des traductions.</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>Les messages seront traduits en cette langue.</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>Choisissez la détection de la langue et le comportement ultérieur</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>Deux choix indépendants : exécuter la détection de langue localement ou non, et comment interpréter votre liste de langues.</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>Choisissez les langues que vous connaissez DÉJÀ</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>Les messages dans ces langues ne seront pas traduits.</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>Choisissez les langues à traduire</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>Seuls les messages dans ces langues seront traduits.</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>Choisissez un moteur de traduction</value>
@@ -492,16 +412,21 @@ Si vous voulez rouvrir cette fenêtre, vous pouvez utiliser '/pchat wizard'.</va
   <data name="Wizard_Finish" xml:space="preserve">
     <value>Terminer</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>Proxy LLM</value>
-  </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
-  </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>API compatible OpenAI</value>
-  </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>Ouvrir l'assistant de configuration.</value>
-  </data>
+  <data name="Sources_All" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="Sources_None" xml:space="preserve"><value>Tout désélectionner</value></data>
+  <data name="Source_Chinese" xml:space="preserve"><value>Chinois</value></data>
+  <data name="MixLid_Help" xml:space="preserve"><value>MixLID détecte les langues localement. Une langue sélectionnée peut déclencher la traduction même dans un message multilingue. La langue cible est ignorée comme langue source.</value></data>
+  <data name="MixLid_Unavailable" xml:space="preserve"><value>Impossible de charger MixLID. Vérifiez les fichiers dans Paramètres → Ressources.</value></data>
+  <data name="Assets" xml:space="preserve"><value>Ressources</value></data>
+  <data name="Assets_Notice" xml:space="preserve"><value>« Suivant » et « Peu importe » lancent le téléchargement des fichiers manquants ou endommagés. Fermez pour reporter. Réessayez dans Paramètres → Ressources.</value></data>
+  <data name="Assets_Model" xml:space="preserve"><value>MixLID détecte localement la langue du chat (Hugging Face).</value></data>
+  <data name="Assets_Helper" xml:space="preserve"><value>DeepLX {0} fonctionne en local pour la traduction DeepL (GitHub).</value></data>
+  <data name="Assets_Checking" xml:space="preserve"><value>Vérification</value></data>
+  <data name="Assets_Ready" xml:space="preserve"><value>Prêt</value></data>
+  <data name="Assets_Missing" xml:space="preserve"><value>Absent</value></data>
+  <data name="Assets_Invalid" xml:space="preserve"><value>Endommagé</value></data>
+  <data name="Assets_Downloading" xml:space="preserve"><value>Téléchargement</value></data>
+  <data name="Assets_Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Assets_Check" xml:space="preserve"><value>Revérifier</value></data>
+  <data name="Assets_Repair" xml:space="preserve"><value>Télécharger à nouveau</value></data>
 </root>

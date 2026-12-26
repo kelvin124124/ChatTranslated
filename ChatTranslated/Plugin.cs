@@ -8,6 +8,7 @@ using Dalamud.Game.Gui.ContextMenu;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
+using Dalamud.Interface.ImGuiNotification;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Utility;
@@ -38,6 +39,8 @@ public sealed partial class Plugin : IDalamudPlugin
         var configuration = Service.configuration =
             pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
 
+        var directory = pluginInterface.ConfigDirectory.FullName;
+        Service.assets = new AssetManager(directory, TranslationHandler.HttpClient, NotifyDownload);
         ChatTwoDetector.Register();
 
         configWindow = new ConfigWindow();
@@ -69,22 +72,31 @@ public sealed partial class Plugin : IDalamudPlugin
         GeneralTab.SetLanguageCulture(configuration.SelectedPluginLanguage);
         configuration.SelectedChatTypes ??= [.. ChatChannelsTab.genericChatTypes];
 
-        if (configuration.Version < 8 || configuration.Proxy_Url != ProxyUrl)
+        if (configuration.Version < 9 || configuration.Proxy_Url != ProxyUrl)
         {
             if (configuration.Version < 6)
                 configuration.SelectedChatTypes.Add(XivChatType.CustomEmote);
-            if (configuration.Version < 7)
-                configuration.KnownLanguages = [configuration.SelectedTargetLanguage];
-            configuration.Version = Math.Max(configuration.Version, 8);
+            configuration.MigrateSourceLanguages();
+            configuration.Version = Math.Max(configuration.Version, 9);
             configuration.Proxy_Url = ProxyUrl;
             configuration.Save();
         }
 
-        _ = LanguageDetector.RebuildDetectorAsync();
+        Service.assets.Check();
         TranslationHandler.LoadCache();
 
-        if (!configuration.ShowedWizard)
+        if (!configuration.ShowedWizard || !configuration.AcceptedAssetNotice)
             setupWizard.IsOpen = true;
+    }
+
+    private static void NotifyDownload(string title, string text)
+    {
+        _ = Service.framework.RunOnFrameworkThread(() => Service.notificationManager.AddNotification(new Notification
+        {
+            Title = title,
+            Content = text,
+            Type = NotificationType.Info
+        }));
     }
 
     private void OnContextMenuOpened(IMenuOpenedArgs args)
@@ -152,6 +164,8 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         ChatTwoDetector.Unregister();
+        chatHandler.Dispose();
+        Service.assets.Dispose();
         LanguageDetector.Dispose();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();
@@ -159,7 +173,6 @@ public sealed partial class Plugin : IDalamudPlugin
 
         WindowSystem.RemoveAllWindows();
 
-        chatHandler.Dispose();
         Service.commandManager.RemoveHandler(CommandName);
     }
 

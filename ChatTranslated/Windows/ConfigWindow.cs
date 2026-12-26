@@ -20,10 +20,15 @@ public class ConfigWindow : Window
     public ConfigWindow() : base("ChatTranslated config window", ImGuiWindowFlags.AlwaysAutoResize) =>
         Size = new Vector2(700, 340);
 
+    public override void OnOpen()
+    {
+        if (CurrentTab == 4) Service.assets.Check();
+    }
+
     public override void Draw()
     {
         var configuration = Service.configuration;
-        string[] tabs = [Resources.General, Resources.Languages, Resources.ChatChannels, Resources.Translation_Mode];
+        string[] tabs = [Resources.General, Resources.Languages, Resources.ChatChannels, Resources.Translation_Mode, Resources.Assets];
 
         using var columns = ImRaii.Columns(2, "ConfigColumns", false);
         columns.SetWidth(0, 200);
@@ -33,7 +38,10 @@ public class ConfigWindow : Window
             for (short i = 0; i < tabs.Length; i++)
             {
                 if (ImGui.Selectable(tabs[i], CurrentTab == i))
+                {
                     CurrentTab = i;
+                    if (i == 4) Service.assets.Check();
+                }
             }
         }
 
@@ -47,6 +55,7 @@ public class ConfigWindow : Window
                 case 1: languagesTab.Draw(configuration); break;
                 case 2: chatChannelsTab.Draw(configuration); break;
                 case 3: translationModeTab.Draw(configuration); break;
+                case 4: AssetsTab.Draw(); break;
             }
         }
     }

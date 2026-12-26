@@ -6,7 +6,6 @@ using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using GTranslate;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -14,86 +13,51 @@ namespace ChatTranslated.Windows.ConfigTabs;
 
 public class LanguagesTab
 {
-    internal static readonly string[] SupportedLanguages =
-        [.. LanguageDetector.LanguageTable.Select(entry => entry.Name)];
+    internal static readonly string[] SupportedLanguages = [.. LanguageDetector.NameToIsoCode.Keys];
+    private static readonly IGrouping<string, string>[] Sources =
+        [.. SupportedLanguages.GroupBy(name => LanguageDetector.NameToIsoCode[name])];
 
     public void Draw(Configuration configuration)
     {
-        DrawDetectionSourceSelection(configuration);
-        ImGui.Separator();
-        DrawSelectionModeSelection(configuration);
-        ImGui.Separator();
-        DrawLanguageListSelection(configuration);
+        DrawSourceLanguages(configuration, false);
         ImGui.Separator();
         DrawTargetLangSelection(configuration);
     }
 
-    private static void DrawDetectionSourceSelection(Configuration configuration)
+    internal static void DrawSourceLanguages(Configuration configuration, bool wizard)
     {
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(Resources.DetectionSource_Label);
-        ImGui.SameLine();
-
-        int selected = (int)configuration.SelectedDetectionSource;
-        string[] names = [Resources.DetectionSource_Local, Resources.DetectionSource_Online];
-
-        if (ImGui.Combo("##DetectionSourceCombo", ref selected, names, names.Length))
+        ImGui.TextUnformatted(Resources.SourceLanguages_Header);
+        ImGui.TextWrapped(LanguageDetector.Unavailable && !Service.assets.Busy ? Resources.MixLid_Unavailable : Resources.MixLid_Help);
+        var selected = configuration.SelectedSourceLanguages;
+        if (ImGui.Button(Resources.Sources_All + "##allSources"))
         {
-            configuration.SelectedDetectionSource = (Configuration.DetectionSource)selected;
+            selected.Clear();
+            selected.AddRange(SupportedLanguages);
+            configuration.Save();
+        }
+        ImGui.SameLine();
+        if (ImGui.Button(Resources.Sources_None + "##noSources"))
+        {
+            selected.Clear();
             configuration.Save();
         }
 
-        ImGui.TextDisabled(FormattedText.Strip(configuration.SelectedDetectionSource == Configuration.DetectionSource.Online
-            ? Resources.DetectionSource_Online_Help
-            : Resources.DetectionSource_Local_Help));
-    }
-
-    private static void DrawSelectionModeSelection(Configuration configuration)
-    {
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(Resources.SelectionMode_Label);
-        ImGui.SameLine();
-
-        int selected = (int)configuration.SelectedLanguageSelectionMode;
-        string[] names = [Resources.SelectionMode_Inclusive, Resources.SelectionMode_Exclusive];
-
-        if (ImGui.Combo("##SelectionModeCombo", ref selected, names, names.Length))
+        var height = wizard ? 0 : 8 * ImGui.GetFrameHeightWithSpacing();
+        using var child = ImRaii.Child("SourceLanguages", new Vector2(-1, height), true);
+        if (!child) return;
+        using var columns = ImRaii.Columns(2, "SourceColumns", false);
+        foreach (var group in Sources)
         {
-            configuration.SelectedLanguageSelectionMode = (Configuration.LanguageSelectionMode)selected;
-            configuration.Save();
-            _ = LanguageDetector.RebuildDetectorAsync();
-        }
-
-        ImGui.TextDisabled(FormattedText.Strip(configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-            ? Resources.SelectionMode_Inclusive_Help
-            : Resources.SelectionMode_Exclusive_Help));
-    }
-
-    private void DrawLanguageListSelection(Configuration configuration)
-    {
-        bool isInclusive = configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive;
-        string header = isInclusive ? Resources.SourceLanguages_Header : Resources.My_Languages;
-        string explanation = isInclusive ? Resources.SourceLanguages_Explanation : Resources.My_Languages_Explanation;
-        var bound = isInclusive ? configuration.SelectedSourceLanguages : configuration.KnownLanguages;
-        string idSuffix = isInclusive ? "##sourceLangSelection" : "##KnownLanguagesSelection";
-        string checkboxSuffix = isInclusive ? "##source" : "##known";
-
-        if (ImGui.CollapsingHeader(header + idSuffix, ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            using (ImRaii.Child("languageList" + idSuffix, new Vector2(0, 7 * ImGui.GetFrameHeightWithSpacing()), true))
+            var label = group.Key == "zh" ? Resources.Source_Chinese : Loc.T(group.First());
+            var enabled = group.Any(selected.Contains);
+            if (ImGui.Checkbox(label + "##source" + group.Key, ref enabled))
             {
-                foreach (var language in SupportedLanguages)
-                {
-                    if (DrawLanguageCheckbox(bound, language, language + checkboxSuffix))
-                    {
-                        configuration.Save();
-                        _ = LanguageDetector.RebuildDetectorAsync();
-                    }
-                }
+                if (enabled) selected.AddRange(group);
+                else selected.RemoveAll(group.Contains);
+                configuration.Save();
             }
+            columns.Next();
         }
-
-        ImGui.TextDisabled(explanation);
     }
 
     private void DrawTargetLangSelection(Configuration configuration)
@@ -117,9 +81,8 @@ public class LanguagesTab
             {
                 using (ImRaii.PushIndent(20f, scaled: false))
                 {
-                    ImGui.InputText("##targetLanguageInput", ref configuration.CustomTargetLanguage, 50);
-                    ImGui.SameLine();
-                    if (ImGui.Button(Resources.Apply + "###ApplyCustomLanguage"))
+                    if (TranslationModeTab.DrawApplyField("##targetLanguageInput", ref configuration.CustomTargetLanguage,
+                            "###ApplyCustomLanguage", 50))
                     {
                         if (Language.TryGetLanguage(configuration.CustomTargetLanguage, out _))
                         {
@@ -150,20 +113,6 @@ public class LanguagesTab
                 "\nIn the chat log they are rewritten to their closest supported form (ş becomes s)," +
                 "\nunless Chat 2 is running, which can draw them as they are.");
         }
-    }
-
-    // shared with setup wizard
-    internal static bool DrawLanguageCheckbox(List<string> bound, string language, string id)
-    {
-        bool isSelected = bound.Contains(language);
-        if (!ImGui.Checkbox(id, ref isSelected))
-            return false;
-
-        if (isSelected)
-            bound.Add(language);
-        else
-            bound.RemoveAll(lang => lang == language);
-        return true;
     }
 
     internal static void DrawTargetLanguageCombo(Configuration configuration, string id, int popupHeight)

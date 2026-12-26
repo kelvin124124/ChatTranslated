@@ -1,3 +1,4 @@
+using ChatTranslated.Translate;
 using ChatTranslated.Windows;
 using Dalamud.IoC;
 using Dalamud.Plugin;
@@ -9,8 +10,10 @@ internal class Service
 {
     internal static Configuration configuration { get; set; } = null!;
     internal static MainWindow mainWindow { get; set; } = null!;
+    internal static AssetManager assets { get; set; } = null!;
 
     [PluginService] public static IDalamudPluginInterface pluginInterface { get; set; } = null!;
+    [PluginService] public static INotificationManager notificationManager { get; private set; } = null!;
     [PluginService] public static IChatGui chatGui { get; private set; } = null!;
     [PluginService] public static IDataManager dataManager { get; private set; } = null!;
     [PluginService] public static IGameGui gameGui { get; private set; } = null!;

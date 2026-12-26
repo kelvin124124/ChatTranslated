@@ -10,29 +10,30 @@
         <PackageProjectUrl>https://github.com/kelvin124124/ChatTranslated</PackageProjectUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
         <IsPackable>false</IsPackable>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="GTranslate" Version="2.3.0" />
-        <PackageReference Include="SearchPioneer.Lingua" Version="1.0.5" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+        <PackageReference Include="Tokenizers.HuggingFace" Version="3.23.1" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Compile Update="Localization\Resources.Designer.cs">
-            <DesignTime>True</DesignTime>
-            <AutoGen>True</AutoGen>
-            <DependentUpon>Resources.resx</DependentUpon>
-        </Compile>
-    </ItemGroup>
+    <!-- NuGet includes import libraries for native linkers. The plugin only loads the DLLs. -->
+    <Target Name="ExcludeNativeImportLibraries" AfterTargets="ResolvePackageAssets">
+        <ItemGroup>
+            <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.Extension)' == '.lib'" />
+        </ItemGroup>
+    </Target>
 
     <ItemGroup>
         <EmbeddedResource Include="Chat\phrases.json" />
-    </ItemGroup>
-
-    <ItemGroup>
         <EmbeddedResource Update="Localization\Resources.resx">
-            <Generator>ResXFileCodeGenerator</Generator>
-            <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+            <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+            <StronglyTypedNamespace>ChatTranslated.Localization</StronglyTypedNamespace>
+            <StronglyTypedClassName>Resources</StronglyTypedClassName>
+            <StronglyTypedFileName>$(IntermediateOutputPath)Resources.Designer.cs</StronglyTypedFileName>
         </EmbeddedResource>
     </ItemGroup>
 
@@ -47,35 +48,5 @@
         <ItemGroup>
             <EmbeddedResource Include="$(SecretPath)" LogicalName="ChatTranslated.Resources.cfv5.secret" />
         </ItemGroup>
-    </Target>
-
-    <!-- Remove unused Lingua models -->
-    <UsingTask TaskName="StripLinguaModels" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-        <ParameterGroup>
-            <ModelsDir ParameterType="System.String" Required="true" />
-            <Keep ParameterType="System.String" Required="true" />
-            <RemovedCount ParameterType="System.Int32" Output="true" />
-        </ParameterGroup>
-        <Task>
-            <Using Namespace="System.IO" />
-            <Code Type="Fragment" Language="cs">
-                <![CDATA[
-                var keepSet = new HashSet<string>(Keep.Split(';'), StringComparer.OrdinalIgnoreCase);
-                RemovedCount = 0;
-                foreach (var dir in Directory.GetDirectories(ModelsDir))
-                    if (!keepSet.Contains(Path.GetFileName(dir)))
-                    { Directory.Delete(dir, recursive: true); RemovedCount++; }
-            ]]>
-            </Code>
-        </Task>
-    </UsingTask>
-
-    <Target Name="StripLinguaLanguageModels" AfterTargets="CopyFiles">
-        <StripLinguaModels ModelsDir="$(TargetDir)Lingua\LanguageModels" Keep="de;en;es;fr;ja;ko;zh">
-            <Output TaskParameter="RemovedCount" PropertyName="_LinguaRemovedCount" />
-        </StripLinguaModels>
-
-        <Error Condition="'$(_LinguaRemovedCount)' == '0'" Text="StripLinguaLanguageModels: nothing removed — check Lingua output path." />
-        <Message Text="Lingua: stripped $(_LinguaRemovedCount) language model directories." Importance="high" />
     </Target>
 </Project>

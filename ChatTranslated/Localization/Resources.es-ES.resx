@@ -177,9 +177,6 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
 Google y Bing Translate serán utilizados como respaldo.
 Si se proporciona la clave API de DeepL a continuación, se utilizará como respaldo en su lugar.</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>¡Está bien!</value>
-  </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>Habilitar en instancias</value>
   </data>
@@ -200,9 +197,6 @@ Si se proporciona la clave API de DeepL a continuación, se utilizará como resp
   </data>
   <data name="German" xml:space="preserve">
     <value>Alemán</value>
-  </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>¡Buena partida!</value>
   </data>
   <data name="Japanese" xml:space="preserve">
     <value>Japonés</value>
@@ -239,9 +233,6 @@ Si se proporciona la clave API de DeepL a continuación, se utilizará como resp
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>LS8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>No</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>Red de novatos</value>
@@ -288,14 +279,8 @@ Si se proporciona la clave API de DeepL a continuación, se utilizará como resp
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>Usar idioma personalizado</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>¡Hagámoslo!</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>Vociferar</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Sí</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>Ocultar mensaje original al mostrar mensaje traducido</value>
@@ -371,12 +356,6 @@ El contexto (si está habilitado) se agregará automáticamente.
 
 Este prompt se comparte entre la API de OpenAI y las API compatibles con OpenAI.</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>Mis idiomas</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>Los mensajes en estos idiomas no serán traducidos.</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>Traducción inversa</value>
   </data>
@@ -386,49 +365,8 @@ Este prompt se comparte entre la API de OpenAI y las API compatibles con OpenAI.
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>Falló la traducción.</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>Origen de detección</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>Local</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>En línea</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>Ejecutar localmente. [hl]Menor precisión.[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>Llama a [hl]Yandex[/hl] para la detección de idiomas.
-Utiliza Google y Bing como respaldo.
-
-Puede alcanzar los límites de velocidad.</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>Modo de selección</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>Inclusivo — traducir los idiomas seleccionados</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>Exclusivo — omitir los idiomas seleccionados</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>Los idiomas seleccionados se [hl]traducen.[/hl]
-
-Puede omitir traducciones.</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>Los idiomas seleccionados se [hl]omiten.[/hl] 
-
-[hl]Puede traducir jerga inesperadamente.[/hl]
-Usar solo cuando el modo inclusivo no funcione.</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>Idiomas a traducir</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>Solo los mensajes en estos idiomas serán traducidos.</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>Configuración de ChatTranslated</value>
@@ -447,24 +385,6 @@ Usar solo cuando el modo inclusivo no funcione.</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>Los mensajes se traducirán a este idioma.</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>Elige la detección de idioma y el comportamiento posterior</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>Dos opciones independientes: si ejecutar la detección de idioma localmente y cómo interpretar tu lista de idiomas.</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>Elige los idiomas que YA CONOCES</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>Los mensajes en estos idiomas no serán traducidos.</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>Elige los idiomas DESDE los que traducir</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>Solo los mensajes en estos idiomas serán traducidos.</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>Selecciona un motor de traducción</value>
@@ -492,16 +412,21 @@ Si quieres abrir esta ventana de nuevo, puedes usar '/pchat wizard'.</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>Finalizar</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>Proxy LLM</value>
-  </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
-  </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>API compatible con OpenAI</value>
-  </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>Abrir el asistente de configuración.</value>
-  </data>
+  <data name="Sources_All" xml:space="preserve"><value>Seleccionar todo</value></data>
+  <data name="Sources_None" xml:space="preserve"><value>Desmarcar todo</value></data>
+  <data name="Source_Chinese" xml:space="preserve"><value>Chino</value></data>
+  <data name="MixLid_Help" xml:space="preserve"><value>MixLID detecta los idiomas localmente. Un idioma seleccionado puede activar la traducción incluso en mensajes multilingües. El idioma de destino se omite como idioma de origen.</value></data>
+  <data name="MixLid_Unavailable" xml:space="preserve"><value>No se pudo cargar MixLID. Comprueba los archivos en Ajustes → Recursos.</value></data>
+  <data name="Assets" xml:space="preserve"><value>Recursos</value></data>
+  <data name="Assets_Notice" xml:space="preserve"><value>«Siguiente» y «No me importa» inician la descarga de archivos dañados o ausentes. Cierra para posponerla. Reintenta en Ajustes → Recursos.</value></data>
+  <data name="Assets_Model" xml:space="preserve"><value>MixLID detecta el idioma del chat localmente (Hugging Face).</value></data>
+  <data name="Assets_Helper" xml:space="preserve"><value>DeepLX {0} se ejecuta localmente para traducir con DeepL (GitHub).</value></data>
+  <data name="Assets_Checking" xml:space="preserve"><value>Verificando</value></data>
+  <data name="Assets_Ready" xml:space="preserve"><value>Listo</value></data>
+  <data name="Assets_Missing" xml:space="preserve"><value>Ausente</value></data>
+  <data name="Assets_Invalid" xml:space="preserve"><value>Dañado</value></data>
+  <data name="Assets_Downloading" xml:space="preserve"><value>Descargando</value></data>
+  <data name="Assets_Failed" xml:space="preserve"><value>Error</value></data>
+  <data name="Assets_Check" xml:space="preserve"><value>Volver a comprobar</value></data>
+  <data name="Assets_Repair" xml:space="preserve"><value>Volver a descargar</value></data>
 </root>
