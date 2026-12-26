@@ -25,6 +25,12 @@ internal static partial class OpenAITranslate
     // Chat Completions reasoning_effort values. "low" is the default.
     internal static readonly string[] ReasoningEfforts = ["minimal", "low", "medium", "high"];
 
+    internal static int ReasoningEffortIndex(string effort)
+    {
+        var index = Array.IndexOf(ReasoningEfforts, effort);
+        return index >= 0 ? index : Array.IndexOf(ReasoningEfforts, "low");
+    }
+
     // optional request fields are left out instead of sent as null
     private static readonly JsonSerializerOptions RequestJsonOptions = new()
     {
@@ -48,16 +54,15 @@ internal static partial class OpenAITranslate
         var isOpenAI = baseUrl == OpenAIUrl;
         var isReasoningModel = isOpenAI && IsReasoningModel(model);
         var maxTokens = Math.Max(prompt.Length, 80) + (isReasoningModel ? 1024 : 0);
-        var reasoningEffort = Service.configuration.OpenAI_ReasoningEffort;
-        if (Array.IndexOf(ReasoningEfforts, reasoningEffort) < 0)
-            reasoningEffort = "low";
 
         var userMsg = $"Translate to: {targetLanguage}\n#### Original Text\n{message.OriginalText}";
         var requestData = new
         {
             model,
             temperature = isReasoningModel ? (double?)null : 0.6,
-            reasoning_effort = isReasoningModel ? reasoningEffort : null,
+            reasoning_effort = isReasoningModel
+                ? ReasoningEfforts[ReasoningEffortIndex(Service.configuration.OpenAI_ReasoningEffort)]
+                : null,
             max_tokens = isOpenAI ? (int?)null : maxTokens,
             max_completion_tokens = isOpenAI ? maxTokens : (int?)null,
             messages = new[]
@@ -76,7 +81,7 @@ internal static partial class OpenAITranslate
         try
         {
             using var doc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = RequireTranslatedText(
+            var translated = TranslationHandler.RequireTranslatedText(
                 doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content"));
 
             if (translated == message.OriginalText)
@@ -141,14 +146,6 @@ internal static partial class OpenAITranslate
             </context>
             """;
     }
-
-    internal static string RequireTranslatedText(JsonElement textElement)
-    {
-        var translated = textElement.GetString()?.Trim();
-        if (translated.IsNullOrWhitespace())
-            throw new Exception("Translation not found in the expected structure.");
-        return translated;
-    }
 }
 
 internal static class LLMProxyTranslate
@@ -202,7 +199,7 @@ internal static class LLMProxyTranslate
 
             using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
 
-            var translated = OpenAITranslate.RequireTranslatedText(jsonDoc.RootElement.GetProperty("translated"));
+            var translated = TranslationHandler.RequireTranslatedText(jsonDoc.RootElement.GetProperty("translated"));
             if (translated == message.OriginalText)
                 return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
                     "Message was not translated. Falling back to machine translate.");

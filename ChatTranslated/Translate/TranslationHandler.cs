@@ -28,12 +28,21 @@ internal static class TranslationHandler
         Timeout = TimeSpan.FromSeconds(20)
     };
 
-    internal static async Task<JsonDocument> SendJsonAsync(HttpRequestMessage request)
+    internal static async Task<JsonDocument> SendJsonAsync(
+        HttpRequestMessage request, HttpClient? client = null, CancellationToken token = default)
     {
-        using var response = await HttpClient.SendAsync(request).ConfigureAwait(false);
+        using var response = await (client ?? HttpClient).SendAsync(request, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-        return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
+        await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+        return await JsonDocument.ParseAsync(stream, cancellationToken: token).ConfigureAwait(false);
+    }
+
+    internal static string RequireTranslatedText(JsonElement element)
+    {
+        var text = element.GetString()?.Trim();
+        if (string.IsNullOrEmpty(text))
+            throw new InvalidDataException("Translation not found in the expected structure.");
+        return text;
     }
 
     internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(

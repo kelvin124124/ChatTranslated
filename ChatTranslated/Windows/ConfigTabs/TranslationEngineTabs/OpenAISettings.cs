@@ -28,9 +28,7 @@ public static class OpenAISettings
 
         // API Configuration
         ImGui.TextUnformatted(Resources.OpenAIAPIKey);
-        ImGui.InputText("##APIKey", ref OpenAIApiKeyInput, 200);
-        ImGui.SameLine();
-        if (ImGui.Button(Resources.Apply + "###OpenAI_API_Key"))
+        if (TranslationModeTab.DrawApplyField("##APIKey", ref OpenAIApiKeyInput, "###OpenAI_API_Key"))
         {
             configuration.OpenAI_API_Key = OpenAIApiKeyInput;
             configuration.Save();
@@ -59,9 +57,7 @@ public static class OpenAISettings
         if (OpenAITranslate.IsReasoningModel(configuration.OpenAI_Model))
         {
             ImGui.TextUnformatted("Reasoning effort");
-            int effort = Array.IndexOf(OpenAITranslate.ReasoningEfforts, configuration.OpenAI_ReasoningEffort);
-            if (effort < 0)
-                effort = Array.IndexOf(OpenAITranslate.ReasoningEfforts, "low");
+            var effort = OpenAITranslate.ReasoningEffortIndex(configuration.OpenAI_ReasoningEffort);
 
             if (ImGui.SliderInt("##OpenAIReasoningEffort", ref effort, 0, OpenAITranslate.ReasoningEfforts.Length - 1,
                     OpenAITranslate.ReasoningEfforts[effort]))

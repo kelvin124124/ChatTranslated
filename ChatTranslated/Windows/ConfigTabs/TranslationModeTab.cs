@@ -19,6 +19,13 @@ public class TranslationModeTab
         DrawEngineSettings(configuration);
     }
 
+    internal static bool DrawApplyField(string inputId, ref string input, string buttonId, int length = 200)
+    {
+        ImGui.InputText(inputId, ref input, length);
+        ImGui.SameLine();
+        return ImGui.Button(Resources.Apply + buttonId);
+    }
+
     internal static void DrawEngineSettings(Configuration configuration)
     {
         switch (configuration.SelectedTranslationEngine)
