@@ -62,6 +62,30 @@
   "st": {
     "language": ""
   },
+  "mtst": {
+    "language": ""
+  },
+  "mt/st": {
+    "language": ""
+  },
+  "mtot": {
+    "language": ""
+  },
+  "mt/ot": {
+    "language": ""
+  },
+  "otmt": {
+    "language": ""
+  },
+  "ot/mt": {
+    "language": ""
+  },
+  "stmt": {
+    "language": ""
+  },
+  "st/mt": {
+    "language": ""
+  },
   "h1": {
     "language": ""
   },
@@ -81,6 +105,15 @@
     "language": ""
   },
   "lb": {
+    "language": ""
+  },
+  "lb1": {
+    "language": ""
+  },
+  "lb2": {
+    "language": ""
+  },
+  "lb3": {
     "language": ""
   },
   "♥♥": {
@@ -1479,6 +1512,12 @@
     "language": ""
   },
   "t_t": {
+    "language": ""
+  },
+  "tt_tt": {
+    "language": ""
+  },
+  "tt-tt": {
     "language": ""
   },
   ":v": {
