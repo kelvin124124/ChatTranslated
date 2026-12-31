@@ -5,7 +5,7 @@ A Dalamud plugin for the game FFXIV that allows users to translate in-game chat 
 
 The setup wizard asks you to choose a mode. **Standard** (preselected) downloads MixLID and DeepLX and runs them on your PC, starting when the plugin loads. **Light** downloads nothing and uses online services. Nothing is downloaded until you confirm the choice in the wizard. You can switch under **Assets** in `/pchat config`. The [asset manifest](ChatTranslated/Translate/AssetManifest.cs) lists the download sources and SHA-256 checksums.
 
-Select **Languages to translate** in `/pchat config`. In standard mode, [MixLID](https://huggingface.co/kelpc/MixLid-onnx) (177 MB) detects languages on your PC. In light mode, chat messages are sent to Google for detection. Eligible messages go to your translation provider.
+Select **Languages to translate** in `/pchat config`. In standard mode, [MixLID](https://huggingface.co/kelpc/MixLid-onnx) (177 MB) detects languages on your PC. In light mode, chat messages are sent to Microsoft for detection, or to Google if that fails. Eligible messages go to your translation provider.
 
 ## Translation services
 - DeepL translate (Default)

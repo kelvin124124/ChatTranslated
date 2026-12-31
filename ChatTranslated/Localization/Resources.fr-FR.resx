@@ -431,7 +431,7 @@ Si vous voulez rouvrir cette fenêtre, vous pouvez utiliser '/pchat wizard'.</va
     <value>MixLID détecte les langues localement. Une langue sélectionnée peut déclencher la traduction même dans un message multilingue. La langue cible est ignorée comme langue source.</value>
   </data>
   <data name="MixLid_Unavailable" xml:space="preserve">
-    <value>MixLID n'est pas actif : les messages du chat sont envoyés à Google pour détecter leur langue. Voir Paramètres → Ressources.</value>
+    <value>MixLID n'est pas actif : les messages du chat sont envoyés à Microsoft ou Google pour détecter leur langue. Voir Paramètres → Ressources.</value>
   </data>
   <data name="Assets" xml:space="preserve">
     <value>Ressources</value>
@@ -443,7 +443,7 @@ Si vous voulez rouvrir cette fenêtre, vous pouvez utiliser '/pchat wizard'.</va
     <value>Léger</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>Aucun téléchargement. Les messages du chat sont envoyés à Google pour détecter leur langue.
+    <value>Aucun téléchargement. Les messages du chat sont envoyés à Microsoft ou Google pour détecter leur langue.
 Utilise Google / Bing Traduction sans clé ou DeepL (clé API requise).</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">

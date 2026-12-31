@@ -431,7 +431,7 @@ https://api.deepseek.com/chat/completions</value>
     <value>MixLID 在本機辨識語言。即使一則訊息中混有多種語言，選取的語言也可能觸發翻譯。目標語言一律不會觸發翻譯。</value>
   </data>
   <data name="MixLid_Unavailable" xml:space="preserve">
-    <value>MixLID 未執行，聊天訊息將傳送至 Google 以偵測語言。請查看設定的「資源」頁。</value>
+    <value>MixLID 未執行，聊天訊息將傳送至 Microsoft 或 Google 以偵測語言。請查看設定的「資源」頁。</value>
   </data>
   <data name="Assets" xml:space="preserve">
     <value>資源</value>
@@ -443,7 +443,7 @@ https://api.deepseek.com/chat/completions</value>
     <value>輕量</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>無需下載。聊天訊息將傳送至 Google 以偵測語言。
+    <value>無需下載。聊天訊息將傳送至 Microsoft 或 Google 以偵測語言。
 使用無需金鑰的 Google / Bing 翻譯或 DeepL（需要 API 金鑰）。</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">

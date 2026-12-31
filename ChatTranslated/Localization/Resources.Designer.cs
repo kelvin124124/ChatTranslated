@@ -125,7 +125,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No downloads. Chat messages are sent to Google to detect their language.
+        ///   Looks up a localized string similar to No downloads. Chat messages are sent to Microsoft or Google to detect their language.
         ///Uses keyless Google / Bing Translate or DeepL (API key required)..
         /// </summary>
         internal static string Assets_Light_Help {
@@ -733,7 +733,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to MixLID is not running, so chat messages are sent to Google to detect their language. See Settings → Assets..
+        ///   Looks up a localized string similar to MixLID is not running, so chat messages are sent to Microsoft or Google to detect their language. See Settings → Assets..
         /// </summary>
         internal static string MixLid_Unavailable {
             get {

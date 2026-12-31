@@ -1,4 +1,5 @@
 using ChatTranslated.Utils;
+using GTranslate.Translators;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -57,16 +58,20 @@ internal static class LanguageDetector
 
     private static async Task<string[]> DetectOnlineAsync(string text)
     {
-        try
+        foreach (var translator in (ITranslator[])[MachineTranslate.MicrosoftTranslator, MachineTranslate.G2Translator])
         {
-            var language = await MachineTranslate.G2Translator.DetectLanguageAsync(text).ConfigureAwait(false);
-            return [language.ISO6391.Split('-')[0]];
+            try
+            {
+                var language = await translator.DetectLanguageAsync(text).ConfigureAwait(false);
+                return [language.ISO6391.Split('-')[0]];
+            }
+            catch (Exception ex)
+            {
+                Service.pluginLog.Warning($"{translator.Name} language detection failed: {ex.Message}");
+            }
         }
-        catch (Exception ex)
-        {
-            Service.pluginLog.Warning($"Google language detection failed: {ex.Message}");
-            return [];
-        }
+
+        return [];
     }
 
     internal static void Unload()

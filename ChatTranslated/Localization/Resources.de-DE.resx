@@ -431,7 +431,7 @@ Wenn Sie dieses Fenster erneut öffnen möchten, können Sie '/pchat wizard' ver
     <value>MixLID erkennt Sprachen lokal. Eine ausgewählte Sprache kann auch in einer mehrsprachigen Nachricht die Übersetzung auslösen. Die Zielsprache wird als Quelle ignoriert.</value>
   </data>
   <data name="MixLid_Unavailable" xml:space="preserve">
-    <value>MixLID läuft nicht. Chatnachrichten werden daher zur Spracherkennung an Google gesendet. Siehe Einstellungen → Dateien.</value>
+    <value>MixLID läuft nicht. Chatnachrichten werden daher zur Spracherkennung an Microsoft oder Google gesendet. Siehe Einstellungen → Dateien.</value>
   </data>
   <data name="Assets" xml:space="preserve">
     <value>Dateien</value>
@@ -443,7 +443,7 @@ Wenn Sie dieses Fenster erneut öffnen möchten, können Sie '/pchat wizard' ver
     <value>Leicht</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Google gesendet.
+    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Microsoft oder Google gesendet.
 Nutzt Google / Bing Übersetzer ohne Schlüssel oder DeepL (API-Schlüssel erforderlich).</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
