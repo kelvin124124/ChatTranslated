@@ -11,10 +11,7 @@ public static class DeepLSettings
     public static void Draw(Configuration configuration)
     {
         ImGui.TextUnformatted(Resources.DeepLAPIKey);
-        ImGui.InputText("##APIKey", ref DeepLApiKeyInput, 100);
-
-        ImGui.SameLine();
-        if (ImGui.Button(Resources.Apply + "###DeepL_API_Key"))
+        if (TranslationModeTab.DrawApplyField("##APIKey", ref DeepLApiKeyInput, "###DeepL_API_Key", 100))
         {
             configuration.DeepL_API_Key = DeepLApiKeyInput;
             configuration.Save();

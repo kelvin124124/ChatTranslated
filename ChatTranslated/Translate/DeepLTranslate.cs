@@ -1,5 +1,4 @@
 using ChatTranslated.Utils;
-using Dalamud.Utility;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -27,21 +26,14 @@ internal static class DeepLTranslate
         try
         {
             using var doc = await TranslationHandler.SendJsonAsync(requestMessage).ConfigureAwait(false);
-            return (ReadTranslation(doc), TranslationMode.DeepL);
+            var textElement = doc.RootElement.GetProperty("translations")[0].GetProperty("text");
+            return (TranslationHandler.RequireTranslatedText(textElement), TranslationMode.DeepL);
         }
         catch (Exception ex)
         {
             return await TranslationHandler.FallbackToMachine(text, targetLanguage,
                 "DeepL Translate failed to translate. Falling back to machine translation.", ex);
         }
-    }
-
-    internal static string ReadTranslation(JsonDocument doc)
-    {
-        var translated = doc.RootElement.GetProperty("translations")[0].GetProperty("text").GetString()?.Trim();
-        if (translated.IsNullOrWhitespace())
-            throw new Exception("Translation not found in the expected JSON structure.");
-        return translated;
     }
 }
 
@@ -102,7 +94,8 @@ internal static class DeeplsTranslate
         try
         {
             using var jsonDoc = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = DeepLTranslate.ReadTranslation(jsonDoc);
+            var translated = TranslationHandler.RequireTranslatedText(
+                jsonDoc.RootElement.GetProperty("translations")[0].GetProperty("text"));
             if (translated == message)
                 throw new Exception("Translation is the same as the original text.");
             return (translated, TranslationMode.DeepL);

@@ -36,6 +36,14 @@ internal static class TranslationHandler
         return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
     }
 
+    internal static string RequireTranslatedText(JsonElement element)
+    {
+        var text = element.GetString()?.Trim();
+        if (string.IsNullOrEmpty(text))
+            throw new InvalidDataException("Translation not found in the expected structure.");
+        return text;
+    }
+
     internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(
         string text, string targetLanguage, string label, Exception? ex = null)
     {
@@ -115,7 +123,6 @@ internal static class TranslationHandler
         return true;
     }
 
-    // language-scoped so IPC/chat do not share hits across languages
     private static string CacheKey(string targetLanguage, string originalText) =>
         targetLanguage + "\0" + originalText;
 
