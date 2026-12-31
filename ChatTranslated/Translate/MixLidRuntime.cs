@@ -26,10 +26,7 @@ internal sealed partial class MixLidRuntime : IDisposable
             .ToArray();
         tokenizer = Tokenizer.FromFile(Path.Combine(directory, "tokenizer.json"));
         using var options = new SessionOptions { IntraOpNumThreads = 1, EnableCpuMemArena = false };
-        // Read the weights from the file on demand instead of copying them into memory.
-        options.AddSessionConfigEntry("session.use_memory_mapped_ort_model", "1");
-        options.AddSessionConfigEntry("session.use_ort_model_bytes_for_initializers", "1");
-        session = new InferenceSession(Path.Combine(directory, "int8.ort"), options);
+        session = new InferenceSession(Path.Combine(directory, "int8.onnx"), options);
     }
 
     internal string[] Predict(string message)

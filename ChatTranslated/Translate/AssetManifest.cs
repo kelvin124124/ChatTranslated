@@ -14,14 +14,17 @@ internal static class AssetManifest
 {
     internal static readonly Asset[] MixLid =
     [
-        new("MixLID/7108cfd1/int8.ort", "int8.ort (143 MB)",
-            "https://huggingface.co/kelpc/MixLid-onnx/resolve/7108cfd105862c6556f28da5065e1c52c3fa9c4c/int8.ort",
-            "9A4F2583EE4BC5742D7FB432F6D64DDC8FE9CB92684ACDDB06EB21B3748A8DBA"),
-        new("MixLID/7108cfd1/tokenizer.json", "tokenizer.json (34.4 MB)",
-            "https://huggingface.co/kelpc/MixLid-onnx/resolve/7108cfd105862c6556f28da5065e1c52c3fa9c4c/tokenizer.json",
+        new("MixLID/74f1073d/int8.onnx", "int8.onnx (1.3 MB)",
+            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/int8.onnx",
+            "D034971EA2666DC3A6713EEC1E642EDFD727F23F7C9536226F9201BEB0090192"),
+        new("MixLID/74f1073d/int8.onnx.data", "int8.onnx.data (142 MB)",
+            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/int8.onnx.data",
+            "1B4043853089107D27267DC5F33053BDE5E59335218DA15561F3C0ADDFC96EF0"),
+        new("MixLID/74f1073d/tokenizer.json", "tokenizer.json (34.4 MB)",
+            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/tokenizer.json",
             "A919DF3596ECC3DA31343106620DC367DF9B12FB41C4B96E8AD773FAAADE7B5B"),
-        new("MixLID/7108cfd1/config.json", "config.json (6.2 KB)",
-            "https://huggingface.co/kelpc/MixLid-onnx/resolve/7108cfd105862c6556f28da5065e1c52c3fa9c4c/config.json",
+        new("MixLID/74f1073d/config.json", "config.json (6.2 KB)",
+            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/config.json",
             "3B953A43661C5B53FDD90CF8382FA1966936D2FAA607563D32F93247CFE7158D"),
     ];
 
