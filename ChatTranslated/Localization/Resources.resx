@@ -444,19 +444,26 @@ If you want to open this window again, you can use '/pchat wizard'.</value>
     <value>Light</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>No downloads. Chat messages are sent to Google to detect their language. DeepL uses your API key or machine translation.</value>
+    <value>No downloads. Chat messages are sent to Google to detect their language.
+Uses keyless Google / Bing Translate or DeepL (API key required).</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>The following components will be downloaded:</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>Downloads MixLID and DeepLX (about 200 MB, from Hugging Face and GitHub) and runs them on this PC. Languages are detected locally. Uses about 300 MB of memory.</value>
+    <value>Higher quality and reliability.</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID detects chat languages locally (Hugging Face).</value>
+    <value>MixLID - for language detection</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX runs locally for DeepL translation (GitHub).</value>
+    <value>DeepLX - for keyless DeepL translation</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>Uses 200 MB of disk space and 300 MB of memory.</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>Ready</value>

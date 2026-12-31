@@ -444,19 +444,26 @@ Si vous voulez rouvrir cette fenêtre, vous pouvez utiliser '/pchat wizard'.</va
     <value>Léger</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>Aucun téléchargement. Les messages du chat sont envoyés à Google pour détecter leur langue. DeepL utilise votre clé API ou la traduction automatique.</value>
+    <value>Aucun téléchargement. Les messages du chat sont envoyés à Google pour détecter leur langue.
+Utilise Google / Bing Traduction sans clé ou DeepL (clé API requise).</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>Les composants suivants seront téléchargés :</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>Télécharge MixLID et DeepLX (environ 200 Mo, depuis Hugging Face et GitHub) et les exécute sur ce PC. Les langues sont détectées localement. Utilise environ 300 Mo de mémoire.</value>
+    <value>Meilleure qualité et fiabilité.</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID détecte localement la langue du chat (Hugging Face).</value>
+    <value>MixLID - pour la détection des langues</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX fonctionne en local pour la traduction DeepL (GitHub).</value>
+    <value>DeepLX - pour la traduction DeepL sans clé</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>Utilise 200 Mo d’espace disque et 300 Mo de mémoire.</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>Prêt</value>

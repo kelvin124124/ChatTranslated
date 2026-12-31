@@ -443,19 +443,26 @@ https://api.deepseek.com/chat/completions</value>
     <value>라이트</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>다운로드가 필요 없습니다. 채팅 메시지가 언어 감지를 위해 Google로 전송됩니다. DeepL은 API 키 또는 기계 번역을 사용합니다.</value>
+    <value>다운로드가 필요 없습니다. 채팅 메시지가 언어 감지를 위해 Google로 전송됩니다.
+API 키가 필요 없는 Google / Bing 번역 또는 DeepL(API 키 필요)을 사용합니다.</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>표준</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>다음 구성 요소를 다운로드합니다:</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>MixLID와 DeepLX(약 200MB, Hugging Face 및 GitHub)를 다운로드하여 이 PC에서 실행합니다. 언어를 로컬에서 감지합니다. 약 300MB의 메모리를 사용합니다.</value>
+    <value>품질과 안정성이 더 높습니다.</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID는 로컬에서 채팅 언어를 감지합니다 (Hugging Face).</value>
+    <value>MixLID - 언어 감지용</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX은 DeepL 번역을 위해 로컬에서 실행됩니다 (GitHub).</value>
+    <value>DeepLX - API 키가 필요 없는 DeepL 번역용</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>200MB의 디스크 공간과 300MB의 메모리를 사용합니다.</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>정상</value>

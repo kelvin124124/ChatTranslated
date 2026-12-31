@@ -444,19 +444,26 @@ Wenn Sie dieses Fenster erneut öffnen möchten, können Sie '/pchat wizard' ver
     <value>Leicht</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Google gesendet. DeepL nutzt deinen API-Schlüssel oder maschinelle Übersetzung.</value>
+    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Google gesendet.
+Nutzt Google / Bing Übersetzer ohne Schlüssel oder DeepL (API-Schlüssel erforderlich).</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>Die folgenden Komponenten werden heruntergeladen:</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>Lädt MixLID und DeepLX herunter (ca. 200 MB, von Hugging Face und GitHub) und führt sie auf diesem PC aus. Sprachen werden lokal erkannt. Belegt etwa 300 MB Arbeitsspeicher.</value>
+    <value>Höhere Qualität und Zuverlässigkeit.</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID erkennt Chatsprachen lokal (Hugging Face).</value>
+    <value>MixLID - zur Spracherkennung</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX läuft lokal für DeepL-Übersetzungen (GitHub).</value>
+    <value>DeepLX - für DeepL-Übersetzung ohne Schlüssel</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>Belegt 200 MB Speicherplatz und 300 MB Arbeitsspeicher.</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>Bereit</value>

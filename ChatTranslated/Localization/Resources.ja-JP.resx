@@ -444,19 +444,26 @@ https://api.deepseek.com/chat/completions</value>
     <value>ライト</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>ダウンロードは不要です。チャットメッセージは言語判定のため Google に送信されます。DeepL は API キーまたは機械翻訳を使用します。</value>
+    <value>ダウンロードは不要です。チャットメッセージは言語判定のため Google に送信されます。
+API キー不要の Google / Bing 翻訳、または DeepL（API キーが必要）を使用します。</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>標準</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>以下のコンポーネントをダウンロードします：</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>MixLID と DeepLX（約 200 MB、Hugging Face と GitHub）をダウンロードしてこの PC で実行します。言語はローカルで判定されます。約 300 MB のメモリを使用します。</value>
+    <value>品質と信頼性が向上します。</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID はチャットの言語をローカルで判定します（Hugging Face）。</value>
+    <value>MixLID - 言語判定用</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX は DeepL 翻訳用にローカルで動作します（GitHub）。</value>
+    <value>DeepLX - API キー不要の DeepL 翻訳用</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>200 MB のディスク容量と 300 MB のメモリを使用します。</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>正常</value>

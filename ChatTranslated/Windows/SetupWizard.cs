@@ -2,6 +2,7 @@ using ChatTranslated.Localization;
 using ChatTranslated.Utils;
 using ChatTranslated.Windows.ConfigTabs;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using System.Numerics;
@@ -10,10 +11,11 @@ namespace ChatTranslated.Windows;
 
 public class SetupWizard : Window
 {
-    private const int TotalSteps = 5;
+    private const int TotalSteps = 6;
 
     private int step;
     private bool showSkipConfirm;
+    private bool standard;
 
     public SetupWizard() : base(
         Resources.Wizard_Title + "##ChatTranslatedSetupWizard",
@@ -27,6 +29,8 @@ public class SetupWizard : Window
     {
         step = 1;
         showSkipConfirm = false;
+        // Preselect standard mode on the first run. Nothing downloads until the user leaves the mode step.
+        standard = !Service.configuration.ShowedWizard || Service.configuration.UseLocalAssets;
     }
 
     public override void Draw()
@@ -40,11 +44,12 @@ public class SetupWizard : Window
         {
             switch (step)
             {
-                case 1: DrawWelcome(configuration); break;
-                case 2: DrawTargetLanguage(configuration); break;
-                case 3: LanguagesTab.DrawSourceLanguages(configuration, true); break;
-                case 4: DrawEngine(configuration); break;
-                case 5: DrawFinish(); break;
+                case 1: DrawWelcome(); break;
+                case 2: DrawMode(); break;
+                case 3: DrawTargetLanguage(configuration); break;
+                case 4: LanguagesTab.DrawSourceLanguages(configuration, true); break;
+                case 5: DrawEngine(configuration); break;
+                case 6: DrawFinish(); break;
             }
         }
 
@@ -52,13 +57,18 @@ public class SetupWizard : Window
         DrawFooter(configuration);
     }
 
-    private static void DrawWelcome(Configuration configuration)
+    private static void DrawWelcome()
     {
         ImGui.TextWrapped(Resources.Wizard_Welcome_Header);
         ImGui.Spacing();
         ImGui.TextWrapped(Resources.Wizard_Welcome_Body);
-        ImGui.Spacing();
-        AssetsTab.Draw(configuration);
+    }
+
+    private void DrawMode()
+    {
+        ImGui.TextWrapped(Resources.Assets_Notice);
+        ImGuiHelpers.ScaledDummy(8);
+        AssetsTab.DrawModes(ref standard, showStatus: false);
     }
 
     private static void DrawTargetLanguage(Configuration configuration)
@@ -136,8 +146,9 @@ public class SetupWizard : Window
         ImGui.SameLine(ImGui.GetWindowContentRegionMax().X - rightButtonWidth);
         if (ImGui.Button(rightLabel + "##wizardAdvance", new Vector2(rightButtonWidth, 0)))
         {
+            if (step == 2) AssetsTab.SetMode(configuration, standard);
             if (step == TotalSteps) Complete(configuration);
-            else if (++step == 3 && !configuration.ShowedWizard && configuration.SelectedSourceLanguages.Count == 0)
+            else if (++step == 4 && !configuration.ShowedWizard && configuration.SelectedSourceLanguages.Count == 0)
             {
                 configuration.SelectedSourceLanguages = ["English", "Japanese", "German", "French",
                     "Chinese (Simplified)", "Chinese (Traditional)", "Korean", "Spanish"];

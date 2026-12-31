@@ -107,7 +107,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DeepLX runs locally for DeepL translation (GitHub)..
+        ///   Looks up a localized string similar to DeepLX - for keyless DeepL translation.
         /// </summary>
         internal static string Assets_Helper {
             get {
@@ -125,7 +125,8 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No downloads. Chat messages are sent to Google to detect their language. DeepL uses your API key or machine translation..
+        ///   Looks up a localized string similar to No downloads. Chat messages are sent to Google to detect their language.
+        ///Uses keyless Google / Bing Translate or DeepL (API key required)..
         /// </summary>
         internal static string Assets_Light_Help {
             get {
@@ -143,7 +144,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to MixLID detects chat languages locally (Hugging Face)..
+        ///   Looks up a localized string similar to MixLID - for language detection.
         /// </summary>
         internal static string Assets_Model {
             get {
@@ -188,11 +189,29 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Downloads MixLID and DeepLX (about 200 MB, from Hugging Face and GitHub) and runs them on this PC. Languages are detected locally. Uses about 300 MB of memory..
+        ///   Looks up a localized string similar to The following components will be downloaded:.
+        /// </summary>
+        internal static string Assets_Standard_Download {
+            get {
+                return ResourceManager.GetString("Assets_Standard_Download", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Higher quality and reliability..
         /// </summary>
         internal static string Assets_Standard_Help {
             get {
                 return ResourceManager.GetString("Assets_Standard_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses 200 MB of disk space and 300 MB of memory..
+        /// </summary>
+        internal static string Assets_Usage {
+            get {
+                return ResourceManager.GetString("Assets_Usage", resourceCulture);
             }
         }
         

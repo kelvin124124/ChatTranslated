@@ -444,19 +444,26 @@ https://api.deepseek.com/chat/completions</value>
     <value>轻量</value>
   </data>
   <data name="Assets_Light_Help" xml:space="preserve">
-    <value>无需下载。聊天消息将发送至 Google 以检测语言。DeepL 将使用您的 API 密钥或机器翻译。</value>
+    <value>无需下载。聊天消息将发送至 Google 以检测语言。
+使用无需密钥的 Google / Bing 翻译或 DeepL（需要 API 密钥）。</value>
   </data>
   <data name="Assets_Standard" xml:space="preserve">
     <value>标准</value>
   </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>将下载以下组件：</value>
+  </data>
   <data name="Assets_Standard_Help" xml:space="preserve">
-    <value>下载 MixLID 和 DeepLX（约 200 MB，来自 Hugging Face 和 GitHub）并在本机运行。在本地检测语言。约占用 300 MB 内存。</value>
+    <value>质量和可靠性更高。</value>
   </data>
   <data name="Assets_Model" xml:space="preserve">
-    <value>MixLID 在本地检测聊天语言（Hugging Face）。</value>
+    <value>MixLID - 用于语言检测</value>
   </data>
   <data name="Assets_Helper" xml:space="preserve">
-    <value>DeepLX 在本地运行，提供 DeepL 翻译（GitHub）。</value>
+    <value>DeepLX - 用于无需密钥的 DeepL 翻译</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>占用 200 MB 磁盘空间和 300 MB 内存。</value>
   </data>
   <data name="Assets_Ready" xml:space="preserve">
     <value>可用</value>
