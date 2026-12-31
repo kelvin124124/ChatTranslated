@@ -327,9 +327,9 @@
     <value>엔드포인트 URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>AI 모델이 메시지를 번역합니다. 긴 메시지나 여러 언어가 섞인 메시지에 더 적합합니다.
-한 언어로 된 메시지는 보통 DeepL이 더 정확합니다.
-AI 모델이 실패하면 Microsoft와 Google을 사용합니다.</value>
+    <value>참고: 
+DeepL은 단일 언어 번역에서 더 나은 정확성을 제공합니다.
+메시지가 길거나 여러 언어를 포함하는 경우에만 LLM이 더 좋습니다.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>컨텍스트 사용</value>

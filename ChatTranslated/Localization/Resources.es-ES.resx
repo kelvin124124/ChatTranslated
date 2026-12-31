@@ -328,9 +328,9 @@ Sin clave, o si DeepL falla, se usan Microsoft y Google.</value>
     <value>URL del punto de conexión</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>Un modelo de IA traduce tus mensajes. Es mejor para mensajes largos o en varios idiomas.
-DeepL suele ser más preciso con mensajes en un solo idioma.
-Si el modelo de IA falla, se usan Microsoft y Google.</value>
+    <value>Nota:
+DeepL tiene mejor precisión en traducción de un solo idioma.
+LLM es mejor solo si el mensaje es largo o contiene múltiples idiomas.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>Usar contexto</value>

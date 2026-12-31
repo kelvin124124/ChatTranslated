@@ -328,9 +328,9 @@ Without a key, or if DeepL fails, Microsoft and Google are used.</value>
     <value>Endpoint URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>An AI model translates your messages. It is better for long messages or messages in several languages.
-DeepL is usually more accurate for messages in one language.
-If the AI model fails, Microsoft and Google are used.</value>
+    <value>Note: 
+DeepL have better accuracy in single-language translation. 
+LLM is better only if message is long or contain multiple languages.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>Use context</value>

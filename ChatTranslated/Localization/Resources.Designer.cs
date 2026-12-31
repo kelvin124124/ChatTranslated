@@ -557,9 +557,9 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An AI model translates your messages. It is better for long messages or messages in several languages.
-        ///DeepL is usually more accurate for messages in one language.
-        ///If the AI model fails, Microsoft and Google are used..
+        ///   Looks up a localized string similar to Note: 
+        ///DeepL have better accuracy in single-language translation. 
+        ///LLM is better only if message is long or contain multiple languages..
         /// </summary>
         internal static string LLM_Explanation {
             get {

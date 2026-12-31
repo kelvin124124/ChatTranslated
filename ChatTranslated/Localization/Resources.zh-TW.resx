@@ -328,9 +328,9 @@
     <value>端點URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>由 AI 模型翻譯訊息，更適合較長或包含多種語言的訊息。
-對於單一語言的訊息，DeepL 通常更準確。
-如果 AI 模型失敗，將使用 Microsoft 和 Google。</value>
+    <value>注意：
+DeepL 在單語言翻譯中的準確性更高。
+僅當訊息較長或包含多種語言時，LLM 才會有更好表現。</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>使用上下文</value>

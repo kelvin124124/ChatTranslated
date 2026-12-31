@@ -328,9 +328,9 @@ Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</va
     <value>Endpunkt-URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>Ein KI-Modell übersetzt deine Nachrichten. Es eignet sich besser für lange oder mehrsprachige Nachrichten.
-DeepL ist bei einsprachigen Nachrichten meist genauer.
-Falls das KI-Modell fehlschlägt, werden Microsoft und Google verwendet.</value>
+    <value>Hinweis:
+DeepL hat eine bessere Genauigkeit bei Einzelsprachübersetzungen.
+LLM ist nur besser, wenn die Nachricht lang ist oder mehrere Sprachen enthält.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>Kontext verwenden</value>

@@ -2,6 +2,7 @@ using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using ChatTranslated.Windows.ConfigTabs.TranslationEngineTabs;
 using Dalamud.Bindings.ImGui;
+using System;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
@@ -52,7 +53,7 @@ public class TranslationModeTab
         ImGui.SameLine();
 
         int selectedEngine = (int)configuration.SelectedTranslationEngine;
-        string[] engineNames = ["DeepL", "AI (LLM)"];
+        string[] engineNames = Enum.GetNames<Configuration.TranslationEngine>();
 
         if (ImGui.Combo("##TranslationEngineCombo", ref selectedEngine, engineNames, engineNames.Length))
         {
@@ -74,7 +75,8 @@ public class TranslationModeTab
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Reuse previous translations for identical messages (up to 120 entries, persisted to disk).\nDisable to always re-translate.");
 
-        ImGui.SameLine();
+        var width = ImGui.CalcTextSize("Clear cache").X + (2 * ImGui.GetStyle().FramePadding.X);
+        ImGui.SameLine(ImGui.GetWindowContentRegionMax().X - width);
         if (ImGui.Button("Clear cache"))
             TranslationHandler.ClearTranslationCache();
 

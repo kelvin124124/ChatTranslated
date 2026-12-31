@@ -328,9 +328,9 @@
     <value>エンドポイントURL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>AI モデルがメッセージを翻訳します。長いメッセージや複数の言語を含むメッセージに適しています。
-単一言語のメッセージでは、通常 DeepL の方が正確です。
-AI モデルが失敗した場合は、Microsoft と Google を使用します。</value>
+    <value>注意：
+DeepLは単一言語の翻訳でより高い精度を持ちます。
+LLMはメッセージが長い場合や複数の言語を含む場合のみ優れています。</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>コンテキストを使用</value>
