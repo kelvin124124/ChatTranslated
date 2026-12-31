@@ -161,15 +161,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open the setup wizard..
-        /// </summary>
-        internal static string Command_Wizard_Help {
-            get {
-                return ResourceManager.GetString("Command_Wizard_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Copy.
         /// </summary>
         internal static string Copy {
@@ -331,63 +322,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Detection endpoint.
-        /// </summary>
-        internal static string DetectionSource_Label {
-            get {
-                return ResourceManager.GetString("DetectionSource_Label", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Local.
-        /// </summary>
-        internal static string DetectionSource_Local {
-            get {
-                return ResourceManager.GetString("DetectionSource_Local", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Run locally. [hl]Lower accuracy.[/hl].
-        /// </summary>
-        internal static string DetectionSource_Local_Help {
-            get {
-                return ResourceManager.GetString("DetectionSource_Local_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Online.
-        /// </summary>
-        internal static string DetectionSource_Online {
-            get {
-                return ResourceManager.GetString("DetectionSource_Online", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Calls [hl]Yandex[/hl] for language detection.
-        ///Uses Google and Bing as backup.
-        ///
-        ///May hit rate limits..
-        /// </summary>
-        internal static string DetectionSource_Online_Help {
-            get {
-                return ResourceManager.GetString("DetectionSource_Online_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to It&apos;s okay!.
-        /// </summary>
-        internal static string DomaStr {
-            get {
-                return ResourceManager.GetString("DomaStr", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Enable in duties.
         /// </summary>
         internal static string EnableInDuties {
@@ -456,15 +390,6 @@ namespace ChatTranslated.Localization {
         internal static string German {
             get {
                 return ResourceManager.GetString("German", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Good game!.
-        /// </summary>
-        internal static string GGstr {
-            get {
-                return ResourceManager.GetString("GGstr", resourceCulture);
             }
         }
         
@@ -663,33 +588,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to My Languages.
-        /// </summary>
-        internal static string My_Languages {
-            get {
-                return ResourceManager.GetString("My_Languages", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Messages in these languages will not be translated..
-        /// </summary>
-        internal static string My_Languages_Explanation {
-            get {
-                return ResourceManager.GetString("My_Languages_Explanation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No.
-        /// </summary>
-        internal static string No {
-            get {
-                return ResourceManager.GetString("No", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to NoviceNetwork.
         /// </summary>
         internal static string NoviceNetwork {
@@ -780,56 +678,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Exclusive — skip selected languages.
-        /// </summary>
-        internal static string SelectionMode_Exclusive {
-            get {
-                return ResourceManager.GetString("SelectionMode_Exclusive", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selected language get [hl]skipped.[/hl] 
-        ///
-        ///[hl]May translate slangs unexpectedly.[/hl]
-        ///Only use this when inclusive mode doesn&apos;t work..
-        /// </summary>
-        internal static string SelectionMode_Exclusive_Help {
-            get {
-                return ResourceManager.GetString("SelectionMode_Exclusive_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Inclusive — translate selected languages.
-        /// </summary>
-        internal static string SelectionMode_Inclusive {
-            get {
-                return ResourceManager.GetString("SelectionMode_Inclusive", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selected language get [hl]translated.[/hl]
-        ///
-        ///May miss translations..
-        /// </summary>
-        internal static string SelectionMode_Inclusive_Help {
-            get {
-                return ResourceManager.GetString("SelectionMode_Inclusive_Help", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selection mode.
-        /// </summary>
-        internal static string SelectionMode_Label {
-            get {
-                return ResourceManager.GetString("SelectionMode_Label", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Shout.
         /// </summary>
         internal static string Shout {
@@ -839,11 +687,11 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only messages in these languages will be translated..
+        ///   Looks up a localized string similar to Chinese.
         /// </summary>
-        internal static string SourceLanguages_Explanation {
+        internal static string Source_Chinese {
             get {
-                return ResourceManager.GetString("SourceLanguages_Explanation", resourceCulture);
+                return ResourceManager.GetString("Source_Chinese", resourceCulture);
             }
         }
         
@@ -853,6 +701,24 @@ namespace ChatTranslated.Localization {
         internal static string SourceLanguages_Header {
             get {
                 return ResourceManager.GetString("SourceLanguages_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select all.
+        /// </summary>
+        internal static string Sources_All {
+            get {
+                return ResourceManager.GetString("Sources_All", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear all.
+        /// </summary>
+        internal static string Sources_None {
+            get {
+                return ResourceManager.GetString("Sources_None", resourceCulture);
             }
         }
         
@@ -938,38 +804,11 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Let&apos;s do it!.
-        /// </summary>
-        internal static string WelcomeStr {
-            get {
-                return ResourceManager.GetString("WelcomeStr", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Back.
         /// </summary>
         internal static string Wizard_Back {
             get {
                 return ResourceManager.GetString("Wizard_Back", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Two independent choices: whether to run language detection locally, and how to interpret your language list..
-        /// </summary>
-        internal static string Wizard_Behavior_Body {
-            get {
-                return ResourceManager.GetString("Wizard_Behavior_Body", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose language detection &amp; subsequent behavior.
-        /// </summary>
-        internal static string Wizard_Behavior_Header {
-            get {
-                return ResourceManager.GetString("Wizard_Behavior_Header", resourceCulture);
             }
         }
         
@@ -1010,74 +849,11 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Messages in these languages will NOT be translated..
-        /// </summary>
-        internal static string Wizard_Languages_Exclusive_Body {
-            get {
-                return ResourceManager.GetString("Wizard_Languages_Exclusive_Body", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Pick languages you ALREADY KNOW.
-        /// </summary>
-        internal static string Wizard_Languages_Exclusive_Header {
-            get {
-                return ResourceManager.GetString("Wizard_Languages_Exclusive_Header", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Only messages in these languages will be translated..
-        /// </summary>
-        internal static string Wizard_Languages_Inclusive_Body {
-            get {
-                return ResourceManager.GetString("Wizard_Languages_Inclusive_Body", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Pick languages to translate FROM.
-        /// </summary>
-        internal static string Wizard_Languages_Inclusive_Header {
-            get {
-                return ResourceManager.GetString("Wizard_Languages_Inclusive_Header", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to LLM Proxy.
-        /// </summary>
-        internal static string Wizard_LLM_Proxy {
-            get {
-                return ResourceManager.GetString("Wizard_LLM_Proxy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Next.
         /// </summary>
         internal static string Wizard_Next {
             get {
                 return ResourceManager.GetString("Wizard_Next", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OpenAI.
-        /// </summary>
-        internal static string Wizard_OpenAI {
-            get {
-                return ResourceManager.GetString("Wizard_OpenAI", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to OpenAI-compatible API.
-        /// </summary>
-        internal static string Wizard_OpenAI_Compatible {
-            get {
-                return ResourceManager.GetString("Wizard_OpenAI_Compatible", resourceCulture);
             }
         }
         
@@ -1161,15 +937,6 @@ namespace ChatTranslated.Localization {
         internal static string Yell {
             get {
                 return ResourceManager.GetString("Yell", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Yes.
-        /// </summary>
-        internal static string Yes {
-            get {
-                return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
     }

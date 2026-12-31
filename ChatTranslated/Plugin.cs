@@ -69,18 +69,16 @@ public sealed partial class Plugin : IDalamudPlugin
         GeneralTab.SetLanguageCulture(configuration.SelectedPluginLanguage);
         configuration.SelectedChatTypes ??= [.. ChatChannelsTab.genericChatTypes];
 
-        if (configuration.Version < 8 || configuration.Proxy_Url != ProxyUrl)
+        if (configuration.Version < 9 || configuration.Proxy_Url != ProxyUrl)
         {
             if (configuration.Version < 6)
                 configuration.SelectedChatTypes.Add(XivChatType.CustomEmote);
-            if (configuration.Version < 7)
-                configuration.KnownLanguages = [configuration.SelectedTargetLanguage];
-            configuration.Version = Math.Max(configuration.Version, 8);
+            configuration.MigrateSourceLanguages();
+            configuration.Version = Math.Max(configuration.Version, 9);
             configuration.Proxy_Url = ProxyUrl;
             configuration.Save();
         }
 
-        _ = LanguageDetector.RebuildDetectorAsync();
         TranslationHandler.LoadCache();
 
         if (!configuration.ShowedWizard)
@@ -152,14 +150,13 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         ChatTwoDetector.Unregister();
-        LanguageDetector.Dispose();
+        chatHandler.Dispose();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();
         TranslationHandler.HttpClient.Dispose();
 
         WindowSystem.RemoveAllWindows();
 
-        chatHandler.Dispose();
         Service.commandManager.RemoveHandler(CommandName);
     }
 

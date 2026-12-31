@@ -1,5 +1,4 @@
 using ChatTranslated.Localization;
-using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
@@ -23,10 +22,6 @@ public class GeneralTab
         ("Spanish", "es-ES"),
     ];
 
-#if DEBUG
-    private static string testInput = "";
-#endif
-
     public void Draw(Configuration configuration)
     {
         DrawPluginToggles(configuration);
@@ -34,17 +29,6 @@ public class GeneralTab
         DrawChatIntegrationSettings(configuration);
         ImGui.Separator();
         DrawPluginLangSelection(configuration);
-
-#if DEBUG
-        ImGui.Separator();
-
-        // input field for test text
-        ImGui.InputText("##TestInput", ref testInput);
-
-        // send for language detection
-        if (ImGui.Button("Magic button"))
-            Service.pluginLog.Info($"IsKnownLanguage returned: {LanguageDetector.IsKnownLanguageOrMeaningless(testInput)} for input: {testInput}");
-#endif
     }
 
     private static void DrawPluginToggles(Configuration configuration)

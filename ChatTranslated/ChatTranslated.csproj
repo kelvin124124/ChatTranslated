@@ -14,7 +14,6 @@
 
     <ItemGroup>
         <PackageReference Include="GTranslate" Version="2.3.0" />
-        <PackageReference Include="SearchPioneer.Lingua" Version="1.0.5" />
     </ItemGroup>
 
     <ItemGroup>
@@ -47,35 +46,5 @@
         <ItemGroup>
             <EmbeddedResource Include="$(SecretPath)" LogicalName="ChatTranslated.Resources.cfv5.secret" />
         </ItemGroup>
-    </Target>
-
-    <!-- Remove unused Lingua models -->
-    <UsingTask TaskName="StripLinguaModels" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-        <ParameterGroup>
-            <ModelsDir ParameterType="System.String" Required="true" />
-            <Keep ParameterType="System.String" Required="true" />
-            <RemovedCount ParameterType="System.Int32" Output="true" />
-        </ParameterGroup>
-        <Task>
-            <Using Namespace="System.IO" />
-            <Code Type="Fragment" Language="cs">
-                <![CDATA[
-                var keepSet = new HashSet<string>(Keep.Split(';'), StringComparer.OrdinalIgnoreCase);
-                RemovedCount = 0;
-                foreach (var dir in Directory.GetDirectories(ModelsDir))
-                    if (!keepSet.Contains(Path.GetFileName(dir)))
-                    { Directory.Delete(dir, recursive: true); RemovedCount++; }
-            ]]>
-            </Code>
-        </Task>
-    </UsingTask>
-
-    <Target Name="StripLinguaLanguageModels" AfterTargets="CopyFiles">
-        <StripLinguaModels ModelsDir="$(TargetDir)Lingua\LanguageModels" Keep="de;en;es;fr;ja;ko;zh">
-            <Output TaskParameter="RemovedCount" PropertyName="_LinguaRemovedCount" />
-        </StripLinguaModels>
-
-        <Error Condition="'$(_LinguaRemovedCount)' == '0'" Text="StripLinguaLanguageModels: nothing removed — check Lingua output path." />
-        <Message Text="Lingua: stripped $(_LinguaRemovedCount) language model directories." Importance="high" />
     </Target>
 </Project>

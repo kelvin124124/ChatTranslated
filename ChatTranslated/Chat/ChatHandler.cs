@@ -11,15 +11,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace ChatTranslated.Chat;
 
 internal partial class ChatHandler
 {
+    private volatile bool disposed;
+
     public ChatHandler() => Service.chatGui.ChatMessage += OnChatMessage;
 
-    public void Dispose() => Service.chatGui.ChatMessage -= OnChatMessage;
+    public void Dispose()
+    {
+        disposed = true;
+        Service.chatGui.ChatMessage -= OnChatMessage;
+    }
 
     private async void OnChatMessage(IHandleableChatMessage message)
     {
@@ -56,16 +61,15 @@ internal partial class ChatHandler
             if (PhraseFilter.TryFilter(chatMessage, out var detectedIso))
                 return;
 
-            var iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
+            string[] candidates = detectedIso switch
+            {
+                not null => [detectedIso],
+                _ when Service.configuration.SelectedSourceLanguages.Count == 0 => [],
+                _ => await LanguageDetector.DetectAsync(chatMessage.CleanedContent)
+            };
 
-            var shouldTranslate = iso != null
-                && LanguageDetector.IsoToNames.Contains(iso)
-                && !LanguageDetector.IsTargetIsoCode(iso)
-                && (Service.configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-                    ? LanguageDetector.IsSourceLanguageIsoCode(iso)
-                    : !LanguageDetector.IsKnownIsoCode(iso));
-
-            if (!shouldTranslate)
+            if (disposed || !Service.configuration.Enabled) return;
+            if (!candidates.Any(iso => LanguageDetector.ShouldTranslate(Service.configuration, iso)))
             {
                 Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {chatMessage.CleanedContent}");
                 return;
@@ -78,30 +82,16 @@ internal partial class ChatHandler
                     && !Service.configuration.UseCustomLanguage
                     && Service.configuration.SelectedTranslationEngine == Configuration.TranslationEngine.LLM)
                     chatMessage.Context = await Service.framework.RunOnFrameworkThread(GetChatMessageContext);
+                if (disposed) return;
                 await TranslationHandler.TranslateMessage(chatMessage);
             }
 
-            OutputMessage(chatMessage);
+            if (!disposed) OutputMessage(chatMessage);
         }
         catch (Exception ex)
         {
             Service.pluginLog.Error(ex, "Error processing chat message.");
         }
-    }
-
-    private static async Task<string?> DetectLanguageAsync(Message message)
-    {
-        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
-        {
-            var iso = await OnlineLanguageDetector.DetectIsoAsync(message.CleanedContent)
-                   ?? (await Task.Run(() => LanguageDetector.GetLinguaResult(message.CleanedContent))).Iso;
-            LanguageDetector.UpdateChannelCache(message.Type, iso);
-            return iso;
-        }
-
-        var (reliability, linguaIso) = await LanguageDetector.ComputeReliabilityAsync(
-            message.CleanedContent, message.Type, PhraseFilter.HasEnToken(message.CleanedContent));
-        return reliability >= 0.40 ? linguaIso : await LanguageDetector.DetectIsoAsync(message) ?? linguaIso;
     }
 
     [GeneratedRegex(@"^<se\.\d+>$")]
