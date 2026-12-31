@@ -460,4 +460,7 @@ If you want to open this window again, you can use '/pchat wizard'.</value>
   <data name="Assets_Downloading" xml:space="preserve">
     <value>Downloading</value>
   </data>
+  <data name="Assets_Redownload" xml:space="preserve">
+    <value>Re-download</value>
+  </data>
 </root>

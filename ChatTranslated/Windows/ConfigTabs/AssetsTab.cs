@@ -1,6 +1,7 @@
 using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
@@ -35,6 +36,9 @@ internal static class AssetsTab
         ImGui.Spacing();
         ImGui.TextWrapped(Resources.Assets_Helper);
         DrawFile(AssetManifest.DeepLx);
+        ImGui.Spacing();
+        using (ImRaii.Disabled(AssetManager.Busy))
+            if (ImGui.Button(Resources.Assets_Redownload)) AssetManager.Redownload();
     }
 
     private static void DrawFile(Asset asset)

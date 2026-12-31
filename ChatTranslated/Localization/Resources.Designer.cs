@@ -170,6 +170,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Re-download.
+        /// </summary>
+        internal static string Assets_Redownload {
+            get {
+                return ResourceManager.GetString("Assets_Redownload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Standard.
         /// </summary>
         internal static string Assets_Standard {

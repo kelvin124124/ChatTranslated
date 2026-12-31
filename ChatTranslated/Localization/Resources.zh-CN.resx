@@ -460,4 +460,7 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Assets_Downloading" xml:space="preserve">
     <value>下载中</value>
   </data>
+  <data name="Assets_Redownload" xml:space="preserve">
+    <value>重新下载</value>
+  </data>
 </root>

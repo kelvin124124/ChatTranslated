@@ -79,7 +79,7 @@ Providers own their fallback logic. `FallbackToMachine` delegates to Microsoft, 
 - To upgrade, change the link, checksum, display name and folder together. Take all three MixLID files from the same commit. Link to a commit or release tag, never `main` or `latest`: an upstream update would otherwise fail the checksum and break downloads for every installed version.
 - `int8.ort` is built by `export_mixlid.py` in the Hugging Face repository. Keep its weights unsigned (`QUInt8`): on CPUs without VNNI, signed 8-bit weights overflow and most results are wrong. `MixLidRuntime` maps the file instead of copying it, which only works with the ORT format. The converter's byte order varies, so every export has a new checksum.
 - `AssetManager` downloads missing files one at a time and moves each to its final path only after its checksum matches. An existing file counts as ready and is never hashed again, so each version needs its own folder.
-- MixLID downloads and loads before DeepLX. Any failure ends the setup and is only logged. Detection and DeepL then use the online fallbacks. To replace a damaged file, delete it and select standard again.
+- MixLID downloads and loads before DeepLX. Any failure ends the setup and is only logged. Detection and DeepL then use the online fallbacks. The re-download button on the Assets tab replaces every file, for example a damaged one.
 - Downloads have no stall timeout. Switching to light mode and back restarts one.
 
 ## UI and configuration

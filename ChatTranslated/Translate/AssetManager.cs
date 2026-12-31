@@ -15,16 +15,16 @@ internal static class AssetManager
     internal static bool Busy => !work.IsCompleted;
 
     // Downloads what is missing, then loads MixLID and starts DeepLX.
-    internal static void Start()
+    internal static void Start(bool redownload = false)
     {
         if (!Service.configuration.UseLocalAssets || Busy) return;
         work = Task.Run(async () =>
         {
             try
             {
-                foreach (var asset in AssetManifest.MixLid) await DownloadAsync(asset).ConfigureAwait(false);
+                foreach (var asset in AssetManifest.MixLid) await DownloadAsync(asset, redownload).ConfigureAwait(false);
                 LanguageDetector.Load();
-                await DownloadAsync(AssetManifest.DeepLx).ConfigureAwait(false);
+                await DownloadAsync(AssetManifest.DeepLx, redownload).ConfigureAwait(false);
                 DeepLxTranslate.Start();
             }
             catch (Exception ex)
@@ -43,9 +43,16 @@ internal static class AssetManager
         LanguageDetector.Unload();
     }
 
-    private static async Task DownloadAsync(Asset asset)
+    // Unload first, because files in use cannot be replaced.
+    internal static void Redownload()
     {
-        if (asset.Exists) return;
+        Stop();
+        Start(redownload: true);
+    }
+
+    private static async Task DownloadAsync(Asset asset, bool redownload)
+    {
+        if (asset.Exists && !redownload) return;
 
         Plugin.OutputChatLine($"Downloading {asset.DisplayName}...");
         Directory.CreateDirectory(Path.GetDirectoryName(asset.FilePath)!);
@@ -58,6 +65,6 @@ internal static class AssetManager
             if (Convert.ToHexString(SHA256.HashData(file)) != asset.Sha256)
                 throw new InvalidDataException($"Checksum mismatch: {asset.DisplayName}");
         }
-        File.Move(temp, asset.FilePath);
+        File.Move(temp, asset.FilePath, overwrite: true);
     }
 }
