@@ -13,7 +13,7 @@ public static class LLMProxySettings
 
     public static void Draw(Configuration configuration)
     {
-        ImGui.TextUnformatted(Resources.LLM_Proxy_Explanation);
+        ImGui.TextWrapped(Resources.LLM_Proxy_Explanation);
 
 #if DEBUG
         ImGui.Spacing();

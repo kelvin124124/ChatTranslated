@@ -164,18 +164,21 @@
     <value>跨服小队</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>如果您使用自定义语言，将强制使用Google翻译。</value>
+    <value>无论选择哪个引擎，自定义语言始终由 Microsoft 或 Google 翻译。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>自定义目标语言</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL API密钥（非必要）</value>
+    <value>DeepL API 密钥（可选，仅限免费版）</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>DeepL 将用于翻译聊天讯息。
-Google 和 Bing 翻译将被用作备用。
-如果提供了下面的 DeepL API 密钥，将用作备用。</value>
+    <value>DeepL 通过在本机运行的 DeepLX 翻译消息。
+如果失败，将使用您的 DeepL API 密钥（如已填写），然后使用 Microsoft 和 Google。</value>
+  </data>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>在“轻量”模式下，只有填写您自己的 API 密钥才能使用 DeepL。
+如果没有密钥或 DeepL 失败，将使用 Microsoft 和 Google。</value>
   </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>在任务中启用</value>
@@ -208,7 +211,8 @@ Google 和 Bing 翻译将被用作备用。
     <value>LLM提供者</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>自托管 Gemini 代理</value>
+    <value>通过插件开发者运营的代理服务器使用 Google Gemini，无需 API 密钥。
+消息以及聊天上下文（如已启用）会发送到该服务器。</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>通讯贝1</value>
@@ -325,9 +329,9 @@ Google 和 Bing 翻译将被用作备用。
     <value>端点URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>注意：
-DeepL 在单语言翻译中的准确性更高。
-仅当消息较长或包含多种语言时，LLM 才会有更好表现。</value>
+    <value>由 AI 模型翻译消息，更适合较长或包含多种语言的消息。
+对于单一语言的消息，DeepL 通常更准确。
+如果 AI 模型失败，将使用 Microsoft 和 Google。</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>使用上下文</value>

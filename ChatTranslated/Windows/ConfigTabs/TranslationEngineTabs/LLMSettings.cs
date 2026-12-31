@@ -8,7 +8,7 @@ public static class LLMSettings
 {
     private static readonly (string Label, short Value)[] Providers =
     [
-        ("LLM Proxy", 0),
+        ("Gemini proxy", 0),
         ("OpenAI", 1),
         ("OpenAI-compatible API", 2),
     ];

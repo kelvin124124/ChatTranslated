@@ -392,7 +392,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You will be forced to use Google translate if you use custom languages..
+        ///   Looks up a localized string similar to Custom languages are always translated by Microsoft or Google, whichever engine you select..
         /// </summary>
         internal static string CustomTargetLanguageExplanation {
             get {
@@ -410,7 +410,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DeepL API Key (Optional).
+        ///   Looks up a localized string similar to DeepL API key (optional, free plan only).
         /// </summary>
         internal static string DeepLAPIKey {
             get {
@@ -419,13 +419,22 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to DeepL will be used to translate chat messages. 
-        ///Google and Bing translate will be used as backup.
-        ///If DeepL API key is provided below, it will be used as backup instead..
+        ///   Looks up a localized string similar to DeepL translates your messages through DeepLX, which runs on this PC.
+        ///If that fails, your DeepL API key is used if you added one, then Microsoft and Google..
         /// </summary>
         internal static string DeepLExplanation {
             get {
                 return ResourceManager.GetString("DeepLExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In Light mode, DeepL only works with your own API key.
+        ///Without a key, or if DeepL fails, Microsoft and Google are used..
+        /// </summary>
+        internal static string DeepLExplanation_Light {
+            get {
+                return ResourceManager.GetString("DeepLExplanation_Light", resourceCulture);
             }
         }
         
@@ -529,9 +538,9 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Note: 
-        ///DeepL have better accuracy in single-language translation. 
-        ///LLM is better only if message is long or contain multiple languages..
+        ///   Looks up a localized string similar to An AI model translates your messages. It is better for long messages or messages in several languages.
+        ///DeepL is usually more accurate for messages in one language.
+        ///If the AI model fails, Microsoft and Google are used..
         /// </summary>
         internal static string LLM_Explanation {
             get {
@@ -540,7 +549,8 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Self-hosted Gemini proxy.
+        ///   Looks up a localized string similar to Google Gemini through a proxy server run by the plugin developer. No API key needed.
+        ///Messages, and chat context if enabled, are sent to that server..
         /// </summary>
         internal static string LLM_Proxy_Explanation {
             get {
@@ -570,7 +580,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Api key.
+        ///   Looks up a localized string similar to API key.
         /// </summary>
         internal static string LLMAPIKey {
             get {
@@ -588,7 +598,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to LLMProvider.
+        ///   Looks up a localized string similar to LLM provider.
         /// </summary>
         internal static string LLMProvider {
             get {
@@ -723,7 +733,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to May be restricted if you live in unsupported region..
+        ///   Looks up a localized string similar to OpenAI may not be available if you live in an unsupported region..
         /// </summary>
         internal static string OpenAIAPIExplanation {
             get {
@@ -741,7 +751,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Any custom providers with OpenAI-compatible API..
+        ///   Looks up a localized string similar to Works with any provider that has an OpenAI-compatible API..
         /// </summary>
         internal static string OpenAICompatibleExplanation {
             get {
@@ -750,7 +760,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Models without system role are not supported..
+        ///   Looks up a localized string similar to Models that do not support a system role will not work..
         /// </summary>
         internal static string OpenAICompatibleInfo {
             get {

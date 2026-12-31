@@ -163,18 +163,21 @@
     <value>크로스 파티</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>사용자 정의 언어를 사용하는 경우 Google 번역을 반드시 사용해야 해요.</value>
+    <value>사용자 정의 언어는 선택한 엔진과 관계없이 항상 Microsoft 또는 Google로 번역됩니다.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>사용자 정의 대상 언어</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL API 키(선택 사항)</value>
+    <value>DeepL API 키(선택 사항, 무료 요금제 전용)</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>DeepL은 대화 메시지를 번역하는 데 사용돼요. 
-Google 및 Bing 번역은 보조 수단으로 사용돼요.
-DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요.</value>
+    <value>DeepL은 이 PC에서 실행되는 DeepLX를 통해 메시지를 번역합니다.
+실패하면 추가한 DeepL API 키가 있을 경우 그 키를 사용하고, 그다음 Microsoft와 Google을 사용합니다.</value>
+  </data>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>"라이트" 모드에서는 본인의 API 키가 있어야만 DeepL을 사용할 수 있습니다.
+키가 없거나 DeepL이 실패하면 Microsoft와 Google을 사용합니다.</value>
   </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>임무 중 사용</value>
@@ -207,7 +210,8 @@ DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요
     <value>LLM 제공자</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>자가 호스팅 Gemini 프록시</value>
+    <value>플러그인 개발자가 운영하는 프록시 서버를 통해 Google Gemini를 사용합니다. API 키가 필요 없습니다.
+메시지와 활성화된 경우 채팅 컨텍스트가 해당 서버로 전송됩니다.</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>
@@ -324,9 +328,9 @@ DeepL API 키가 아래에 제공되면, 보조 수단으로 대신 사용돼요
     <value>엔드포인트 URL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>참고: 
-DeepL은 단일 언어 번역에서 더 나은 정확성을 제공합니다.
-메시지가 길거나 여러 언어를 포함하는 경우에만 LLM이 더 좋습니다.</value>
+    <value>AI 모델이 메시지를 번역합니다. 긴 메시지나 여러 언어가 섞인 메시지에 더 적합합니다.
+한 언어로 된 메시지는 보통 DeepL이 더 정확합니다.
+AI 모델이 실패하면 Microsoft와 Google을 사용합니다.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>컨텍스트 사용</value>

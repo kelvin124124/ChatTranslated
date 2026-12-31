@@ -2,7 +2,6 @@ using ChatTranslated.Localization;
 using ChatTranslated.Translate;
 using ChatTranslated.Windows.ConfigTabs.TranslationEngineTabs;
 using Dalamud.Bindings.ImGui;
-using System;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
@@ -31,7 +30,7 @@ public class TranslationModeTab
         switch (configuration.SelectedTranslationEngine)
         {
             case Configuration.TranslationEngine.DeepL:
-                ImGui.TextWrapped(Resources.DeepLExplanation);
+                ImGui.TextWrapped(configuration.UseLocalAssets ? Resources.DeepLExplanation : Resources.DeepLExplanation_Light);
                 ImGui.Separator();
                 ImGui.Spacing();
                 DeepLSettings.Draw(configuration);
@@ -53,7 +52,7 @@ public class TranslationModeTab
         ImGui.SameLine();
 
         int selectedEngine = (int)configuration.SelectedTranslationEngine;
-        string[] engineNames = Enum.GetNames<Configuration.TranslationEngine>();
+        string[] engineNames = ["DeepL", "AI (LLM)"];
 
         if (ImGui.Combo("##TranslationEngineCombo", ref selectedEngine, engineNames, engineNames.Length))
         {

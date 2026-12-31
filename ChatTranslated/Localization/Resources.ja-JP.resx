@@ -164,18 +164,21 @@
     <value>クロスパーティー</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>カスタム言語を使用する場合、Google翻訳を強制使用します。</value>
+    <value>カスタム言語は、選択したエンジンに関係なく、常に Microsoft または Google で翻訳されます。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>カスタムターゲット言語</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL APIキー（任意）</value>
+    <value>DeepL API キー（任意、無料プランのみ）</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>チャットメッセージの翻訳には DeepL が使用されます。
-バックアップとして Google と Bing 翻訳が使用されます。
-下記に DeepL API キーが提供された場合は、代わりにバックアップとして使用されます。</value>
+    <value>DeepL による翻訳は、この PC で動作する DeepLX を通じて行われます。
+失敗した場合は、設定済みであれば DeepL API キー、その次に Microsoft と Google を使用します。</value>
+  </data>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>「ライト」モードでは、DeepL はご自身の API キーがある場合のみ使用できます。
+キーがない場合や DeepL が失敗した場合は、Microsoft と Google を使用します。</value>
   </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>戦闘コンテンツ内で有効にする</value>
@@ -208,7 +211,8 @@
     <value>LLMプロバイダー</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>セルフホスト型 Gemini プロキシ</value>
+    <value>プラグイン開発者が運営するプロキシサーバー経由で Google Gemini を使用します。API キーは不要です。
+メッセージと、有効な場合はチャットのコンテキストがそのサーバーに送信されます。</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>
@@ -325,9 +329,9 @@
     <value>エンドポイントURL</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>注意：
-DeepLは単一言語の翻訳でより高い精度を持ちます。
-LLMはメッセージが長い場合や複数の言語を含む場合のみ優れています。</value>
+    <value>AI モデルがメッセージを翻訳します。長いメッセージや複数の言語を含むメッセージに適しています。
+単一言語のメッセージでは、通常 DeepL の方が正確です。
+AI モデルが失敗した場合は、Microsoft と Google を使用します。</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>コンテキストを使用</value>

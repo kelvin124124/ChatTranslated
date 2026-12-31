@@ -164,18 +164,21 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
     <value>Grupo inter-mundos</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Se te obligará a usar Google Translate si usas idiomas personalizados.</value>
+    <value>Los idiomas personalizados siempre se traducen con Microsoft o Google, sea cual sea el motor elegido.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Idioma objetivo personalizado</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>Clave API de DeepL (opcional)</value>
+    <value>Clave API de DeepL (opcional, solo plan gratuito)</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>DeepL será utilizado para traducir mensajes de chat.
-Google y Bing Translate serán utilizados como respaldo.
-Si se proporciona la clave API de DeepL a continuación, se utilizará como respaldo en su lugar.</value>
+    <value>DeepL traduce tus mensajes mediante DeepLX, que se ejecuta en este PC.
+Si falla, se usa tu clave API de DeepL si has añadido una y, después, Microsoft y Google.</value>
+  </data>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>En el modo «Ligero», DeepL solo funciona con tu propia clave API.
+Sin clave, o si DeepL falla, se usan Microsoft y Google.</value>
   </data>
   <data name="EnableInDuties" xml:space="preserve">
     <value>Habilitar en instancias</value>
@@ -208,7 +211,8 @@ Si se proporciona la clave API de DeepL a continuación, se utilizará como resp
     <value>Proveedor LLM</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>Proxy Gemini autohospedado</value>
+    <value>Google Gemini a través de un servidor proxy del desarrollador del plugin. No necesita clave API.
+Los mensajes y, si está activado, el contexto del chat se envían a ese servidor.</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>
@@ -325,9 +329,9 @@ Si se proporciona la clave API de DeepL a continuación, se utilizará como resp
     <value>URL del punto de conexión</value>
   </data>
   <data name="LLM_Explanation" xml:space="preserve">
-    <value>Nota:
-DeepL tiene mejor precisión en traducción de un solo idioma.
-LLM es mejor solo si el mensaje es largo o contiene múltiples idiomas.</value>
+    <value>Un modelo de IA traduce tus mensajes. Es mejor para mensajes largos o en varios idiomas.
+DeepL suele ser más preciso con mensajes en un solo idioma.
+Si el modelo de IA falla, se usan Microsoft y Google.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>Usar contexto</value>
