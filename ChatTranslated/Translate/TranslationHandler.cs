@@ -3,6 +3,7 @@ using ChatTranslated.Utils;
 using Dalamud.Networking.Http;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -126,8 +127,13 @@ internal static class TranslationHandler
     private static string CacheKey(string targetLanguage, string originalText) =>
         targetLanguage + "\0" + originalText;
 
+    private static void LogRequest(Message message, string processor, long started) =>
+        Service.pluginLog.Debug($"source: {message.Source}, request processed by {processor} "
+            + $"in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+
     public static async Task TranslateMessage(Message message, string? targetLanguage = null)
     {
+        var started = Stopwatch.GetTimestamp();
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
         var cacheEnabled = Service.configuration.EnableTranslationCache;
@@ -140,6 +146,7 @@ internal static class TranslationHandler
                 if (TryRefreshEntry(cacheKey, out var translation))
                 {
                     message.TranslatedContent = translation;
+                    LogRequest(message, "Cache", started);
                     return;
                 }
             }
@@ -164,6 +171,7 @@ internal static class TranslationHandler
 
         message.TranslatedContent = translatedText;
         message.TranslationMode = mode;
+        LogRequest(message, mode?.ToString() ?? "none (failed)", started);
 
         // a null mode means every translator failed; don't remember that
         if (cacheEnabled

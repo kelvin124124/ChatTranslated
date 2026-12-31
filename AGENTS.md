@@ -12,7 +12,7 @@ All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only auto
 | `Plugin.TranslatePF` | Effective target, category tags and duty from `LookingForGroupDetail` | `TranslatePFAsync` calls the shared translator and `OutputMessage` |
 | `MainWindow.ProcessInputAsync` | `SelectedMainWindowTargetLanguage`, literal `"null"` context | Sets the manual result, then calls `MachineTranslate` for a reverse translation into MixLID's primary input language, falling back to `EffectiveTargetLanguage` |
 
-`TranslationHandler.TranslateMessage` writes the result onto the message. A phrase, a cache hit or a failed provider can leave `TranslationMode` unset. Use the caller's output path when diagnosing a missing result.
+`TranslationHandler.TranslateMessage` writes the result onto the message. A phrase, a cache hit or a failed provider can leave `TranslationMode` unset. Use the caller's output path when diagnosing a missing result. Every request writes a debug log line with its source, processor and time.
 
 ## Ownership and lifetime
 
