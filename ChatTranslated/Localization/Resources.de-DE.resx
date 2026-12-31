@@ -211,8 +211,7 @@ Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</va
     <value>LLM Anbieter</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>Google Gemini über einen Proxyserver des Plugin-Entwicklers. Kein API-Schlüssel nötig.
-Nachrichten und, falls aktiviert, der Chatkontext werden an diesen Server gesendet.</value>
+    <value>Selbstgehosteter Gemma-Proxy</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>

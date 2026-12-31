@@ -13,7 +13,7 @@ Select **Languages to translate** in `/pchat config`. In standard mode, [MixLID]
   - In light mode, or if DeepLX fails, the plugin tries the configured DeepL API key if available, then Microsoft and Google.
 - OpenAI (requires API key)
 - OpenAI compatible API (requires API key)
-- Gemini proxy (Gemini model on OpenRouter, no API key needed)
+- Gemma proxy (self-hosted, no API key needed)
 
 ## Commands
 ```/pchat wizard``` to open setup wizard

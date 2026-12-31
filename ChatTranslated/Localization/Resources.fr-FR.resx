@@ -211,8 +211,7 @@ Sans clé, ou si DeepL échoue, Microsoft et Google sont utilisés.</value>
     <value>Fournisseur LLM</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>Google Gemini via un serveur proxy géré par le développeur du plugin. Aucune clé API requise.
-Les messages et, s’il est activé, le contexte du chat sont envoyés à ce serveur.</value>
+    <value>Proxy Gemma auto-hébergé</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>

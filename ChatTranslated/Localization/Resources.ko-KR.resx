@@ -210,8 +210,7 @@
     <value>LLM 제공자</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>플러그인 개발자가 운영하는 프록시 서버를 통해 Google Gemini를 사용합니다. API 키가 필요 없습니다.
-메시지와 활성화된 경우 채팅 컨텍스트가 해당 서버로 전송됩니다.</value>
+    <value>자가 호스팅 Gemma 프록시</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>

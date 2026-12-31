@@ -211,8 +211,7 @@
     <value>LLMプロバイダー</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>プラグイン開発者が運営するプロキシサーバー経由で Google Gemini を使用します。API キーは不要です。
-メッセージと、有効な場合はチャットのコンテキストがそのサーバーに送信されます。</value>
+    <value>セルフホスト型 Gemma プロキシ</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>

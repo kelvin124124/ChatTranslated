@@ -211,8 +211,7 @@
     <value>LLM提供者</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>透過外掛開發者營運的代理伺服器使用 Google Gemini，無需 API 金鑰。
-訊息以及聊天上下文（如已啟用）會傳送到該伺服器。</value>
+    <value>自託管 Gemma 代理</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>通訊貝1</value>

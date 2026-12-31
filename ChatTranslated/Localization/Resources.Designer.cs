@@ -568,8 +568,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Google Gemini through a proxy server run by the plugin developer. No API key needed.
-        ///Messages, and chat context if enabled, are sent to that server..
+        ///   Looks up a localized string similar to Self-hosted Gemma proxy.
         /// </summary>
         internal static string LLM_Proxy_Explanation {
             get {
