@@ -86,7 +86,7 @@ public class TranslationModeTab
 
     private static void DrawLLMConfiguration(Configuration configuration)
     {
-        LLMSettings.DrawContextSettings(configuration);
+        LLMSettings.DrawContextSettings(configuration, Resources.ChatContextExplanation);
 
         ImGui.Separator();
         ImGui.Spacing();

@@ -18,5 +18,7 @@ public static class DeepLSettings
 
             Plugin.OutputChatLine("DeepL API Key saved successfully.");
         }
+
+        LLMSettings.DrawContextSettings(configuration, Resources.DeepLContextExplanation);
     }
 }

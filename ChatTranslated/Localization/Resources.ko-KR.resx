@@ -331,6 +331,9 @@ DeepL은 단일 언어 번역에서 더 나은 정확성을 제공합니다.
   <data name="UseContext" xml:space="preserve">
     <value>컨텍스트 사용</value>
   </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>같은 채널의 최근 메시지 10개를 포함합니다.</value>
+  </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>LLM 프롬프트에 현재 채팅 탭의 메시지를 포함합니다.</value>
   </data>

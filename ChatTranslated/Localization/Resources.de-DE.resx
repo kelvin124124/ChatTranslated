@@ -332,6 +332,9 @@ LLM ist nur besser, wenn die Nachricht lang ist oder mehrere Sprachen enthält.<
   <data name="UseContext" xml:space="preserve">
     <value>Kontext verwenden</value>
   </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>Die letzten 10 Nachrichten aus demselben Kanal einbeziehen.</value>
+  </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>Nachrichten im aktuellen Chat-Tab in der LLM-Eingabeaufforderung einbeziehen.</value>
   </data>

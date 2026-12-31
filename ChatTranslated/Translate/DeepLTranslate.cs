@@ -1,6 +1,8 @@
+using ChatTranslated.Chat;
 using ChatTranslated.Utils;
 using System;
 using System.Diagnostics;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
@@ -12,9 +14,9 @@ namespace ChatTranslated.Translate;
 
 internal static class DeepLTranslate
 {
-    public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage, string targetCode, string key)
+    public static async Task<(string, TranslationMode?)> Translate(string text, string? context, string targetLanguage, string targetCode, string key)
     {
-        var requestBody = new { text = new[] { text }, target_lang = targetCode.ToUpperInvariant(), context = "FFXIV, MMORPG" };
+        var requestBody = new { text = new[] { text }, target_lang = targetCode.ToUpperInvariant(), context = "FFXIV, MMORPG\n" + context };
         using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "https://api-free.deepl.com/v2/translate")
         {
             Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json"),
@@ -37,6 +39,8 @@ internal static class DeepLTranslate
 
 internal static class DeepLxTranslate
 {
+    // DeepL copies placeholders like this unchanged, and players do not type them.
+    private const string Separator = "<x/>";
     private static Process? process;
 
     // With two game clients, the second process exits because the port is taken, and both use the first.
@@ -52,7 +56,7 @@ internal static class DeepLxTranslate
         process = null;
     }
 
-    public static async Task<(string, TranslationMode?)> Translate(string message, string targetLanguage)
+    public static async Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage)
     {
         if (!LanguageDetector.NameToIsoCode.TryGetValue(targetLanguage, out var iso))
             return ("Target language not supported by DeepL.", null);
@@ -65,16 +69,17 @@ internal static class DeepLxTranslate
             "Chinese (Traditional)" => "zh-Hant",
             _ => iso
         };
+        var text = message.OriginalText;
+        var context = message.Source == MessageSource.Chat ? message.Context : null;
         try
         {
             if (process == null) throw new Exception("DeepLX is not running.");
-            using var request = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:1188/translate")
-            {
-                Content = JsonContent.Create(new { text = message, target_lang = target })
-            };
-            using var json = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
-            var translated = TranslationHandler.RequireTranslatedText(json.RootElement.GetProperty("data"));
-            if (translated == message)
+            // DeepLX has no context field, so the earlier lines are translated too and cut off at the separator.
+            string[] parts = string.IsNullOrEmpty(context)
+                ? []
+                : (await RequestAsync($"{context}\n{Separator}\n{text}", target).ConfigureAwait(false)).Split(Separator);
+            var translated = parts.Length == 2 ? parts[1].Trim() : await RequestAsync(text, target).ConfigureAwait(false);
+            if (translated.Length == 0 || translated == text)
                 throw new Exception("DeepLX returned an unchanged translation.");
             return (translated, TranslationMode.DeepL);
         }
@@ -84,10 +89,29 @@ internal static class DeepLxTranslate
             if (!string.IsNullOrWhiteSpace(key) && key != "YOUR-API-KEY:fx")
             {
                 Service.pluginLog.Warning("DeepLX failed. Falling back to DeepL API.\n" + ex.Message);
-                return await DeepLTranslate.Translate(message, targetLanguage, target, key).ConfigureAwait(false);
+                return await DeepLTranslate.Translate(text, context, targetLanguage, target, key).ConfigureAwait(false);
             }
-            return await TranslationHandler.FallbackToMachine(message, targetLanguage,
+            return await TranslationHandler.FallbackToMachine(text, targetLanguage,
                 "DeepLX failed. Falling back to machine translation.", ex).ConfigureAwait(false);
+        }
+    }
+
+    private static async Task<string> RequestAsync(string text, string target, bool retry = true)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:1188/translate")
+        {
+            Content = JsonContent.Create(new { text, target_lang = target })
+        };
+        try
+        {
+            using var json = await TranslationHandler.SendJsonAsync(request).ConfigureAwait(false);
+            return TranslationHandler.RequireTranslatedText(json.RootElement.GetProperty("data"));
+        }
+        catch (HttpRequestException ex) when (retry && ex.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            // DeepL often accepts the same request a moment later.
+            await Task.Delay(2000).ConfigureAwait(false);
+            return await RequestAsync(text, target, retry: false).ConfigureAwait(false);
         }
     }
 }

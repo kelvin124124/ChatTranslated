@@ -438,6 +438,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Include the last 10 messages from the same channel..
+        /// </summary>
+        internal static string DeepLContextExplanation {
+            get {
+                return ResourceManager.GetString("DeepLContextExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to DeepL translates your messages through DeepLX, which runs on this PC.
         ///If that fails, your DeepL API key is used if you added one, then Microsoft and Google..
         /// </summary>

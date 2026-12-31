@@ -41,9 +41,11 @@ Follow [ChatHandler.cs](ChatTranslated/Chat/ChatHandler.cs) in order. Several br
 | `OriginalContent` and `OriginalText` | The input `SeString` and its lazy `TextValue`. Providers and the cache use the original text. |
 | `CleanedContent` | Concatenates text outside link payloads. `RawPayload` ends a link. `AutoTranslatePayload` is self-contained, so preserve text immediately following it. `PrivateUse` replaces each run of BMP private-use characters with U+FFFD. |
 | `MixLidRuntime.DetectionText` | A temporary detector input with selected game codes and sound tags removed. Never overwrite the original, translation input or cache key with it. |
-| `Context` | Separate optional provider input. Automatic chat reads the active panel only for the LLM engine with `UseContext` enabled and custom language disabled. |
+| `Context` | Separate optional provider input. With `UseContext` enabled and custom language disabled, automatic chat reads the active panel for the LLM engine and uses the channel's earlier lines for DeepL. |
 
-Chat context keeps the newest ten nonempty lines, including system lines. It strips private-use glyphs, represents linked objects with placeholders, collapses previous bilingual `[CT]` echoes to their original portion and appends duty or combat flags. An unavailable panel yields empty context.
+For DeepL, `ChatHandler.RememberLine` keeps the last ten messages of each chat type, without sender names or system lines. Names made DeepL mistranslate words that resemble them.
+
+The LLM context keeps the newest ten nonempty lines, including system lines. It strips private-use glyphs, represents linked objects with placeholders, collapses previous bilingual `[CT]` echoes to their original portion and appends duty or combat flags. An unavailable panel yields empty context.
 
 ## Local detection and language settings
 
@@ -64,6 +66,8 @@ Chat context keeps the newest ten nonempty lines, including system lines. It str
 | LLM provider 2 | The same class uses the compatible endpoint, model and key. Official and compatible requests use different token-limit fields. |
 
 Providers own their fallback logic. `FallbackToMachine` delegates to Microsoft, then Google2. If both fail, machine translation returns the original text and a null mode. Shared HTTP uses Happy Eyeballs, decompression, HTTP/3 or lower and a 20-second timeout. In `Translate/LLMTranslate.cs`, the proxy sends the literal string `"null"` for absent context and limits context to the newest 1,500 characters. The OpenAI path builds its own prompt and extracts the translation section.
+
+DeepLX has no context field. `DeepLxTranslate` puts the earlier lines above the message with the placeholder `<x/>` on a line between them and keeps the text after it. If the result does not contain exactly one separator, the message is sent again alone. A 429 response is retried once after two seconds. Only automatic chat sends context this way, because Party Finder and the main window use `Context` for other values. The DeepL API receives the lines in its own `context` field. Google ignores earlier lines, so machine translation gets none.
 
 `DeepLxTranslate` owns the DeepLX process. In standard mode, `AssetManager.Start` starts it at plugin load on loopback port 1188, whatever the selected engine. Requests go straight to that port, and any failure uses the fallbacks. It is not restarted until the plugin reloads or the user selects standard again. With two game clients, the second process exits because the port is taken, and both clients use the first. Light mode and unload stop the process this client started. A process left over from a crash keeps the port and is reused.
 

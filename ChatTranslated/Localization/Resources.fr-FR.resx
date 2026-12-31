@@ -332,6 +332,9 @@ LLM est meilleur uniquement si le message est long ou contient plusieurs langues
   <data name="UseContext" xml:space="preserve">
     <value>Utiliser le contexte</value>
   </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>Inclure les 10 derniers messages du même canal.</value>
+  </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>Inclure les messages de l'onglet de chat actuel dans l'invite LLM.</value>
   </data>
