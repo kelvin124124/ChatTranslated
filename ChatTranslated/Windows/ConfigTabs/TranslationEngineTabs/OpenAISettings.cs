@@ -12,13 +12,11 @@ public static class OpenAISettings
     private static string OpenAIApiKeyInput = Service.configuration.OpenAI_API_Key;
 
     // current Chat Completions models, most capable first; luna is the cheap high-volume tier
-    // todo: remove gpt-4.1 / gpt-4o after 2027-01-14
     // nobody would use astra for translation, right? RIGHT?
     private static readonly string[] OpenAIModels =
     [
-        "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna",
-        "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
-        "gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini"
+        "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna",
+        "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"
     ];
 
     public static void Draw(Configuration configuration)

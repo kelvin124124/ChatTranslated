@@ -23,7 +23,7 @@ internal static partial class OpenAITranslate
     private const string OpenAIUrl = "https://api.openai.com/v1/chat/completions";
 
     // Chat Completions reasoning_effort values. "low" is the default.
-    internal static readonly string[] ReasoningEfforts = ["minimal", "low", "medium", "high"];
+    internal static readonly string[] ReasoningEfforts = ["low", "medium", "high"];
 
     internal static int ReasoningEffortIndex(string effort)
     {
