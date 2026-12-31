@@ -117,8 +117,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="gp" xml:space="preserve">
-    <value>アライアンス</value>
+  <data name="Alliance" xml:space="preserve">
+    <value>Alliance</value>
   </data>
   <data name="APIKeyWarn" xml:space="preserve">
     <value>警告：API キーがプラグインの設定にプレーンテキストとして保存されます。
@@ -164,24 +164,21 @@
     <value>クロスパーティー</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>カスタム言語を使用する場合、Google翻訳を強制使用します。</value>
+    <value>Custom languages are always translated by Microsoft or Google, whichever engine you select.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>カスタムターゲット言語</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL APIキー（任意）</value>
+    <value>DeepL API key (optional, free plan only)</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>チャットメッセージの翻訳には DeepL が使用されます。
-バックアップとして Google と Bing 翻訳が使用されます。
-下記に DeepL API キーが提供された場合は、代わりにバックアップとして使用されます。</value>
+    <value>DeepL translates your messages through DeepLX, which runs on this PC.
+If that fails, your DeepL API key is used if you added one, then Microsoft and Google.</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>大丈夫です！</value>
-  </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>戦闘コンテンツ内で有効にする</value>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>In Light mode, DeepL only works with your own API key.
+Without a key, or if DeepL fails, Microsoft and Google are used.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>プラグインを有効にする</value>
@@ -201,9 +198,6 @@
   <data name="German" xml:space="preserve">
     <value>ドイツ語</value>
   </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>お疲れ様でした。</value>
-  </data>
   <data name="Japanese" xml:space="preserve">
     <value>日本語</value>
   </data>
@@ -211,10 +205,10 @@
     <value>韓国語</value>
   </data>
   <data name="LLMProvider" xml:space="preserve">
-    <value>LLMプロバイダー</value>
+    <value>LLM provider</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>セルフホスト型 Gemini プロキシ</value>
+    <value>Self-hosted Gemma proxy</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>
@@ -239,9 +233,6 @@
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>LS8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>いいえ</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>ビギナーチャンネル</value>
@@ -288,14 +279,8 @@
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>カスタム言語を使用</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>よろしくお願いします！</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>Yell</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>はい</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>翻訳メッセージを出力する際に元のメッセージを非表示にする</value>
@@ -322,16 +307,16 @@
     <value>コピー</value>
   </data>
   <data name="OpenAIAPIExplanation" xml:space="preserve">
-    <value>サポートされていない地域に住んでいる場合、制限される可能性があります。</value>
+    <value>OpenAI may not be available if you live in an unsupported region.</value>
   </data>
   <data name="OpenAICompatibleExplanation" xml:space="preserve">
-    <value>OpenAI互換APIを持つカスタムプロバイダー。</value>
+    <value>Works with any provider that has an OpenAI-compatible API.</value>
   </data>
   <data name="OpenAICompatibleInfo" xml:space="preserve">
-    <value>システムロールがないモデルはサポートされていません。</value>
+    <value>Models that do not support a system role will not work.</value>
   </data>
   <data name="LLMAPIKey" xml:space="preserve">
-    <value>APIキー</value>
+    <value>API key</value>
   </data>
   <data name="LLMModel" xml:space="preserve">
     <value>モデル</value>
@@ -346,6 +331,9 @@ LLMはメッセージが長い場合や複数の言語を含む場合のみ優�
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>コンテキストを使用</value>
+  </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>Include the last 10 messages in the same channel and language.</value>
   </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>LLM プロンプトに現在のチャットタブのメッセージを含めます。</value>
@@ -371,12 +359,6 @@ https://api.deepseek.com/chat/completions</value>
 
 このプロンプトはOpenAIとOpenAI互換APIで共有されます。</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>私の言語</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>これらの言語でのメッセージは翻訳されません。</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>逆翻訳</value>
   </data>
@@ -386,49 +368,8 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>翻訳に失敗しました。</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>検出方法</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>ローカル</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>オンライン</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>ローカルで実行。[hl]精度は低下します。[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>[hl]Yandex[/hl]を呼び出して言語検出を行います。
-バックアップとしてGoogleとBingを使用します。
-
-レート制限に達する場合があります。</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>選択モード</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>包含 — 選択した言語を翻訳</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>除外 — 選択した言語をスキップ</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>選択した言語が[hl]翻訳されます。[/hl]
-
-翻訳が漏れることがあります。</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>選択した言語は[hl]スキップ[/hl]されます。
-
-[hl]スラングが予期せず翻訳される可能性があります。[/hl]
-このモードは、包括モードが機能しない場合にのみ使用してください。</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>翻訳する言語</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>これらの言語のメッセージのみ翻訳されます。</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>ChatTranslated セットアップ</value>
@@ -447,24 +388,6 @@ https://api.deepseek.com/chat/completions</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>メッセージはこの言語に翻訳されます。</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>言語検出とその後の動作を選択</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>二つの独立した選択：言語検出をローカルで実行するかどうか、および言語リストの解釈方法。</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>既に知っている言語を選択</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>これらの言語でのメッセージは翻訳されません。</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>翻訳元の言語を選択</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>これらの言語でのメッセージのみ翻訳されます。</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>翻訳エンジンを選択</value>
@@ -492,16 +415,65 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>完了</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>LLM プロキシ</value>
+  <data name="Sources_All" xml:space="preserve">
+    <value>Select all</value>
   </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
+  <data name="Sources_None" xml:space="preserve">
+    <value>Clear all</value>
   </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>OpenAI 互換 API</value>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>Chinese</value>
   </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>セットアップウィザードを開く。</value>
+  <data name="Source_Target" xml:space="preserve">
+    <value>target language is always skipped</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID detects languages locally. A selected language can trigger translation even in a mixed message. The target language is always skipped as a source.</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID is not running, so chat messages are sent to Microsoft or Google to detect their language. See Settings → Assets.</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Assets</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>Choose how the plugin runs. You can change this under Settings → Assets.</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>No downloads. Chat messages are sent to Microsoft or Google to detect their language.
+Uses keyless Google / Bing Translate or DeepL (API key required).</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>The following components will be downloaded:</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>Higher quality and reliability.</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID - for language detection</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX - for keyless DeepL translation</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>Uses 200 MB of disk space and 300 MB of memory.</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="Assets_Redownload" xml:space="preserve">
+    <value>Re-download</value>
   </data>
 </root>
