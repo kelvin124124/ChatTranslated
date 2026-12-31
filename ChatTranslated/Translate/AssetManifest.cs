@@ -21,10 +21,10 @@ internal static class AssetManifest
             "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/int8.onnx.data",
             "1B4043853089107D27267DC5F33053BDE5E59335218DA15561F3C0ADDFC96EF0"),
         new("MixLID/74f1073d/tokenizer.json", "tokenizer.json (34.4 MB)",
-            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/tokenizer.json",
+            "https://huggingface.co/nlpai-lab/MixLID/resolve/ce46ad814611902eb96fd7c7845ff9d410a5b1e6/tokenizer.json",
             "A919DF3596ECC3DA31343106620DC367DF9B12FB41C4B96E8AD773FAAADE7B5B"),
         new("MixLID/74f1073d/config.json", "config.json (6.2 KB)",
-            "https://huggingface.co/kelpc/MixLid-onnx/resolve/74f1073dcbad7840fbb36c90c06464ee75eea4a9/config.json",
+            "https://huggingface.co/nlpai-lab/MixLID/resolve/ce46ad814611902eb96fd7c7845ff9d410a5b1e6/config.json",
             "3B953A43661C5B53FDD90CF8382FA1966936D2FAA607563D32F93247CFE7158D"),
     ];
 
