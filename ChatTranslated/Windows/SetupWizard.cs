@@ -136,8 +136,13 @@ public class SetupWizard : Window
         ImGui.SameLine(ImGui.GetWindowContentRegionMax().X - rightButtonWidth);
         if (ImGui.Button(rightLabel + "##wizardAdvance", new Vector2(rightButtonWidth, 0)))
         {
-            if (step < TotalSteps) step++;
-            else Complete(configuration);
+            if (step == TotalSteps) Complete(configuration);
+            else if (++step == 3 && !configuration.ShowedWizard && configuration.SelectedSourceLanguages.Count == 0)
+            {
+                configuration.SelectedSourceLanguages = ["English", "Japanese", "German", "French",
+                    "Chinese (Simplified)", "Chinese (Traditional)", "Korean", "Spanish"];
+                configuration.Save();
+            }
         }
     }
 
