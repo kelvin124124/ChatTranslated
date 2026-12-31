@@ -333,7 +333,7 @@ LLMはメッセージが長い場合や複数の言語を含む場合のみ優�
     <value>コンテキストを使用</value>
   </data>
   <data name="DeepLContextExplanation" xml:space="preserve">
-    <value>同じチャンネルの直近10件のメッセージを含めます。</value>
+    <value>同じチャンネル・同じ言語の直近10件のメッセージを含めます。</value>
   </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>LLM プロンプトに現在のチャットタブのメッセージを含めます。</value>

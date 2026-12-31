@@ -438,7 +438,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Include the last 10 messages from the same channel..
+        ///   Looks up a localized string similar to Include the last 10 messages in the same channel and language..
         /// </summary>
         internal static string DeepLContextExplanation {
             get {

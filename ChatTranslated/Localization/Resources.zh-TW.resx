@@ -333,7 +333,7 @@ DeepL 在單語言翻譯中的準確性更高。
     <value>使用上下文</value>
   </data>
   <data name="DeepLContextExplanation" xml:space="preserve">
-    <value>加入同一頻道中最近的 10 則訊息。</value>
+    <value>加入同一頻道中最近的 10 則相同語言的訊息。</value>
   </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>在LLM指令中加入目前聊天標籤頁中的訊息。</value>

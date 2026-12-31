@@ -41,9 +41,9 @@ Follow [ChatHandler.cs](ChatTranslated/Chat/ChatHandler.cs) in order. Several br
 | `OriginalContent` and `OriginalText` | The input `SeString` and its lazy `TextValue`. Providers and the cache use the original text. |
 | `CleanedContent` | Concatenates text outside link payloads. `RawPayload` ends a link. `AutoTranslatePayload` is self-contained, so preserve text immediately following it. `PrivateUse` replaces each run of BMP private-use characters with U+FFFD. |
 | `MixLidRuntime.DetectionText` | A temporary detector input with selected game codes and sound tags removed. Never overwrite the original, translation input or cache key with it. |
-| `Context` | Separate optional provider input. With `UseContext` enabled and custom language disabled, automatic chat reads the active panel for the LLM engine and uses the channel's earlier lines for DeepL. |
+| `Context` | Separate optional provider input. With `UseContext` enabled and custom language disabled, automatic chat reads the active panel for the LLM engine and uses the channel's earlier lines in the same language for DeepL. |
 
-For DeepL, `ChatHandler.RememberLine` keeps the last ten messages of each chat type, without sender names or system lines. Names made DeepL mistranslate words that resemble them.
+For DeepL, `ChatHandler.RememberLine` keeps the last ten translatable messages of each chat type and language, without sender names. DeepL detects one language for the whole text, so lines in the target language, including English system messages, made it return the message untranslated. Names made it mistranslate words that resemble them. Japanese and Chinese share their lines, because Japanese without kana is often detected as Chinese.
 
 The LLM context keeps the newest ten nonempty lines, including system lines. It strips private-use glyphs, represents linked objects with placeholders, collapses previous bilingual `[CT]` echoes to their original portion and appends duty or combat flags. An unavailable panel yields empty context.
 

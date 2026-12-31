@@ -17,7 +17,7 @@ namespace ChatTranslated.Chat;
 internal partial class ChatHandler
 {
     private volatile bool disposed;
-    private readonly Dictionary<XivChatType, Queue<string>> recentLines = [];
+    private readonly Dictionary<(XivChatType, string), Queue<string>> recentLines = [];
 
     public ChatHandler() => Service.chatGui.ChatMessage += OnChatMessage;
 
@@ -49,7 +49,6 @@ internal partial class ChatHandler
             var isOwnMessage = !string.IsNullOrEmpty(localPlayerName) && playerName.EndsWith(localPlayerName);
 
             var chatMessage = new Message(playerName, MessageSource.Chat, content, type);
-            var earlierLines = RememberLine(chatMessage);
 
             if (isOwnMessage || IsFilteredMessage(playerName, chatMessage.CleanedContent))
             {
@@ -74,6 +73,7 @@ internal partial class ChatHandler
                 return;
             }
 
+            var earlierLines = RememberLine(chatMessage, candidates[0]);
             if (chatMessage.TranslatedContent == null)
             {
                 // The LLM reads the chat panel, which needs the framework thread. DeepL gets the channel's earlier lines.
@@ -155,17 +155,22 @@ internal partial class ChatHandler
 
     private const int MaxContextLines = 10;
 
-    // Returns the channel's earlier lines, then adds this one.
-    private string RememberLine(Message message)
+    // Returns the channel's earlier lines in the same language, then adds this one.
+    // DeepL leaves the message untranslated if the other lines are in its target language.
+    private string RememberLine(Message message, string iso)
     {
-        if (!recentLines.TryGetValue(message.Type, out var lines))
-            recentLines[message.Type] = lines = [];
-        var earlier = string.Join('\n', lines);
+        // Japanese without kana is often detected as Chinese, so both share their lines.
+        var key = (message.Type, iso == "zh" ? "ja" : iso);
+        lock (recentLines)
+        {
+            if (!recentLines.TryGetValue(key, out var lines))
+                recentLines[key] = lines = [];
+            var earlier = string.Join('\n', lines);
 
-        var line = message.CleanedContent.Replace("\uFFFD", "").Trim();
-        if (line.Length > 0) lines.Enqueue(line);
-        if (lines.Count > MaxContextLines) lines.Dequeue();
-        return earlier;
+            lines.Enqueue(message.CleanedContent.Replace("\uFFFD", "").Trim());
+            if (lines.Count > MaxContextLines) lines.Dequeue();
+            return earlier;
+        }
     }
 
     public unsafe string GetChatMessageContext()
