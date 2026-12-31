@@ -421,6 +421,9 @@ If you want to open this window again, you can use '/pchat wizard'.</value>
   <data name="Source_Chinese" xml:space="preserve">
     <value>Chinese</value>
   </data>
+  <data name="Source_Target" xml:space="preserve">
+    <value>target language is always skipped</value>
+  </data>
   <data name="MixLid_Help" xml:space="preserve">
     <value>MixLID detects languages locally. A selected language can trigger translation even in a mixed message. The target language is always skipped as a source.</value>
   </data>

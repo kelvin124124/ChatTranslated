@@ -45,12 +45,21 @@ public class LanguagesTab
         var height = wizard ? 0 : 8 * ImGui.GetFrameHeightWithSpacing();
         using var child = ImRaii.Child("SourceLanguages", new Vector2(-1, height), true);
         if (!child) return;
+
+        var target = Sources.FirstOrDefault(group => LanguageDetector.IsTarget(configuration, group.Key));
+        if (target != null)
+        {
+            var off = false;
+            using (ImRaii.Disabled())
+                ImGui.Checkbox($"{SourceLabel(target)} ({Resources.Source_Target})", ref off);
+        }
+
         using var columns = ImRaii.Columns(2, "SourceColumns", false);
         foreach (var group in Sources)
         {
-            var label = group.Key == "zh" ? Resources.Source_Chinese : Loc.T(group.First());
+            if (group == target) continue;
             var enabled = group.Any(selected.Contains);
-            if (ImGui.Checkbox(label + "##source" + group.Key, ref enabled))
+            if (ImGui.Checkbox(SourceLabel(group) + "##source" + group.Key, ref enabled))
             {
                 if (enabled) selected.AddRange(group);
                 else selected.RemoveAll(group.Contains);
@@ -59,6 +68,9 @@ public class LanguagesTab
             columns.Next();
         }
     }
+
+    private static string SourceLabel(IGrouping<string, string> group) =>
+        group.Key == "zh" ? Resources.Source_Chinese : Loc.T(group.First());
 
     private void DrawTargetLangSelection(Configuration configuration)
     {

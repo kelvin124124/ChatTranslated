@@ -822,6 +822,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to target language is always skipped.
+        /// </summary>
+        internal static string Source_Target {
+            get {
+                return ResourceManager.GetString("Source_Target", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Languages to translate.
         /// </summary>
         internal static string SourceLanguages_Header {

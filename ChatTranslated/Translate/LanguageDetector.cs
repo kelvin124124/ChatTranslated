@@ -29,14 +29,16 @@ internal static class LanguageDetector
 
     internal static bool Unavailable => runtime == null;
 
-    internal static bool ShouldTranslate(Configuration config, string iso)
+    internal static bool ShouldTranslate(Configuration config, string iso) =>
+        config.SelectedSourceLanguages.Exists(name => NameToIsoCode.GetValueOrDefault(name) == iso)
+        && !IsTarget(config, iso);
+
+    internal static bool IsTarget(Configuration config, string iso)
     {
-        if (!config.SelectedSourceLanguages.Exists(name => NameToIsoCode.GetValueOrDefault(name) == iso))
-            return false;
         var target = config.EffectiveTargetLanguage;
-        if (NameToIsoCode.TryGetValue(target, out var targetIso)) return iso != targetIso;
-        return !GTranslate.Language.TryGetLanguage(target, out var custom)
-            || !iso.Equals(custom.ISO6391.Split('-')[0], StringComparison.OrdinalIgnoreCase);
+        if (NameToIsoCode.TryGetValue(target, out var targetIso)) return iso == targetIso;
+        return GTranslate.Language.TryGetLanguage(target, out var custom)
+            && iso.Equals(custom.ISO6391.Split('-')[0], StringComparison.OrdinalIgnoreCase);
     }
 
     internal static void Load() =>

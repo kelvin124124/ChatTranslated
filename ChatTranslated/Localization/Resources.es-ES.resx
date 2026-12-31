@@ -421,6 +421,9 @@ Si quieres abrir esta ventana de nuevo, puedes usar '/pchat wizard'.</value>
   <data name="Source_Chinese" xml:space="preserve">
     <value>Chino</value>
   </data>
+  <data name="Source_Target" xml:space="preserve">
+    <value>el idioma de destino siempre se omite</value>
+  </data>
   <data name="MixLid_Help" xml:space="preserve">
     <value>MixLID detecta los idiomas localmente. Un idioma seleccionado puede activar la traducción incluso en mensajes multilingües. El idioma de destino se omite como idioma de origen.</value>
   </data>

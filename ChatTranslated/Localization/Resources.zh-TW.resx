@@ -421,6 +421,9 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Source_Chinese" xml:space="preserve">
     <value>中文</value>
   </data>
+  <data name="Source_Target" xml:space="preserve">
+    <value>目標語言一律會被略過</value>
+  </data>
   <data name="MixLid_Help" xml:space="preserve">
     <value>MixLID 在本機辨識語言。即使一則訊息中混有多種語言，選取的語言也可能觸發翻譯。目標語言一律不會觸發翻譯。</value>
   </data>
