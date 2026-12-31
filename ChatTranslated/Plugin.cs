@@ -69,11 +69,16 @@ public sealed partial class Plugin : IDalamudPlugin
         GeneralTab.SetLanguageCulture(configuration.SelectedPluginLanguage);
         configuration.SelectedChatTypes ??= [.. ChatChannelsTab.genericChatTypes];
 
+        TranslationHandler.LoadCache();
         if (configuration.Version < 9 || configuration.Proxy_Url != ProxyUrl)
         {
-            // Ask existing users to choose light or standard mode once.
             if (configuration.Version < 9)
+            {
+                // Ask existing users to choose light or standard mode once.
                 configuration.ShowedWizard = false;
+                // DeepL translated these without context.
+                TranslationHandler.ClearTranslationCache();
+            }
             if (configuration.Version < 6)
                 configuration.SelectedChatTypes.Add(XivChatType.CustomEmote);
             configuration.MigrateSourceLanguages();
@@ -83,7 +88,6 @@ public sealed partial class Plugin : IDalamudPlugin
         }
 
         AssetManager.Start();
-        TranslationHandler.LoadCache();
 
         if (!configuration.ShowedWizard)
             setupWizard.IsOpen = true;
