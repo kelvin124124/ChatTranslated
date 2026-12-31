@@ -23,7 +23,7 @@ public class ConfigWindow : Window
     public override void Draw()
     {
         var configuration = Service.configuration;
-        string[] tabs = [Resources.General, Resources.Languages, Resources.ChatChannels, Resources.Translation_Mode, Resources.Assets];
+        string[] tabs = [Resources.General, Resources.Languages, Resources.ChatChannels, Resources.TranslationEngine, Resources.Assets];
 
         using var columns = ImRaii.Columns(2, "ConfigColumns", false);
         columns.SetWidth(0, 200);
