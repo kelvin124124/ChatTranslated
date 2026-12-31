@@ -31,6 +31,14 @@ public class SetupWizard : Window
         showSkipConfirm = false;
         // Preselect standard mode on the first run. Nothing downloads until the user leaves the mode step.
         standard = !Service.configuration.ShowedWizard || Service.configuration.UseLocalAssets;
+
+        // Without source languages, chat is never translated. Tick the common ones now in case the user skips.
+        if (!Service.configuration.ShowedWizard && Service.configuration.SelectedSourceLanguages.Count == 0)
+        {
+            Service.configuration.SelectedSourceLanguages = ["English", "Japanese", "German", "French",
+                "Chinese (Simplified)", "Chinese (Traditional)", "Korean", "Spanish"];
+            Service.configuration.Save();
+        }
     }
 
     public override void Draw()
@@ -148,12 +156,7 @@ public class SetupWizard : Window
         {
             if (step == 2) AssetsTab.SetMode(configuration, standard);
             if (step == TotalSteps) Complete(configuration);
-            else if (++step == 4 && !configuration.ShowedWizard && configuration.SelectedSourceLanguages.Count == 0)
-            {
-                configuration.SelectedSourceLanguages = ["English", "Japanese", "German", "French",
-                    "Chinese (Simplified)", "Chinese (Traditional)", "Korean", "Spanish"];
-                configuration.Save();
-            }
+            else step++;
         }
     }
 
