@@ -180,9 +180,6 @@ Falls das fehlschlägt, wird dein DeepL-API-Schlüssel verwendet, sofern vorhand
     <value>Im Modus „Leicht“ funktioniert DeepL nur mit deinem eigenen API-Schlüssel.
 Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>In Inhalten aktivieren</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Plugin aktivieren</value>
   </data>

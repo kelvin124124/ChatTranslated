@@ -180,9 +180,6 @@ En cas d’échec, votre clé API DeepL est utilisée si vous en avez ajouté un
     <value>En mode « Léger », DeepL ne fonctionne qu’avec votre propre clé API.
 Sans clé, ou si DeepL échoue, Microsoft et Google sont utilisés.</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>Activer en mission</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Activer le plugin</value>
   </data>

@@ -4,7 +4,7 @@ ChatTranslated is a Windows x64 Dalamud plugin for FFXIV chat and Party Finder. 
 
 ## Find the right entry point
 
-All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only automatic chat uses channel and duty filters, phrase lookups and source selection. Keep those checks in the chat path so that explicit translation requests still work with an empty source list.
+All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only automatic chat uses channel filters, phrase lookups and source selection. Keep those checks in the chat path so that explicit translation requests still work with an empty source list.
 
 | Entry point | Target and context | Where the result goes |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only auto
 
 Follow [ChatHandler.cs](ChatTranslated/Chat/ChatHandler.cs) in order. Several branches finish before a provider is called.
 
-1. Ignore handled events, a disabled plugin, senders containing `[CT]`, unselected chat types and disabled duty chat. Own messages and content-filtered messages go to main-window history only.
+1. Ignore handled events, a disabled plugin, senders containing `[CT]` and unselected chat types. Own messages and content-filtered messages go to main-window history only.
 2. `IsFilteredMessage` trims the cleaned text, requires at least two UTF-16 units and either a matching Han character or two adjacent letters, then rejects pure links and standalone sound tags. Only surviving messages reach the same-sender macro check. A gap below 650 ms suppresses the line and refreshes the timer. When the map exceeds 20 entries, prune entries older than three seconds.
 3. [PhraseFilter.cs](ChatTranslated/Chat/PhraseFilter.cs) normalizes the whole message against embedded `Chat/phrases.json`. A true return swallows a neutral match. A false return can still supply a detected ISO code, a target-specific translation, or both. The filter itself never prints. Its normalization also controls duplicate-output suppression, so test both uses after editing it.
 4. A phrase ISO bypasses inference. Otherwise, a nonempty source list triggers `LanguageDetector.DetectAsync`. One eligible candidate is enough. The same source and target checks apply to static translations. An ineligible line goes to history using cleaned text.

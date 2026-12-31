@@ -180,9 +180,6 @@ If that fails, your DeepL API key is used if you added one, then Microsoft and G
     <value>In Light mode, DeepL only works with your own API key.
 Without a key, or if DeepL fails, Microsoft and Google are used.</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>Enable in duties</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Enable plugin</value>
   </data>

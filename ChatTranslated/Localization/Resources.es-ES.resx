@@ -180,9 +180,6 @@ Si falla, se usa tu clave API de DeepL si has añadido una y, después, Microsof
     <value>En el modo «Ligero», DeepL solo funciona con tu propia clave API.
 Sin clave, o si DeepL falla, se usan Microsoft y Google.</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>Habilitar en instancias</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Habilitar plugin</value>
   </data>

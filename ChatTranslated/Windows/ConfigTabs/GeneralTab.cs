@@ -35,9 +35,6 @@ public class GeneralTab
     {
         if (ImGui.Checkbox(Resources.EnablePlugin, ref configuration.Enabled))
             configuration.Save();
-
-        if (ImGui.Checkbox(Resources.EnableInDuties, ref configuration.EnabledInDuty))
-            configuration.Save();
     }
 
     private static void DrawChatIntegrationSettings(Configuration configuration)

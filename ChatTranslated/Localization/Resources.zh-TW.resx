@@ -180,9 +180,6 @@
     <value>在「輕量」模式下，只有填寫您自己的 API 金鑰才能使用 DeepL。
 如果沒有金鑰或 DeepL 失敗，將使用 Microsoft 和 Google。</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>在任務中啟用</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>啟用插件</value>
   </data>

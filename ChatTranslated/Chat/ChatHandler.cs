@@ -41,9 +41,6 @@ internal partial class ChatHandler
                 || !Service.configuration.SelectedChatTypes.Contains(type))
                 return;
 
-            if (!Service.configuration.EnabledInDuty && Service.condition[ConditionFlag.BoundByDuty])
-                return;
-
             var localPlayerName = Service.playerState.CharacterName.ToString();
             var playerName = type == XivChatType.TellOutgoing
                 ? localPlayerName

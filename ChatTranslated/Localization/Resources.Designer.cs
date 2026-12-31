@@ -458,15 +458,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enable in duties.
-        /// </summary>
-        internal static string EnableInDuties {
-            get {
-                return ResourceManager.GetString("EnableInDuties", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Enable plugin.
         /// </summary>
         internal static string EnablePlugin {

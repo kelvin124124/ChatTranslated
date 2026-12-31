@@ -179,9 +179,6 @@
     <value>"라이트" 모드에서는 본인의 API 키가 있어야만 DeepL을 사용할 수 있습니다.
 키가 없거나 DeepL이 실패하면 Microsoft와 Google을 사용합니다.</value>
   </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>임무 중 사용</value>
-  </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>플러그인 사용</value>
   </data>
