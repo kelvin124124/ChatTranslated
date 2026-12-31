@@ -49,11 +49,11 @@ internal static partial class OpenAITranslate
 
         var prompt = BuildPrompt(targetLanguage, message.Context);
 
-        // Official OpenAI rejects max_tokens. Reasoning models also reject any temperature but the
-        // default, and they spend part of the token budget on hidden reasoning.
+        // Official OpenAI rejects max_tokens, and its reasoning models reject any temperature but the default.
         var isOpenAI = baseUrl == OpenAIUrl;
         var isReasoningModel = isOpenAI && IsReasoningModel(model);
-        var maxTokens = Math.Max(prompt.Length, 80) + (isReasoningModel ? 1024 : 0);
+        // Many models spend part of the limit on hidden reasoning, so leave room for it.
+        var maxTokens = prompt.Length + 4096;
 
         var userMsg = $"Translate to: {targetLanguage}\n#### Original Text\n{message.OriginalText}";
         var requestData = new

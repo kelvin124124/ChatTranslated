@@ -85,7 +85,7 @@ public class Configuration : IPluginConfiguration
     public string Proxy_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_endpoint { get; set; } = "https://openrouter.ai/api/v1/chat/completions";
-    public string LLM_Model { get; set; } = "google/gemini-2.0-flash-001";
+    public string LLM_Model { get; set; } = "google/gemini-helium";
     public bool UseContext = true;
     public bool UseCustomPrompt = false;
     public string LLM_CustomPrompt { get; set; } = "";
