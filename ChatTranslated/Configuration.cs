@@ -53,6 +53,7 @@ public class Configuration : IPluginConfiguration
     }
 
     public bool ShowedWizard = false;
+    public bool UseLocalAssets { get; set; }
 
     public string SelectedTargetLanguage { get; set; } = "English";
     public string SelectedMainWindowTargetLanguage { get; set; } = "Japanese";

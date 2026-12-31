@@ -27,6 +27,7 @@ public class LanguagesTab
     internal static void DrawSourceLanguages(Configuration configuration, bool wizard)
     {
         ImGui.TextUnformatted(Resources.SourceLanguages_Header);
+        ImGui.TextWrapped(LanguageDetector.Unavailable ? Resources.MixLid_Unavailable : Resources.MixLid_Help);
         var selected = configuration.SelectedSourceLanguages;
         if (ImGui.Button(Resources.Sources_All + "##allSources"))
         {

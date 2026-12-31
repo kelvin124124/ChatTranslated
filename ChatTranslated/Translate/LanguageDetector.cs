@@ -1,6 +1,8 @@
 using ChatTranslated.Utils;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ChatTranslated.Translate;
@@ -21,6 +23,12 @@ internal static class LanguageDetector
         ["Ukrainian"] = "uk"
     };
 
+    // Disposing the model during inference would crash the game.
+    private static readonly Lock Gate = new();
+    private static volatile MixLidRuntime? runtime;
+
+    internal static bool Unavailable => runtime == null;
+
     internal static bool ShouldTranslate(Configuration config, string iso)
     {
         if (!config.SelectedSourceLanguages.Exists(name => NameToIsoCode.GetValueOrDefault(name) == iso))
@@ -31,7 +39,21 @@ internal static class LanguageDetector
             || !iso.Equals(custom.ISO6391.Split('-')[0], StringComparison.OrdinalIgnoreCase);
     }
 
-    internal static async Task<string[]> DetectAsync(string text)
+    internal static void Load() =>
+        runtime ??= new MixLidRuntime(Path.GetDirectoryName(AssetManifest.MixLid[0].FilePath)!);
+
+    internal static Task<string[]> DetectAsync(string text) =>
+        Unavailable ? DetectOnlineAsync(text) : Task.Run(() => Detect(text));
+
+    private static string[] Detect(string text)
+    {
+        lock (Gate)
+        {
+            return runtime?.Predict(text) ?? [];
+        }
+    }
+
+    private static async Task<string[]> DetectOnlineAsync(string text)
     {
         try
         {
@@ -42,6 +64,15 @@ internal static class LanguageDetector
         {
             Service.pluginLog.Warning($"Google language detection failed: {ex.Message}");
             return [];
+        }
+    }
+
+    internal static void Unload()
+    {
+        lock (Gate)
+        {
+            runtime?.Dispose();
+            runtime = null;
         }
     }
 }

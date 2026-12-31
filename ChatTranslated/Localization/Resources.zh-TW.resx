@@ -412,7 +412,52 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>完成</value>
   </data>
-  <data name="Sources_All" xml:space="preserve"><value>全選</value></data>
-  <data name="Sources_None" xml:space="preserve"><value>全部取消</value></data>
-  <data name="Source_Chinese" xml:space="preserve"><value>中文</value></data>
+  <data name="Sources_All" xml:space="preserve">
+    <value>全選</value>
+  </data>
+  <data name="Sources_None" xml:space="preserve">
+    <value>全部取消</value>
+  </data>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID 在本機辨識語言。即使一則訊息中混有多種語言，選取的語言也可能觸發翻譯。目標語言一律不會觸發翻譯。</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID 未執行，聊天訊息將傳送至 Google 以偵測語言。請查看設定的「資源」頁。</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>資源</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>選擇外掛的執行模式。可隨時在設定的「資源」頁變更。</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>輕量</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>無需下載。聊天訊息將傳送至 Google 以偵測語言。DeepL 將使用您的 API 金鑰或機器翻譯。</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>下載 MixLID 和 DeepLX（約 200 MB，來自 Hugging Face 和 GitHub）並在本機執行。在本機偵測語言。約占用 300 MB 記憶體。</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID 在本機偵測聊天語言（Hugging Face）。</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX 在本機執行，提供 DeepL 翻譯（GitHub）。</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>下載中</value>
+  </data>
 </root>

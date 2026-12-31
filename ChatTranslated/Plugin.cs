@@ -71,6 +71,9 @@ public sealed partial class Plugin : IDalamudPlugin
 
         if (configuration.Version < 9 || configuration.Proxy_Url != ProxyUrl)
         {
+            // Ask existing users to choose light or standard mode once.
+            if (configuration.Version < 9)
+                configuration.ShowedWizard = false;
             if (configuration.Version < 6)
                 configuration.SelectedChatTypes.Add(XivChatType.CustomEmote);
             configuration.MigrateSourceLanguages();
@@ -79,6 +82,7 @@ public sealed partial class Plugin : IDalamudPlugin
             configuration.Save();
         }
 
+        AssetManager.Start();
         TranslationHandler.LoadCache();
 
         if (!configuration.ShowedWizard)
@@ -151,6 +155,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         ChatTwoDetector.Unregister();
         chatHandler.Dispose();
+        AssetManager.Stop();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();
         TranslationHandler.HttpClient.Dispose();

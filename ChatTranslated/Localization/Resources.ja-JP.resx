@@ -412,7 +412,52 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>完了</value>
   </data>
-  <data name="Sources_All" xml:space="preserve"><value>すべて選択</value></data>
-  <data name="Sources_None" xml:space="preserve"><value>すべて解除</value></data>
-  <data name="Source_Chinese" xml:space="preserve"><value>中国語</value></data>
+  <data name="Sources_All" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Sources_None" xml:space="preserve">
+    <value>すべて解除</value>
+  </data>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>中国語</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID はローカルで言語を判定します。複数の言語が混在するメッセージも、選択した言語が含まれていれば翻訳対象になります。翻訳先の言語は翻訳元から除外されます。</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID が動作していないため、チャットメッセージは言語判定のため Google に送信されます。設定の「アセット」を確認してください。</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>アセット</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>プラグインの動作モードを選択してください。設定の「アセット」でいつでも変更できます。</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>ダウンロードは不要です。チャットメッセージは言語判定のため Google に送信されます。DeepL は API キーまたは機械翻訳を使用します。</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>MixLID と DeepLX（約 200 MB、Hugging Face と GitHub）をダウンロードしてこの PC で実行します。言語はローカルで判定されます。約 300 MB のメモリを使用します。</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID はチャットの言語をローカルで判定します（Hugging Face）。</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX は DeepL 翻訳用にローカルで動作します（GitHub）。</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>未取得</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>ダウンロード中</value>
+  </data>
 </root>

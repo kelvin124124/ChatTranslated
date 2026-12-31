@@ -89,6 +89,105 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Assets.
+        /// </summary>
+        internal static string Assets {
+            get {
+                return ResourceManager.GetString("Assets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloading.
+        /// </summary>
+        internal static string Assets_Downloading {
+            get {
+                return ResourceManager.GetString("Assets_Downloading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to DeepLX runs locally for DeepL translation (GitHub)..
+        /// </summary>
+        internal static string Assets_Helper {
+            get {
+                return ResourceManager.GetString("Assets_Helper", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        internal static string Assets_Light {
+            get {
+                return ResourceManager.GetString("Assets_Light", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No downloads. Chat messages are sent to Google to detect their language. DeepL uses your API key or machine translation..
+        /// </summary>
+        internal static string Assets_Light_Help {
+            get {
+                return ResourceManager.GetString("Assets_Light_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missing.
+        /// </summary>
+        internal static string Assets_Missing {
+            get {
+                return ResourceManager.GetString("Assets_Missing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MixLID detects chat languages locally (Hugging Face)..
+        /// </summary>
+        internal static string Assets_Model {
+            get {
+                return ResourceManager.GetString("Assets_Model", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose how the plugin runs. You can change this under Settings → Assets..
+        /// </summary>
+        internal static string Assets_Notice {
+            get {
+                return ResourceManager.GetString("Assets_Notice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready.
+        /// </summary>
+        internal static string Assets_Ready {
+            get {
+                return ResourceManager.GetString("Assets_Ready", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard.
+        /// </summary>
+        internal static string Assets_Standard {
+            get {
+                return ResourceManager.GetString("Assets_Standard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Downloads MixLID and DeepLX (about 200 MB, from Hugging Face and GitHub) and runs them on this PC. Languages are detected locally. Uses about 300 MB of memory..
+        /// </summary>
+        internal static string Assets_Standard_Help {
+            get {
+                return ResourceManager.GetString("Assets_Standard_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Chat Channels.
         /// </summary>
         internal static string ChatChannels {
@@ -584,6 +683,24 @@ namespace ChatTranslated.Localization {
         internal static string Main_Window_Translation_Failed {
             get {
                 return ResourceManager.GetString("Main_Window_Translation_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MixLID detects languages locally. A selected language can trigger translation even in a mixed message. The target language is always skipped as a source..
+        /// </summary>
+        internal static string MixLid_Help {
+            get {
+                return ResourceManager.GetString("MixLid_Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MixLID is not running, so chat messages are sent to Google to detect their language. See Settings → Assets..
+        /// </summary>
+        internal static string MixLid_Unavailable {
+            get {
+                return ResourceManager.GetString("MixLid_Unavailable", resourceCulture);
             }
         }
         

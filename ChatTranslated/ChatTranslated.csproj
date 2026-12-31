@@ -10,11 +10,22 @@
         <PackageProjectUrl>https://github.com/kelvin124124/ChatTranslated</PackageProjectUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
         <IsPackable>false</IsPackable>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="GTranslate" Version="2.3.0" />
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+        <PackageReference Include="Tokenizers.HuggingFace" Version="3.23.1" />
     </ItemGroup>
+
+    <!-- NuGet includes import libraries for native linkers. The plugin only loads the DLLs. -->
+    <Target Name="ExcludeNativeImportLibraries" AfterTargets="ResolvePackageAssets">
+        <ItemGroup>
+            <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.Extension)' == '.lib'" />
+        </ItemGroup>
+    </Target>
 
     <ItemGroup>
         <Compile Update="Localization\Resources.Designer.cs">

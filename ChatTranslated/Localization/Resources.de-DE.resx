@@ -412,7 +412,52 @@ Wenn Sie dieses Fenster erneut öffnen möchten, können Sie '/pchat wizard' ver
   <data name="Wizard_Finish" xml:space="preserve">
     <value>Fertigstellen</value>
   </data>
-  <data name="Sources_All" xml:space="preserve"><value>Alle auswählen</value></data>
-  <data name="Sources_None" xml:space="preserve"><value>Auswahl aufheben</value></data>
-  <data name="Source_Chinese" xml:space="preserve"><value>Chinesisch</value></data>
+  <data name="Sources_All" xml:space="preserve">
+    <value>Alle auswählen</value>
+  </data>
+  <data name="Sources_None" xml:space="preserve">
+    <value>Auswahl aufheben</value>
+  </data>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>Chinesisch</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID erkennt Sprachen lokal. Eine ausgewählte Sprache kann auch in einer mehrsprachigen Nachricht die Übersetzung auslösen. Die Zielsprache wird als Quelle ignoriert.</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID läuft nicht. Chatnachrichten werden daher zur Spracherkennung an Google gesendet. Siehe Einstellungen → Dateien.</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>Wähle, wie das Plugin läuft. Du kannst dies unter Einstellungen → Dateien ändern.</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>Leicht</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Google gesendet. DeepL nutzt deinen API-Schlüssel oder maschinelle Übersetzung.</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>Lädt MixLID und DeepLX herunter (ca. 200 MB, von Hugging Face und GitHub) und führt sie auf diesem PC aus. Sprachen werden lokal erkannt. Belegt etwa 300 MB Arbeitsspeicher.</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID erkennt Chatsprachen lokal (Hugging Face).</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX läuft lokal für DeepL-Übersetzungen (GitHub).</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>Bereit</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>Wird geladen</value>
+  </data>
 </root>

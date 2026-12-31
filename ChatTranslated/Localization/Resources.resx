@@ -412,7 +412,52 @@ If you want to open this window again, you can use '/pchat wizard'.</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>Finish</value>
   </data>
-  <data name="Sources_All" xml:space="preserve"><value>Select all</value></data>
-  <data name="Sources_None" xml:space="preserve"><value>Clear all</value></data>
-  <data name="Source_Chinese" xml:space="preserve"><value>Chinese</value></data>
+  <data name="Sources_All" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="Sources_None" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>Chinese</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID detects languages locally. A selected language can trigger translation even in a mixed message. The target language is always skipped as a source.</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID is not running, so chat messages are sent to Google to detect their language. See Settings → Assets.</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Assets</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>Choose how the plugin runs. You can change this under Settings → Assets.</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>No downloads. Chat messages are sent to Google to detect their language. DeepL uses your API key or machine translation.</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>Downloads MixLID and DeepLX (about 200 MB, from Hugging Face and GitHub) and runs them on this PC. Languages are detected locally. Uses about 300 MB of memory.</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID detects chat languages locally (Hugging Face).</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX runs locally for DeepL translation (GitHub).</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
 </root>

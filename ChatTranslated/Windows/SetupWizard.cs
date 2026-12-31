@@ -40,7 +40,7 @@ public class SetupWizard : Window
         {
             switch (step)
             {
-                case 1: DrawWelcome(); break;
+                case 1: DrawWelcome(configuration); break;
                 case 2: DrawTargetLanguage(configuration); break;
                 case 3: LanguagesTab.DrawSourceLanguages(configuration, true); break;
                 case 4: DrawEngine(configuration); break;
@@ -52,11 +52,13 @@ public class SetupWizard : Window
         DrawFooter(configuration);
     }
 
-    private static void DrawWelcome()
+    private static void DrawWelcome(Configuration configuration)
     {
         ImGui.TextWrapped(Resources.Wizard_Welcome_Header);
         ImGui.Spacing();
         ImGui.TextWrapped(Resources.Wizard_Welcome_Body);
+        ImGui.Spacing();
+        AssetsTab.Draw(configuration);
     }
 
     private static void DrawTargetLanguage(Configuration configuration)
