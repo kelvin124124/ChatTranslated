@@ -10,6 +10,7 @@ A Dalamud plugin for the game FFXIV that allows users to translate in-game chat 
 
 ## Translation engines
 - Keyless DeepL translate (not available in Light mode)
+- DeepL translation with a free API key
 - Keyless Google and Microsoft translate
 - OpenAI (requires API key)
 - OpenAI compatible API (requires API key)
