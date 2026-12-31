@@ -32,6 +32,9 @@ internal static class AssetsTab
         ImGui.Separator();
         ImGui.TextWrapped(Resources.Assets_Model);
         foreach (var asset in AssetManifest.MixLid) DrawFile(asset);
+        ImGui.Spacing();
+        ImGui.TextWrapped(Resources.Assets_Helper);
+        DrawFile(AssetManifest.DeepLx);
     }
 
     private static void DrawFile(Asset asset)

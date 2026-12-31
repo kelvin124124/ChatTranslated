@@ -14,7 +14,7 @@ internal static class AssetManager
 
     internal static bool Busy => !work.IsCompleted;
 
-    // Downloads what is missing, then loads MixLID.
+    // Downloads what is missing, then loads MixLID and starts DeepLX.
     internal static void Start()
     {
         if (!Service.configuration.UseLocalAssets || Busy) return;
@@ -24,10 +24,12 @@ internal static class AssetManager
             {
                 foreach (var asset in AssetManifest.MixLid) await DownloadAsync(asset).ConfigureAwait(false);
                 LanguageDetector.Load();
+                await DownloadAsync(AssetManifest.DeepLx).ConfigureAwait(false);
+                DeepLxTranslate.Start();
             }
             catch (Exception ex)
             {
-                Service.pluginLog.Error(ex, "MixLID could not start.");
+                Service.pluginLog.Error(ex, "MixLID or DeepLX could not start.");
             }
         });
     }
@@ -37,6 +39,7 @@ internal static class AssetManager
         cancel.Cancel();
         work.Wait();
         cancel = new CancellationTokenSource();
+        DeepLxTranslate.Stop();
         LanguageDetector.Unload();
     }
 
