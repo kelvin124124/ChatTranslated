@@ -61,6 +61,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Alliance.
+        /// </summary>
+        internal static string Alliance {
+            get {
+                return ResourceManager.GetString("Alliance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Warning: API key will be stored as plain text in plugin configuration,
         ///any malware or third party plugins may have access to the key..
         /// </summary>
@@ -456,15 +465,6 @@ namespace ChatTranslated.Localization {
         internal static string GGstr {
             get {
                 return ResourceManager.GetString("GGstr", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Alliance.
-        /// </summary>
-        internal static string gp {
-            get {
-                return ResourceManager.GetString("gp", resourceCulture);
             }
         }
         
