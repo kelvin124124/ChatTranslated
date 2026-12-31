@@ -11,15 +11,21 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace ChatTranslated.Chat;
 
 internal partial class ChatHandler
 {
+    private volatile bool disposed;
+    private readonly Dictionary<(XivChatType, string), Queue<string>> recentLines = [];
+
     public ChatHandler() => Service.chatGui.ChatMessage += OnChatMessage;
 
-    public void Dispose() => Service.chatGui.ChatMessage -= OnChatMessage;
+    public void Dispose()
+    {
+        disposed = true;
+        Service.chatGui.ChatMessage -= OnChatMessage;
+    }
 
     private async void OnChatMessage(IHandleableChatMessage message)
     {
@@ -34,9 +40,6 @@ internal partial class ChatHandler
             if (!Service.configuration.Enabled
                 || sender.TextValue.Contains("[CT]")
                 || !Service.configuration.SelectedChatTypes.Contains(type))
-                return;
-
-            if (!Service.configuration.EnabledInDuty && Service.condition[ConditionFlag.BoundByDuty])
                 return;
 
             var localPlayerName = Service.playerState.CharacterName.ToString();
@@ -56,52 +59,38 @@ internal partial class ChatHandler
             if (PhraseFilter.TryFilter(chatMessage, out var detectedIso))
                 return;
 
-            var iso = detectedIso ?? await DetectLanguageAsync(chatMessage);
+            string[] candidates = detectedIso switch
+            {
+                not null => [detectedIso],
+                _ when Service.configuration.SelectedSourceLanguages.Count == 0 => [],
+                _ => await LanguageDetector.DetectAsync(chatMessage.CleanedContent)
+            };
 
-            var shouldTranslate = iso != null
-                && LanguageDetector.IsoToNames.Contains(iso)
-                && !LanguageDetector.IsTargetIsoCode(iso)
-                && (Service.configuration.SelectedLanguageSelectionMode == Configuration.LanguageSelectionMode.Inclusive
-                    ? LanguageDetector.IsSourceLanguageIsoCode(iso)
-                    : !LanguageDetector.IsKnownIsoCode(iso));
-
-            if (!shouldTranslate)
+            if (disposed || !Service.configuration.Enabled) return;
+            if (!candidates.Any(iso => LanguageDetector.ShouldTranslate(Service.configuration, iso)))
             {
                 Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {chatMessage.CleanedContent}");
                 return;
             }
 
+            var earlierLines = RememberLine(chatMessage, candidates[0]);
             if (chatMessage.TranslatedContent == null)
             {
-                // LLM context only; chat panel must be read on the framework thread.
-                if (Service.configuration.UseContext
-                    && !Service.configuration.UseCustomLanguage
-                    && Service.configuration.SelectedTranslationEngine == Configuration.TranslationEngine.LLM)
-                    chatMessage.Context = await Service.framework.RunOnFrameworkThread(GetChatMessageContext);
+                // The LLM reads the chat panel, which needs the framework thread. DeepL gets the channel's earlier lines.
+                if (Service.configuration.UseContext && !Service.configuration.UseCustomLanguage)
+                    chatMessage.Context = Service.configuration.SelectedTranslationEngine == Configuration.TranslationEngine.LLM
+                        ? await Service.framework.RunOnFrameworkThread(GetChatMessageContext)
+                        : earlierLines;
+                if (disposed) return;
                 await TranslationHandler.TranslateMessage(chatMessage);
             }
 
-            OutputMessage(chatMessage);
+            if (!disposed) OutputMessage(chatMessage);
         }
         catch (Exception ex)
         {
             Service.pluginLog.Error(ex, "Error processing chat message.");
         }
-    }
-
-    private static async Task<string?> DetectLanguageAsync(Message message)
-    {
-        if (Service.configuration.SelectedDetectionSource == Configuration.DetectionSource.Online)
-        {
-            var iso = await OnlineLanguageDetector.DetectIsoAsync(message.CleanedContent)
-                   ?? (await Task.Run(() => LanguageDetector.GetLinguaResult(message.CleanedContent))).Iso;
-            LanguageDetector.UpdateChannelCache(message.Type, iso);
-            return iso;
-        }
-
-        var (reliability, linguaIso) = await LanguageDetector.ComputeReliabilityAsync(
-            message.CleanedContent, message.Type, PhraseFilter.HasEnToken(message.CleanedContent));
-        return reliability >= 0.40 ? linguaIso : await LanguageDetector.DetectIsoAsync(message) ?? linguaIso;
     }
 
     [GeneratedRegex(@"^<se\.\d+>$")]
@@ -165,6 +154,24 @@ internal partial class ChatHandler
     }
 
     private const int MaxContextLines = 10;
+
+    // Returns the channel's earlier lines in the same language, then adds this one.
+    // DeepL leaves the message untranslated if the other lines are in its target language.
+    private string RememberLine(Message message, string iso)
+    {
+        // Japanese without kana is often detected as Chinese, so both share their lines.
+        var key = (message.Type, iso == "zh" ? "ja" : iso);
+        lock (recentLines)
+        {
+            if (!recentLines.TryGetValue(key, out var lines))
+                recentLines[key] = lines = [];
+            var earlier = string.Join('\n', lines);
+
+            lines.Enqueue(message.CleanedContent.Replace("\uFFFD", "").Trim());
+            if (lines.Count > MaxContextLines) lines.Dequeue();
+            return earlier;
+        }
+    }
 
     public unsafe string GetChatMessageContext()
     {

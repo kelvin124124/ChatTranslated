@@ -19,12 +19,19 @@ public class TranslationModeTab
         DrawEngineSettings(configuration);
     }
 
+    internal static bool DrawApplyField(string inputId, ref string input, string buttonId, int length = 200)
+    {
+        ImGui.InputText(inputId, ref input, length);
+        ImGui.SameLine();
+        return ImGui.Button(Resources.Apply + buttonId);
+    }
+
     internal static void DrawEngineSettings(Configuration configuration)
     {
         switch (configuration.SelectedTranslationEngine)
         {
             case Configuration.TranslationEngine.DeepL:
-                ImGui.TextWrapped(Resources.DeepLExplanation);
+                ImGui.TextWrapped(configuration.UseLocalAssets ? Resources.DeepLExplanation : Resources.DeepLExplanation_Light);
                 ImGui.Separator();
                 ImGui.Spacing();
                 DeepLSettings.Draw(configuration);
@@ -68,7 +75,8 @@ public class TranslationModeTab
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Reuse previous translations for identical messages (up to 120 entries, persisted to disk).\nDisable to always re-translate.");
 
-        ImGui.SameLine();
+        var width = ImGui.CalcTextSize("Clear cache").X + (2 * ImGui.GetStyle().FramePadding.X);
+        ImGui.SameLine(ImGui.GetWindowContentRegionMax().X - width);
         if (ImGui.Button("Clear cache"))
             TranslationHandler.ClearTranslationCache();
 
@@ -78,7 +86,7 @@ public class TranslationModeTab
 
     private static void DrawLLMConfiguration(Configuration configuration)
     {
-        LLMSettings.DrawContextSettings(configuration);
+        LLMSettings.DrawContextSettings(configuration, Resources.ChatContextExplanation);
 
         ImGui.Separator();
         ImGui.Spacing();

@@ -117,7 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="gp" xml:space="preserve">
+  <data name="Alliance" xml:space="preserve">
     <value>Allianz</value>
   </data>
   <data name="APIKeyWarn" xml:space="preserve">
@@ -164,24 +164,21 @@ jede Malware oder Drittanbieter-Plugins können auf den Schlüssel zugreifen.</v
     <value>Gruppenübergreifend</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Sie müssen Google Translate verwenden, wenn Sie benutzerdefinierte Sprachen verwenden.</value>
+    <value>Benutzerdefinierte Sprachen werden immer von Microsoft oder Google übersetzt, unabhängig von der gewählten Übersetzungsmaschine.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Benutzerdefinierte Zielsprache</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL API-Schlüssel (Optional)</value>
+    <value>DeepL-API-Schlüssel (optional, nur kostenloser Tarif)</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>DeepL wird verwendet, um Chatnachrichten zu übersetzen. 
-Google und Bing Translate werden als Backup verwendet.
-Wenn unten ein DeepL API-Schlüssel angegeben wird, wird dieser stattdessen als Backup verwendet.</value>
+    <value>DeepL übersetzt deine Nachrichten über DeepLX, das auf diesem PC läuft.
+Falls das fehlschlägt, wird dein DeepL-API-Schlüssel verwendet, sofern vorhanden, danach Microsoft und Google.</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>Kein Problem!</value>
-  </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>In Inhalten aktivieren</value>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>Im Modus „Leicht“ funktioniert DeepL nur mit deinem eigenen API-Schlüssel.
+Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Plugin aktivieren</value>
@@ -201,9 +198,6 @@ Wenn unten ein DeepL API-Schlüssel angegeben wird, wird dieser stattdessen als 
   <data name="German" xml:space="preserve">
     <value>Deutsch</value>
   </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>Gutes Spiel!</value>
-  </data>
   <data name="Japanese" xml:space="preserve">
     <value>Japanisch</value>
   </data>
@@ -214,7 +208,7 @@ Wenn unten ein DeepL API-Schlüssel angegeben wird, wird dieser stattdessen als 
     <value>LLM Anbieter</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>Selbstgehosteter Gemini-Proxy</value>
+    <value>Selbstgehosteter Gemma-Proxy</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>LS1</value>
@@ -239,9 +233,6 @@ Wenn unten ein DeepL API-Schlüssel angegeben wird, wird dieser stattdessen als 
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>LS8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>Nein</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>Neulingsnetzwerk</value>
@@ -288,14 +279,8 @@ Wenn unten ein DeepL API-Schlüssel angegeben wird, wird dieser stattdessen als 
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>Benutzerdefinierte Sprache verwenden</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>Lass es uns tun!</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>Schreien</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Ja</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>Originalnachricht ausblenden, wenn die übersetzte Nachricht ausgegeben wird</value>
@@ -347,6 +332,9 @@ LLM ist nur besser, wenn die Nachricht lang ist oder mehrere Sprachen enthält.<
   <data name="UseContext" xml:space="preserve">
     <value>Kontext verwenden</value>
   </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>Die letzten 10 Nachrichten im selben Kanal und in derselben Sprache einbeziehen.</value>
+  </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>Nachrichten im aktuellen Chat-Tab in der LLM-Eingabeaufforderung einbeziehen.</value>
   </data>
@@ -371,12 +359,6 @@ Der Kontext (falls aktiviert) wird automatisch angehängt.
 
 Dieser Prompt wird zwischen OpenAI und OpenAI-kompatiblen APIs geteilt.</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>Meine Sprachen</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>Nachrichten in diesen Sprachen werden nicht übersetzt.</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>Rückwärtsübersetzung</value>
   </data>
@@ -386,48 +368,8 @@ Dieser Prompt wird zwischen OpenAI und OpenAI-kompatiblen APIs geteilt.</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>Übersetzung fehlgeschlagen.</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>Erkennungs-Endpunkt</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>Lokal</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>Online</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>Lokal ausführen. [hl]Geringere Genauigkeit.[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>Ruft [hl]Yandex[/hl] zur Spracherkennung auf.
-Verwendet Google und Bing als Backup.
-
-Kann Ratenlimits erreichen.</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>Auswahlmodus</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>Inklusiv — ausgewählte Sprachen übersetzen</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>Exklusiv — ausgewählte Sprachen überspringen</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>Ausgewählte Sprache wird [hl]übersetzt.[/hl]
-Kann Übersetzungen verpassen.</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>Ausgewählte Sprache wird [hl]übersprungen.[/hl] 
-
-[hl]Kann Slangs unerwartet übersetzen.[/hl]
-Nur verwenden, wenn der inklusive Modus nicht funktioniert.</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>Zu übersetzende Sprachen</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>Nur Nachrichten in diesen Sprachen werden übersetzt.</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>ChatTranslated Einrichtung</value>
@@ -446,24 +388,6 @@ Nur verwenden, wenn der inklusive Modus nicht funktioniert.</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>Nachrichten werden in diese Sprache übersetzt.</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>Spracherkennung und anschließendes Verhalten wählen</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>Zwei unabhängige Entscheidungen: ob die Spracherkennung lokal ausgeführt werden soll und wie deine Sprachliste interpretiert wird.</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>Wähle Sprachen, die du BEREITS KENNST</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>Nachrichten in diesen Sprachen werden NICHT übersetzt.</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>Wähle Sprachen, AUS denen übersetzt wird</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>Nur Nachrichten in diesen Sprachen werden übersetzt.</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>Wähle eine Übersetzungsmaschine</value>
@@ -491,16 +415,65 @@ Wenn Sie dieses Fenster erneut öffnen möchten, können Sie '/pchat wizard' ver
   <data name="Wizard_Finish" xml:space="preserve">
     <value>Fertigstellen</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>LLM-Proxy</value>
+  <data name="Sources_All" xml:space="preserve">
+    <value>Alle auswählen</value>
   </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
+  <data name="Sources_None" xml:space="preserve">
+    <value>Auswahl aufheben</value>
   </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>OpenAI-kompatible API</value>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>Chinesisch</value>
   </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>Öffnet den Einrichtungsassistenten.</value>
+  <data name="Source_Target" xml:space="preserve">
+    <value>Zielsprache wird immer übersprungen</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID erkennt Sprachen lokal. Eine ausgewählte Sprache kann auch in einer mehrsprachigen Nachricht die Übersetzung auslösen. Die Zielsprache wird als Quelle ignoriert.</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID läuft nicht. Chatnachrichten werden daher zur Spracherkennung an Microsoft oder Google gesendet. Siehe Einstellungen → Dateien.</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>Dateien</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>Wähle, wie das Plugin läuft. Du kannst dies unter Einstellungen → Dateien ändern.</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>Leicht</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>Keine Downloads. Chatnachrichten werden zur Spracherkennung an Microsoft oder Google gesendet.
+Nutzt Google / Bing Übersetzer ohne Schlüssel oder DeepL (API-Schlüssel erforderlich).</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>Die folgenden Komponenten werden heruntergeladen:</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>Höhere Qualität und Zuverlässigkeit.</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID - zur Spracherkennung</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX - für DeepL-Übersetzung ohne Schlüssel</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>Belegt 200 MB Speicherplatz und 300 MB Arbeitsspeicher.</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>Bereit</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>Wird geladen</value>
+  </data>
+  <data name="Assets_Redownload" xml:space="preserve">
+    <value>Erneut herunterladen</value>
   </data>
 </root>

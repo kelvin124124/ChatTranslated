@@ -3,6 +3,7 @@ using ChatTranslated.Utils;
 using Dalamud.Networking.Http;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -34,6 +35,14 @@ internal static class TranslationHandler
         response.EnsureSuccessStatusCode();
         await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         return await JsonDocument.ParseAsync(stream).ConfigureAwait(false);
+    }
+
+    internal static string RequireTranslatedText(JsonElement element)
+    {
+        var text = element.GetString()?.Trim();
+        if (string.IsNullOrEmpty(text))
+            throw new InvalidDataException("Translation not found in the expected structure.");
+        return text;
     }
 
     internal static Task<(string, Configuration.TranslationMode?)> FallbackToMachine(
@@ -115,12 +124,16 @@ internal static class TranslationHandler
         return true;
     }
 
-    // language-scoped so IPC/chat do not share hits across languages
     private static string CacheKey(string targetLanguage, string originalText) =>
         targetLanguage + "\0" + originalText;
 
+    private static void LogRequest(Message message, string processor, long started) =>
+        Service.pluginLog.Debug($"source: {message.Source}, request processed by {processor} "
+            + $"in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+
     public static async Task TranslateMessage(Message message, string? targetLanguage = null)
     {
+        var started = Stopwatch.GetTimestamp();
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
         var cacheEnabled = Service.configuration.EnableTranslationCache;
@@ -133,6 +146,7 @@ internal static class TranslationHandler
                 if (TryRefreshEntry(cacheKey, out var translation))
                 {
                     message.TranslatedContent = translation;
+                    LogRequest(message, "Cache", started);
                     return;
                 }
             }
@@ -143,7 +157,7 @@ internal static class TranslationHandler
             : (Service.configuration.SelectedTranslationEngine, Service.configuration.LLM_Provider) switch
             {
                 (Configuration.TranslationEngine.DeepL, _) =>
-                    await DeeplsTranslate.Translate(message.OriginalText, targetLanguage),
+                    await DeepLxTranslate.Translate(message, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 0) =>
                     await LLMProxyTranslate.Translate(message, targetLanguage),
                 (Configuration.TranslationEngine.LLM, 1) =>
@@ -157,6 +171,7 @@ internal static class TranslationHandler
 
         message.TranslatedContent = translatedText;
         message.TranslationMode = mode;
+        LogRequest(message, mode?.ToString() ?? "none (failed)", started);
 
         // a null mode means every translator failed; don't remember that
         if (cacheEnabled

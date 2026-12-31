@@ -117,7 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="gp" xml:space="preserve">
+  <data name="Alliance" xml:space="preserve">
     <value>團隊</value>
   </data>
   <data name="APIKeyWarn" xml:space="preserve">
@@ -164,24 +164,21 @@
     <value>跨服小隊</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>如果您使用自訂語言，將强制使用Google翻譯。</value>
+    <value>無論選擇哪個引擎，自訂語言一律由 Microsoft 或 Google 翻譯。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>自訂目標語言</value>
   </data>
   <data name="DeepLAPIKey" xml:space="preserve">
-    <value>DeepL API 密鑰（非必要）</value>
+    <value>DeepL API 金鑰（選填，僅限免費版）</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
-    <value>DeepL 將用於翻譯聊天訊息。
-Google 和 Bing 翻譯將被用作備用。
-如果提供了下面的 DeepL API 密鑰，將用作備用。</value>
+    <value>DeepL 透過在本機執行的 DeepLX 翻譯訊息。
+如果失敗，將使用您的 DeepL API 金鑰（如已填寫），然後使用 Microsoft 和 Google。</value>
   </data>
-  <data name="DomaStr" xml:space="preserve">
-    <value>別在意。</value>
-  </data>
-  <data name="EnableInDuties" xml:space="preserve">
-    <value>在任務中啟用</value>
+  <data name="DeepLExplanation_Light" xml:space="preserve">
+    <value>在「輕量」模式下，只有填寫您自己的 API 金鑰才能使用 DeepL。
+如果沒有金鑰或 DeepL 失敗，將使用 Microsoft 和 Google。</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>啟用插件</value>
@@ -201,9 +198,6 @@ Google 和 Bing 翻譯將被用作備用。
   <data name="German" xml:space="preserve">
     <value>德語</value>
   </data>
-  <data name="GGstr" xml:space="preserve">
-    <value>打得好！辛苦了！</value>
-  </data>
   <data name="Japanese" xml:space="preserve">
     <value>日語</value>
   </data>
@@ -214,7 +208,7 @@ Google 和 Bing 翻譯將被用作備用。
     <value>LLM提供者</value>
   </data>
   <data name="LLM_Proxy_Explanation" xml:space="preserve">
-    <value>自託管 Gemini 代理</value>
+    <value>自託管 Gemma 代理</value>
   </data>
   <data name="Ls1" xml:space="preserve">
     <value>通訊貝1</value>
@@ -239,9 +233,6 @@ Google 和 Bing 翻譯將被用作備用。
   </data>
   <data name="Ls8" xml:space="preserve">
     <value>通訊貝8</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>否</value>
   </data>
   <data name="NoviceNetwork" xml:space="preserve">
     <value>新人頻道</value>
@@ -288,14 +279,8 @@ Google 和 Bing 翻譯將被用作備用。
   <data name="UseCustomTargetLanguage" xml:space="preserve">
     <value>使用自訂語言</value>
   </data>
-  <data name="WelcomeStr" xml:space="preserve">
-    <value>請多指教！</value>
-  </data>
   <data name="Yell" xml:space="preserve">
     <value>呼喊</value>
-  </data>
-  <data name="Yes" xml:space="preserve">
-    <value>是</value>
   </data>
   <data name="ChatIntegration_HideOriginal" xml:space="preserve">
     <value>輸出翻譯訊息時隱藏原始訊息</value>
@@ -347,6 +332,9 @@ DeepL 在單語言翻譯中的準確性更高。
   <data name="UseContext" xml:space="preserve">
     <value>使用上下文</value>
   </data>
+  <data name="DeepLContextExplanation" xml:space="preserve">
+    <value>加入同一頻道中最近的 10 則相同語言的訊息。</value>
+  </data>
   <data name="ChatContextExplanation" xml:space="preserve">
     <value>在LLM指令中加入目前聊天標籤頁中的訊息。</value>
   </data>
@@ -371,12 +359,6 @@ https://api.deepseek.com/chat/completions</value>
 
 此提示詞在OpenAI和OpenAI相容API之間共享。</value>
   </data>
-  <data name="My_Languages" xml:space="preserve">
-    <value>我的語言</value>
-  </data>
-  <data name="My_Languages_Explanation" xml:space="preserve">
-    <value>這些語言將不會被翻譯。</value>
-  </data>
   <data name="Main_Window_Reverse_translation" xml:space="preserve">
     <value>反向翻譯</value>
   </data>
@@ -386,49 +368,8 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Main_Window_Translation_Failed" xml:space="preserve">
     <value>翻譯失敗。</value>
   </data>
-  <data name="DetectionSource_Label" xml:space="preserve">
-    <value>偵測端點</value>
-  </data>
-  <data name="DetectionSource_Local" xml:space="preserve">
-    <value>本地</value>
-  </data>
-  <data name="DetectionSource_Online" xml:space="preserve">
-    <value>線上</value>
-  </data>
-  <data name="DetectionSource_Local_Help" xml:space="preserve">
-    <value>在本地端執行。[hl]準確度較低。[/hl]</value>
-  </data>
-  <data name="DetectionSource_Online_Help" xml:space="preserve">
-    <value>呼叫 [hl]Yandex[/hl] 進行語言偵測。
-使用 Google 和 Bing 作為備援。
-
-可能達到使用率限制。</value>
-  </data>
-  <data name="SelectionMode_Label" xml:space="preserve">
-    <value>選取模式</value>
-  </data>
-  <data name="SelectionMode_Inclusive" xml:space="preserve">
-    <value>包含 — 翻譯所選語言</value>
-  </data>
-  <data name="SelectionMode_Exclusive" xml:space="preserve">
-    <value>排除 — 跳過所選語言</value>
-  </data>
-  <data name="SelectionMode_Inclusive_Help" xml:space="preserve">
-    <value>所選語言將會[hl]被翻譯。[/hl]
-
-可能會錯過一些翻譯。</value>
-  </data>
-  <data name="SelectionMode_Exclusive_Help" xml:space="preserve">
-    <value>所選語言將會[hl]被跳過。[/hl]
-
-[hl]可能會意外翻譯俚語。[/hl]
-僅在包含模式無效時才使用此模式。</value>
-  </data>
   <data name="SourceLanguages_Header" xml:space="preserve">
     <value>要翻譯的語言</value>
-  </data>
-  <data name="SourceLanguages_Explanation" xml:space="preserve">
-    <value>只有使用這些語言的訊息才會被翻譯。</value>
   </data>
   <data name="Wizard_Title" xml:space="preserve">
     <value>ChatTranslated 設定</value>
@@ -447,24 +388,6 @@ https://api.deepseek.com/chat/completions</value>
   </data>
   <data name="Wizard_TargetLanguage_Body" xml:space="preserve">
     <value>訊息將被翻譯成此語言。</value>
-  </data>
-  <data name="Wizard_Behavior_Header" xml:space="preserve">
-    <value>選擇語言偵測和後續行為</value>
-  </data>
-  <data name="Wizard_Behavior_Body" xml:space="preserve">
-    <value>兩個獨立的選擇：是否在本機執行語言偵測，以及如何解讀您的語言清單。</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Header" xml:space="preserve">
-    <value>選擇您已懂的語言</value>
-  </data>
-  <data name="Wizard_Languages_Exclusive_Body" xml:space="preserve">
-    <value>這些語言的訊息將不會被翻譯。</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Header" xml:space="preserve">
-    <value>選擇要翻譯的來源語言</value>
-  </data>
-  <data name="Wizard_Languages_Inclusive_Body" xml:space="preserve">
-    <value>只有這些語言的訊息才會被翻譯。</value>
   </data>
   <data name="Wizard_Engine_Header" xml:space="preserve">
     <value>選擇翻譯引擎</value>
@@ -492,16 +415,65 @@ https://api.deepseek.com/chat/completions</value>
   <data name="Wizard_Finish" xml:space="preserve">
     <value>完成</value>
   </data>
-  <data name="Wizard_LLM_Proxy" xml:space="preserve">
-    <value>LLM 代理</value>
+  <data name="Sources_All" xml:space="preserve">
+    <value>全選</value>
   </data>
-  <data name="Wizard_OpenAI" xml:space="preserve">
-    <value>OpenAI</value>
+  <data name="Sources_None" xml:space="preserve">
+    <value>全部取消</value>
   </data>
-  <data name="Wizard_OpenAI_Compatible" xml:space="preserve">
-    <value>OpenAI 相容 API</value>
+  <data name="Source_Chinese" xml:space="preserve">
+    <value>中文</value>
   </data>
-  <data name="Command_Wizard_Help" xml:space="preserve">
-    <value>開啟設定精靈。</value>
+  <data name="Source_Target" xml:space="preserve">
+    <value>目標語言一律會被略過</value>
+  </data>
+  <data name="MixLid_Help" xml:space="preserve">
+    <value>MixLID 在本機辨識語言。即使一則訊息中混有多種語言，選取的語言也可能觸發翻譯。目標語言一律不會觸發翻譯。</value>
+  </data>
+  <data name="MixLid_Unavailable" xml:space="preserve">
+    <value>MixLID 未執行，聊天訊息將傳送至 Microsoft 或 Google 以偵測語言。請查看設定的「資源」頁。</value>
+  </data>
+  <data name="Assets" xml:space="preserve">
+    <value>資源</value>
+  </data>
+  <data name="Assets_Notice" xml:space="preserve">
+    <value>選擇外掛的執行模式。可隨時在設定的「資源」頁變更。</value>
+  </data>
+  <data name="Assets_Light" xml:space="preserve">
+    <value>輕量</value>
+  </data>
+  <data name="Assets_Light_Help" xml:space="preserve">
+    <value>無需下載。聊天訊息將傳送至 Microsoft 或 Google 以偵測語言。
+使用無需金鑰的 Google / Bing 翻譯或 DeepL（需要 API 金鑰）。</value>
+  </data>
+  <data name="Assets_Standard" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Assets_Standard_Download" xml:space="preserve">
+    <value>將下載以下元件：</value>
+  </data>
+  <data name="Assets_Standard_Help" xml:space="preserve">
+    <value>品質和可靠性更高。</value>
+  </data>
+  <data name="Assets_Model" xml:space="preserve">
+    <value>MixLID - 用於語言偵測</value>
+  </data>
+  <data name="Assets_Helper" xml:space="preserve">
+    <value>DeepLX - 用於無需金鑰的 DeepL 翻譯</value>
+  </data>
+  <data name="Assets_Usage" xml:space="preserve">
+    <value>占用 200 MB 磁碟空間和 300 MB 記憶體。</value>
+  </data>
+  <data name="Assets_Ready" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="Assets_Missing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="Assets_Downloading" xml:space="preserve">
+    <value>下載中</value>
+  </data>
+  <data name="Assets_Redownload" xml:space="preserve">
+    <value>重新下載</value>
   </data>
 </root>

@@ -9,8 +9,9 @@ internal static class ChatTwoDetector
 {
     private const string ChatTwoInternalName = "ChatTwo";
 
-    // older builds lack the glyph range, so they need folding too
-    private static readonly Version MinimumGlyphCoverage = new(1, 40, 7);
+    // Placeholder: no release has the extra glyphs yet. Set the real version once this ships:
+    // https://github.com/Infiziert90/ChatTwo/pull/192
+    private static readonly Version MinimumGlyphCoverage = new(1, 50, 0);
 
     public static bool HasGlyphCoverage { get; private set; }
 

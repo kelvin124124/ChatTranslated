@@ -8,12 +8,12 @@ public static class LLMSettings
 {
     private static readonly (string Label, short Value)[] Providers =
     [
-        ("LLM Proxy", 0),
+        ("Gemma proxy", 0),
         ("OpenAI", 1),
         ("OpenAI-compatible API", 2),
     ];
 
-    public static void DrawContextSettings(Configuration configuration)
+    public static void DrawContextSettings(Configuration configuration, string explanation)
     {
         if (ImGui.Checkbox(Resources.UseContext, ref configuration.UseContext))
             configuration.Save();
@@ -21,7 +21,7 @@ public static class LLMSettings
         if (configuration.UseContext)
         {
             using (ImRaii.PushIndent(20f, scaled: false))
-                ImGui.TextUnformatted(Resources.ChatContextExplanation);
+                ImGui.TextUnformatted(explanation);
         }
     }
 

@@ -1,15 +1,17 @@
+using ChatTranslated.Translate;
 using ChatTranslated.Utils;
 using Dalamud.Configuration;
 using Dalamud.Game.Text;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ChatTranslated;
 
 [Serializable]
 public class Configuration : IPluginConfiguration
 {
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
 
     public enum TranslationEngine
     {
@@ -25,12 +27,7 @@ public class Configuration : IPluginConfiguration
         LLMProxy
     }
 
-    public enum DetectionSource
-    {
-        Local,
-        Online
-    }
-
+    // Version 8 and earlier only. Read the old settings without writing them back.
     public enum LanguageSelectionMode
     {
         Inclusive,
@@ -38,13 +35,25 @@ public class Configuration : IPluginConfiguration
     }
 
     public TranslationEngine SelectedTranslationEngine { get; set; } = TranslationEngine.DeepL;
-    public DetectionSource SelectedDetectionSource { get; set; } = DetectionSource.Online;
-    public LanguageSelectionMode SelectedLanguageSelectionMode { get; set; } = LanguageSelectionMode.Inclusive;
-
-    public List<string> KnownLanguages { get; set; } = [];
     public List<string> SelectedSourceLanguages { get; set; } = [];
 
+    public LanguageSelectionMode SelectedLanguageSelectionMode { private get; set; }
+    public List<string> KnownLanguages { private get; set; } = [];
+
+    internal void MigrateSourceLanguages()
+    {
+        if (Version >= 9 || SelectedLanguageSelectionMode != LanguageSelectionMode.Exclusive)
+            return;
+
+        // Both Chinese display names share one source ISO code.
+        if (Version < 7) KnownLanguages = [SelectedTargetLanguage];
+        var known = KnownLanguages.Select(name => LanguageDetector.NameToIsoCode.GetValueOrDefault(name)).ToHashSet();
+        SelectedSourceLanguages = [.. LanguageDetector.NameToIsoCode
+            .Where(pair => !known.Contains(pair.Value)).Select(pair => pair.Key)];
+    }
+
     public bool ShowedWizard = false;
+    public bool UseLocalAssets { get; set; }
 
     public string SelectedTargetLanguage { get; set; } = "English";
     public string SelectedMainWindowTargetLanguage { get; set; } = "Japanese";
@@ -55,7 +64,6 @@ public class Configuration : IPluginConfiguration
     public bool ChatIntegration_HideOriginal = false;
     public bool ChatIntegration_ShowColoredText = false;
     public bool ChatIntegration_UseEchoChannel = false;
-    public bool EnabledInDuty = false;
 
     public string CustomTargetLanguage = "";
     public bool UseCustomLanguage = false;
@@ -76,7 +84,7 @@ public class Configuration : IPluginConfiguration
     public string Proxy_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_endpoint { get; set; } = "https://openrouter.ai/api/v1/chat/completions";
-    public string LLM_Model { get; set; } = "google/gemini-2.0-flash-001";
+    public string LLM_Model { get; set; } = "google/gemini-helium";
     public bool UseContext = true;
     public bool UseCustomPrompt = false;
     public string LLM_CustomPrompt { get; set; } = "";

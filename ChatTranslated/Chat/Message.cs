@@ -55,6 +55,5 @@ public enum MessageSource
 {
     Chat,
     PartyFinder,
-    MainWindow,
-    Ipc
+    MainWindow
 }
