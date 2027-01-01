@@ -291,9 +291,6 @@ Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   <data name="ChatChannels" xml:space="preserve">
     <value>聊天頻道</value>
   </data>
-  <data name="Translation Mode" xml:space="preserve">
-    <value>翻譯模式</value>
-  </data>
   <data name="ChatIntegration_Inline" xml:space="preserve">
     <value>Show translation on the original message</value>
   </data>
