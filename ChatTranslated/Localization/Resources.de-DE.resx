@@ -282,9 +282,6 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
   <data name="Yell" xml:space="preserve">
     <value>Schreien</value>
   </data>
-  <data name="ChatIntegration_HideOriginal" xml:space="preserve">
-    <value>Originalnachricht ausblenden, wenn die übersetzte Nachricht ausgegeben wird</value>
-  </data>
   <data name="General" xml:space="preserve">
     <value>Allgemein</value>
   </data>
@@ -297,11 +294,14 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
   <data name="Translation Mode" xml:space="preserve">
     <value>Übersetzungsmodus</value>
   </data>
-  <data name="ChatIntegration_ShowColoredText" xml:space="preserve">
-    <value>Farbigen Text bei Ausgabe der übersetzten Nachricht anzeigen</value>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>Übersetzung an der Originalnachricht anzeigen</value>
   </data>
-  <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
-    <value>Übersetzte Nachricht an Echo-Kanal ausgeben</value>
+  <data name="NotAvailableInChatTwo" xml:space="preserve">
+    <value>(in Chat 2 nicht verfügbar)</value>
+  </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>Übersetzung in einer anderen Farbe anzeigen</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>Kopieren</value>

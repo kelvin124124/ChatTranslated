@@ -43,6 +43,7 @@ public sealed partial class Plugin : IDalamudPlugin
         configWindow = new ConfigWindow();
         Service.mainWindow = new MainWindow();
         setupWizard = new SetupWizard();
+        if (configuration.ChatIntegration_Inline) InlineTranslation.Enable();
         chatHandler = new ChatHandler();
 
         WindowSystem.AddWindow(configWindow);
@@ -131,12 +132,18 @@ public sealed partial class Plugin : IDalamudPlugin
     private static string ForChatLog(string message) =>
         ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message);
 
-    public static void OutputChatLine(XivChatType type, string sender, string message)
+    // Lavender from the game's palette, because no default channel color is close to it.
+    internal static SeString FormatTranslation(string translation) =>
+        Service.configuration.ChatIntegration_ColorTranslation
+            ? new SeStringBuilder().AddUiForeground(ForChatLog(translation), 555).Build()
+            : ForChatLog(translation);
+
+    public static void OutputTranslation(XivChatType type, string sender, string original, string translation)
     {
-        var sb = new SeStringBuilder();
-        if (!Service.configuration.ChatIntegration_ShowColoredText)
-            sb.AddUiForegroundOff();
-        sb.Append(ForChatLog(message));
+        var sb = new SeStringBuilder()
+            .AddUiForegroundOff()
+            .Append(ForChatLog($"{original} || "))
+            .Append(FormatTranslation(translation));
 
         Service.chatGui.Print(new XivChatEntry
         {
@@ -159,6 +166,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         ChatTwoDetector.Unregister();
         chatHandler.Dispose();
+        InlineTranslation.Dispose();
         AssetManager.Stop();
         TranslationHandler.SaveCache();
         MachineTranslate.Dispose();

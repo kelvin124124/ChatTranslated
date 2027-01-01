@@ -13,6 +13,7 @@ internal static class ChatTwoDetector
     // https://github.com/Infiziert90/ChatTwo/pull/192
     private static readonly Version MinimumGlyphCoverage = new(1, 50, 0);
 
+    public static bool IsLoaded { get; private set; }
     public static bool HasGlyphCoverage { get; private set; }
 
     public static void Register()
@@ -27,11 +28,11 @@ internal static class ChatTwoDetector
 
     private static void Refresh()
     {
+        var chatTwo = Service.pluginInterface.InstalledPlugins.FirstOrDefault(plugin =>
+            plugin.InternalName == ChatTwoInternalName && plugin.IsLoaded);
+        IsLoaded = chatTwo != null;
         // a local build keeps the old version number, so trust whoever compiled it
-        HasGlyphCoverage = Service.pluginInterface.InstalledPlugins.Any(plugin =>
-            plugin.InternalName == ChatTwoInternalName
-            && plugin.IsLoaded
-            && (plugin.Version >= MinimumGlyphCoverage || plugin.IsDev));
+        HasGlyphCoverage = chatTwo != null && (chatTwo.Version >= MinimumGlyphCoverage || chatTwo.IsDev);
 
         Service.pluginLog.Information(
             $"[ChatTwoDetector] Chat 2 glyph coverage: {HasGlyphCoverage}");

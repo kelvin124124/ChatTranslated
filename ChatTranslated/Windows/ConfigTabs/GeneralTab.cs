@@ -1,3 +1,4 @@
+using ChatTranslated.Chat;
 using ChatTranslated.Localization;
 using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
@@ -46,13 +47,23 @@ public class GeneralTab
         {
             using (ImRaii.PushIndent(20f, scaled: false))
             {
-                if (ImGui.Checkbox(Resources.ChatIntegration_HideOriginal, ref configuration.ChatIntegration_HideOriginal))
-                    configuration.Save();
+                using (ImRaii.Disabled(ChatTwoDetector.IsLoaded))
+                {
+                    if (ImGui.Checkbox(Resources.ChatIntegration_Inline, ref configuration.ChatIntegration_Inline))
+                    {
+                        configuration.Save();
+                        if (configuration.ChatIntegration_Inline) InlineTranslation.Enable();
+                        else InlineTranslation.Disable();
+                    }
+                }
 
-                if (ImGui.Checkbox(Resources.ChatIntegration_ShowColoredText, ref configuration.ChatIntegration_ShowColoredText))
-                    configuration.Save();
+                if (ChatTwoDetector.IsLoaded)
+                {
+                    ImGui.SameLine();
+                    ImGui.TextDisabled(Resources.NotAvailableInChatTwo);
+                }
 
-                if (ImGui.Checkbox(Resources.ChatIntegration_UseEchoChannel, ref configuration.ChatIntegration_UseEchoChannel))
+                if (ImGui.Checkbox(Resources.ChatIntegration_ColorTranslation, ref configuration.ChatIntegration_ColorTranslation))
                     configuration.Save();
             }
         }

@@ -282,9 +282,6 @@
   <data name="Yell" xml:space="preserve">
     <value>呼喊</value>
   </data>
-  <data name="ChatIntegration_HideOriginal" xml:space="preserve">
-    <value>輸出翻譯訊息時隱藏原始訊息</value>
-  </data>
   <data name="General" xml:space="preserve">
     <value>通用</value>
   </data>
@@ -297,11 +294,14 @@
   <data name="Translation Mode" xml:space="preserve">
     <value>翻譯模式</value>
   </data>
-  <data name="ChatIntegration_ShowColoredText" xml:space="preserve">
-    <value>輸出翻譯訊息時顯示彩色文本</value>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>在原始訊息上顯示翻譯</value>
   </data>
-  <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
-    <value>將翻譯的訊息輸出到Echo頻道</value>
+  <data name="NotAvailableInChatTwo" xml:space="preserve">
+    <value>（Chat 2 中無法使用）</value>
+  </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>以不同顏色顯示翻譯</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>複製</value>
