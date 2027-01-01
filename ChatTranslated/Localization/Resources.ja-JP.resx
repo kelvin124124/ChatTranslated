@@ -164,7 +164,7 @@
     <value>クロスパーティー</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>カスタム言語は、選択したエンジンに関係なく、常に Microsoft または Google で翻訳されます。</value>
+    <value>カスタム言語は、選択したエンジンに関係なく、常に Google または Microsoft で翻訳されます。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>カスタムターゲット言語</value>
@@ -174,11 +174,11 @@
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL による翻訳は、この PC で動作する DeepLX を通じて行われます。
-失敗した場合は、設定済みであれば DeepL API キー、その次に Microsoft と Google を使用します。</value>
+失敗した場合は、設定済みであれば DeepL API キー、その次に Google と Microsoft を使用します。</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>「ライト」モードでは、DeepL はご自身の API キーがある場合のみ使用できます。
-キーがない場合や DeepL が失敗した場合は、Microsoft と Google を使用します。</value>
+キーがない場合や DeepL が失敗した場合は、Google と Microsoft を使用します。</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>プラグインを有効にする</value>

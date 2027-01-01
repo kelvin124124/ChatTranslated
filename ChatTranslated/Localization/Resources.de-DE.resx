@@ -164,7 +164,7 @@ jede Malware oder Drittanbieter-Plugins können auf den Schlüssel zugreifen.</v
     <value>Gruppenübergreifend</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Benutzerdefinierte Sprachen werden immer von Microsoft oder Google übersetzt, unabhängig von der gewählten Übersetzungsmaschine.</value>
+    <value>Benutzerdefinierte Sprachen werden immer von Google oder Microsoft übersetzt, unabhängig von der gewählten Übersetzungsmaschine.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Benutzerdefinierte Zielsprache</value>
@@ -174,11 +174,11 @@ jede Malware oder Drittanbieter-Plugins können auf den Schlüssel zugreifen.</v
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL übersetzt deine Nachrichten über DeepLX, das auf diesem PC läuft.
-Falls das fehlschlägt, wird dein DeepL-API-Schlüssel verwendet, sofern vorhanden, danach Microsoft und Google.</value>
+Falls das fehlschlägt, wird dein DeepL-API-Schlüssel verwendet, sofern vorhanden, danach Google und Microsoft.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>Im Modus „Leicht“ funktioniert DeepL nur mit deinem eigenen API-Schlüssel.
-Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</value>
+Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Plugin aktivieren</value>

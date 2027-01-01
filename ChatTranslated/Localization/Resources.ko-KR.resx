@@ -163,7 +163,7 @@
     <value>크로스 파티</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>사용자 정의 언어는 선택한 엔진과 관계없이 항상 Microsoft 또는 Google로 번역됩니다.</value>
+    <value>사용자 정의 언어는 선택한 엔진과 관계없이 항상 Google 또는 Microsoft로 번역됩니다.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>사용자 정의 대상 언어</value>
@@ -173,11 +173,11 @@
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL은 이 PC에서 실행되는 DeepLX를 통해 메시지를 번역합니다.
-실패하면 추가한 DeepL API 키가 있을 경우 그 키를 사용하고, 그다음 Microsoft와 Google을 사용합니다.</value>
+실패하면 추가한 DeepL API 키가 있을 경우 그 키를 사용하고, 그다음 Google과 Microsoft를 사용합니다.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>"라이트" 모드에서는 본인의 API 키가 있어야만 DeepL을 사용할 수 있습니다.
-키가 없거나 DeepL이 실패하면 Microsoft와 Google을 사용합니다.</value>
+키가 없거나 DeepL이 실패하면 Google과 Microsoft를 사용합니다.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>플러그인 사용</value>

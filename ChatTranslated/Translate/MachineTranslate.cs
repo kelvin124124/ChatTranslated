@@ -21,11 +21,11 @@ internal static class MachineTranslate
         if (LazyMicrosoftTranslator.IsValueCreated) MicrosoftTranslator.Dispose();
     }
 
-    // Try Microsoft first, then Google2 as fallback
+    // Try Google2 first, then Microsoft as fallback
     private static readonly (string Name, Func<ITranslator> Get)[] Translators =
     [
-        ("Microsoft", () => MicrosoftTranslator),
         ("Google2", () => G2Translator),
+        ("Microsoft", () => MicrosoftTranslator),
     ];
 
     public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage)

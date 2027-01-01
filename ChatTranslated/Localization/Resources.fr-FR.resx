@@ -164,7 +164,7 @@ tout logiciel malveillant ou plugin tiers peut avoir accès à la clé.</value>
     <value>CrossParty</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Les langues personnalisées sont toujours traduites par Microsoft ou Google, quel que soit le moteur choisi.</value>
+    <value>Les langues personnalisées sont toujours traduites par Google ou Microsoft, quel que soit le moteur choisi.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Langue cible personnalisée</value>
@@ -174,11 +174,11 @@ tout logiciel malveillant ou plugin tiers peut avoir accès à la clé.</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL traduit vos messages via DeepLX, qui s’exécute sur ce PC.
-En cas d’échec, votre clé API DeepL est utilisée si vous en avez ajouté une, puis Microsoft et Google.</value>
+En cas d’échec, votre clé API DeepL est utilisée si vous en avez ajouté une, puis Google et Microsoft.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>En mode « Léger », DeepL ne fonctionne qu’avec votre propre clé API.
-Sans clé, ou si DeepL échoue, Microsoft et Google sont utilisés.</value>
+Sans clé, ou si DeepL échoue, Google et Microsoft sont utilisés.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Activer le plugin</value>

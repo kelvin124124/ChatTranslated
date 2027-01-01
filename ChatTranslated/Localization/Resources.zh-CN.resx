@@ -164,7 +164,7 @@
     <value>跨服小队</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>无论选择哪个引擎，自定义语言始终由 Microsoft 或 Google 翻译。</value>
+    <value>无论选择哪个引擎，自定义语言始终由 Google 或 Microsoft 翻译。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>自定义目标语言</value>
@@ -174,11 +174,11 @@
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL 通过在本机运行的 DeepLX 翻译消息。
-如果失败，将使用您的 DeepL API 密钥（如已填写），然后使用 Microsoft 和 Google。</value>
+如果失败，将使用您的 DeepL API 密钥（如已填写），然后使用 Google 和 Microsoft。</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>在“轻量”模式下，只有填写您自己的 API 密钥才能使用 DeepL。
-如果没有密钥或 DeepL 失败，将使用 Microsoft 和 Google。</value>
+如果没有密钥或 DeepL 失败，将使用 Google 和 Microsoft。</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>启用插件</value>

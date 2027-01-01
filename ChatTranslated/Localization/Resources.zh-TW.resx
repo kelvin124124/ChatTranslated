@@ -164,7 +164,7 @@
     <value>跨服小隊</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>無論選擇哪個引擎，自訂語言一律由 Microsoft 或 Google 翻譯。</value>
+    <value>無論選擇哪個引擎，自訂語言一律由 Google 或 Microsoft 翻譯。</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>自訂目標語言</value>
@@ -174,11 +174,11 @@
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL 透過在本機執行的 DeepLX 翻譯訊息。
-如果失敗，將使用您的 DeepL API 金鑰（如已填寫），然後使用 Microsoft 和 Google。</value>
+如果失敗，將使用您的 DeepL API 金鑰（如已填寫），然後使用 Google 和 Microsoft。</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>在「輕量」模式下，只有填寫您自己的 API 金鑰才能使用 DeepL。
-如果沒有金鑰或 DeepL 失敗，將使用 Microsoft 和 Google。</value>
+如果沒有金鑰或 DeepL 失敗，將使用 Google 和 Microsoft。</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>啟用插件</value>

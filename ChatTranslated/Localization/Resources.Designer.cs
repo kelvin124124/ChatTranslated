@@ -411,7 +411,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Custom languages are always translated by Microsoft or Google, whichever engine you select..
+        ///   Looks up a localized string similar to Custom languages are always translated by Google or Microsoft, whichever engine you select..
         /// </summary>
         internal static string CustomTargetLanguageExplanation {
             get {
@@ -448,7 +448,7 @@ namespace ChatTranslated.Localization {
         
         /// <summary>
         ///   Looks up a localized string similar to DeepL translates your messages through DeepLX, which runs on this PC.
-        ///If that fails, your DeepL API key is used if you added one, then Microsoft and Google..
+        ///If that fails, your DeepL API key is used if you added one, then Google and Microsoft..
         /// </summary>
         internal static string DeepLExplanation {
             get {
@@ -458,7 +458,7 @@ namespace ChatTranslated.Localization {
         
         /// <summary>
         ///   Looks up a localized string similar to In Light mode, DeepL only works with your own API key.
-        ///Without a key, or if DeepL fails, Microsoft and Google are used..
+        ///Without a key, or if DeepL fails, Google and Microsoft are used..
         /// </summary>
         internal static string DeepLExplanation_Light {
             get {

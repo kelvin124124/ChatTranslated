@@ -164,7 +164,7 @@ any malware or third party plugins may have access to the key.</value>
     <value>CrossParty</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Custom languages are always translated by Microsoft or Google, whichever engine you select.</value>
+    <value>Custom languages are always translated by Google or Microsoft, whichever engine you select.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Custom target language</value>
@@ -174,11 +174,11 @@ any malware or third party plugins may have access to the key.</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL translates your messages through DeepLX, which runs on this PC.
-If that fails, your DeepL API key is used if you added one, then Microsoft and Google.</value>
+If that fails, your DeepL API key is used if you added one, then Google and Microsoft.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>In Light mode, DeepL only works with your own API key.
-Without a key, or if DeepL fails, Microsoft and Google are used.</value>
+Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Enable plugin</value>

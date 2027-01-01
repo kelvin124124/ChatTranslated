@@ -164,7 +164,7 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
     <value>Grupo inter-mundos</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Los idiomas personalizados siempre se traducen con Microsoft o Google, sea cual sea el motor elegido.</value>
+    <value>Los idiomas personalizados siempre se traducen con Google o Microsoft, sea cual sea el motor elegido.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Idioma objetivo personalizado</value>
@@ -174,11 +174,11 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL traduce tus mensajes mediante DeepLX, que se ejecuta en este PC.
-Si falla, se usa tu clave API de DeepL si has añadido una y, después, Microsoft y Google.</value>
+Si falla, se usa tu clave API de DeepL si has añadido una y, después, Google y Microsoft.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>En el modo «Ligero», DeepL solo funciona con tu propia clave API.
-Sin clave, o si DeepL falla, se usan Microsoft y Google.</value>
+Sin clave, o si DeepL falla, se usan Google y Microsoft.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Habilitar plugin</value>
