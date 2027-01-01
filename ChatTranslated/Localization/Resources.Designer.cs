@@ -243,38 +243,11 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hide original message when outputting translated message.
-        /// </summary>
-        internal static string ChatIntegration_HideOriginal {
-            get {
-                return ResourceManager.GetString("ChatIntegration_HideOriginal", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show translation on the original message (not in Chat 2).
+        ///   Looks up a localized string similar to Show translation on the original message.
         /// </summary>
         internal static string ChatIntegration_Inline {
             get {
                 return ResourceManager.GetString("ChatIntegration_Inline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show colored text when outputting translated message.
-        /// </summary>
-        internal static string ChatIntegration_ShowColoredText {
-            get {
-                return ResourceManager.GetString("ChatIntegration_ShowColoredText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Output translated message to Echo channel.
-        /// </summary>
-        internal static string ChatIntegration_UseEchoChannel {
-            get {
-                return ResourceManager.GetString("ChatIntegration_UseEchoChannel", resourceCulture);
             }
         }
         
@@ -736,6 +709,15 @@ namespace ChatTranslated.Localization {
         internal static string MixLid_Unavailable {
             get {
                 return ResourceManager.GetString("MixLid_Unavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (not available in Chat 2).
+        /// </summary>
+        internal static string NotAvailableInChatTwo {
+            get {
+                return ResourceManager.GetString("NotAvailableInChatTwo", resourceCulture);
             }
         }
         

@@ -282,9 +282,6 @@ Sin clave, o si DeepL falla, se usan Google y Microsoft.</value>
   <data name="Yell" xml:space="preserve">
     <value>Vociferar</value>
   </data>
-  <data name="ChatIntegration_HideOriginal" xml:space="preserve">
-    <value>Ocultar mensaje original al mostrar mensaje traducido</value>
-  </data>
   <data name="General" xml:space="preserve">
     <value>General</value>
   </data>
@@ -297,14 +294,11 @@ Sin clave, o si DeepL falla, se usan Google y Microsoft.</value>
   <data name="Translation Mode" xml:space="preserve">
     <value>Modo de traducción</value>
   </data>
-  <data name="ChatIntegration_ShowColoredText" xml:space="preserve">
-    <value>Mostrar texto en color al mostrar el mensaje traducido</value>
-  </data>
-  <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
-    <value>Enviar mensaje traducido al canal Echo</value>
-  </data>
   <data name="ChatIntegration_Inline" xml:space="preserve">
-    <value>Mostrar la traducción en el mensaje original (no en Chat 2)</value>
+    <value>Mostrar la traducción en el mensaje original</value>
+  </data>
+  <data name="NotAvailableInChatTwo" xml:space="preserve">
+    <value>(no disponible en Chat 2)</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>Copiar</value>

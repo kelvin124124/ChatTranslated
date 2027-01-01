@@ -134,10 +134,9 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public static void OutputChatLine(XivChatType type, string sender, string message)
     {
-        var sb = new SeStringBuilder();
-        if (!Service.configuration.ChatIntegration_ShowColoredText)
-            sb.AddUiForegroundOff();
-        sb.Append(ForChatLog(message));
+        var sb = new SeStringBuilder()
+            .AddUiForegroundOff()
+            .Append(ForChatLog(message));
 
         Service.chatGui.Print(new XivChatEntry
         {

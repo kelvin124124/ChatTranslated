@@ -50,10 +50,7 @@ internal static class InlineTranslation
 
         var original = message.OriginalContent.Encode();
         var translation = Encoding.UTF8.GetBytes(Plugin.ForChatLog(message.TranslatedContent!));
-        // The game reads up to the zero byte.
-        Lines[Key(original)] = Service.configuration.ChatIntegration_HideOriginal
-            ? [.. translation, 0]
-            : [.. original, .. " || "u8, .. translation, 0];
+        Lines[Key(original)] = [.. original, .. " || "u8, .. translation, 0]; // the game reads up to the zero byte
         Redraw();
         return true;
     }

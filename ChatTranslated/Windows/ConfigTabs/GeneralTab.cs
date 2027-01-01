@@ -47,20 +47,20 @@ public class GeneralTab
         {
             using (ImRaii.PushIndent(20f, scaled: false))
             {
-                if (ImGui.Checkbox(Resources.ChatIntegration_HideOriginal, ref configuration.ChatIntegration_HideOriginal))
-                    configuration.Save();
-
-                if (ImGui.Checkbox(Resources.ChatIntegration_ShowColoredText, ref configuration.ChatIntegration_ShowColoredText))
-                    configuration.Save();
-
-                if (ImGui.Checkbox(Resources.ChatIntegration_UseEchoChannel, ref configuration.ChatIntegration_UseEchoChannel))
-                    configuration.Save();
-
-                if (ImGui.Checkbox(Resources.ChatIntegration_Inline, ref configuration.ChatIntegration_Inline))
+                using (ImRaii.Disabled(ChatTwoDetector.IsLoaded))
                 {
-                    configuration.Save();
-                    if (configuration.ChatIntegration_Inline) InlineTranslation.Enable();
-                    else InlineTranslation.Disable();
+                    if (ImGui.Checkbox(Resources.ChatIntegration_Inline, ref configuration.ChatIntegration_Inline))
+                    {
+                        configuration.Save();
+                        if (configuration.ChatIntegration_Inline) InlineTranslation.Enable();
+                        else InlineTranslation.Disable();
+                    }
+                }
+
+                if (ChatTwoDetector.IsLoaded)
+                {
+                    ImGui.SameLine();
+                    ImGui.TextDisabled(Resources.NotAvailableInChatTwo);
                 }
             }
         }
