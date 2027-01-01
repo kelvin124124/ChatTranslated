@@ -1,9 +1,9 @@
 using ChatTranslated.Chat;
 using ChatTranslated.Utils;
 using Dalamud.Utility;
-
 using System;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
@@ -150,7 +150,10 @@ internal static partial class OpenAITranslate
 
 internal static class LLMProxyTranslate
 {
-    private static readonly string? Cfv5 = ReadSecret("ChatTranslated.Resources.cfv5.secret").Trim();
+    // Only Debug builds can change it, until the next start.
+    internal static string Url = "https://cfv5.kelpcc.com";
+
+    private static readonly string Cfv5 = ReadSecret("ChatTranslated.Resources.cfv5.secret").Trim();
 
     private static string ReadSecret(string resourceName)
     {
@@ -158,22 +161,6 @@ internal static class LLMProxyTranslate
         if (stream == null) return "";
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
-    }
-
-    // omit null; keep newest 1500 chars
-    private const int MaxProxyContextChars = 1500;
-
-    internal static string NormalizeProxyContext(string? context)
-    {
-        if (!Service.configuration.UseContext || string.IsNullOrWhiteSpace(context) || context == "null")
-            return "null";
-
-        if (context.Length <= MaxProxyContextChars)
-            return context;
-
-        var start = context.Length - MaxProxyContextChars;
-        var newline = context.IndexOf('\n', Math.Max(0, start - 1));
-        return newline >= 0 ? context[(newline + 1)..] : context[start..];
     }
 
     public static async Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage)
@@ -189,9 +176,12 @@ internal static class LLMProxyTranslate
 
         try
         {
-            var context = NormalizeProxyContext(message.Context);
+            // The proxy expects "null" for no context.
+            var context = Service.configuration.UseContext && !string.IsNullOrWhiteSpace(message.Context)
+                ? string.Concat(message.Context.TakeLast(1500))
+                : "null";
             var requestData = new { targetLanguage, message = message.OriginalText, context };
-            using var request = new HttpRequestMessage(HttpMethod.Post, Service.configuration.Proxy_Url)
+            using var request = new HttpRequestMessage(HttpMethod.Post, Url)
             {
                 Content = new StringContent(JsonSerializer.Serialize(requestData), Encoding.UTF8, "application/json")
             };
@@ -203,9 +193,6 @@ internal static class LLMProxyTranslate
             if (translated == message.OriginalText)
                 return await TranslationHandler.FallbackToMachine(message.OriginalText, targetLanguage,
                     "Message was not translated. Falling back to machine translate.");
-
-            if (jsonDoc.RootElement.TryGetProperty("responseTime", out var responseTime))
-                Service.pluginLog.Info($"Request processed in: {responseTime}");
 
             return (translated.Replace("\n", string.Empty), TranslationMode.LLMProxy);
         }

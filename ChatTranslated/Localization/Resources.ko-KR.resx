@@ -290,9 +290,6 @@
   <data name="ChatChannels" xml:space="preserve">
     <value>채팅 채널</value>
   </data>
-  <data name="Translation Mode" xml:space="preserve">
-    <value>번역 모드</value>
-  </data>
   <data name="ChatIntegration_Inline" xml:space="preserve">
     <value>원본 메시지에 번역 표시</value>
   </data>

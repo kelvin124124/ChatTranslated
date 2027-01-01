@@ -6,9 +6,9 @@ using System;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
-public class TranslationModeTab
+public static class TranslationModeTab
 {
-    public void Draw(Configuration configuration)
+    public static void Draw(Configuration configuration)
     {
         DrawEngineSelection(configuration);
         DrawCacheToggle(configuration);

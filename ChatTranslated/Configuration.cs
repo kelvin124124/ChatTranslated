@@ -42,7 +42,7 @@ public class Configuration : IPluginConfiguration
 
     internal void MigrateSourceLanguages()
     {
-        if (Version >= 9 || SelectedLanguageSelectionMode != LanguageSelectionMode.Exclusive)
+        if (SelectedLanguageSelectionMode != LanguageSelectionMode.Exclusive)
             return;
 
         // Both Chinese display names share one source ISO code.
@@ -79,7 +79,6 @@ public class Configuration : IPluginConfiguration
     public string OpenAI_Model { get; set; } = "gpt-6-luna";
     public string OpenAI_ReasoningEffort { get; set; } = "low";
     public string DeepL_API_Key { get; set; } = "YOUR-API-KEY:fx";
-    public string Proxy_Url { get; set; } = "https://cfv5.kelpcc.com";
     public string Proxy_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_Key { get; set; } = "YOUR-API-KEY";
     public string LLM_API_endpoint { get; set; } = "https://openrouter.ai/api/v1/chat/completions";

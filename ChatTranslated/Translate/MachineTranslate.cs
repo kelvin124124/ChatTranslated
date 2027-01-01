@@ -9,39 +9,29 @@ namespace ChatTranslated.Translate;
 internal static class MachineTranslate
 {
     // GTranslate configures and disposes each translator's client.
-    private static readonly Lazy<GoogleTranslator2> LazyG2Translator = new(() => new GoogleTranslator2(TranslationHandler.CreateHttpClient()));
-    private static readonly Lazy<MicrosoftTranslator> LazyMicrosoftTranslator = new(() => new MicrosoftTranslator(TranslationHandler.CreateHttpClient()));
-
-    public static GoogleTranslator2 G2Translator => LazyG2Translator.Value;
-    public static MicrosoftTranslator MicrosoftTranslator => LazyMicrosoftTranslator.Value;
+    internal static readonly GoogleTranslator2 G2Translator = new(TranslationHandler.CreateHttpClient());
+    internal static readonly MicrosoftTranslator MicrosoftTranslator = new(TranslationHandler.CreateHttpClient());
 
     public static void Dispose()
     {
-        if (LazyG2Translator.IsValueCreated) G2Translator.Dispose();
-        if (LazyMicrosoftTranslator.IsValueCreated) MicrosoftTranslator.Dispose();
+        G2Translator.Dispose();
+        MicrosoftTranslator.Dispose();
     }
-
-    // Try Google2 first, then Microsoft as fallback
-    private static readonly (string Name, Func<ITranslator> Get)[] Translators =
-    [
-        ("Google2", () => G2Translator),
-        ("Microsoft", () => MicrosoftTranslator),
-    ];
 
     public static async Task<(string, TranslationMode?)> Translate(string text, string targetLanguage)
     {
-        foreach (var (name, get) in Translators)
+        foreach (var translator in (ITranslator[])[G2Translator, MicrosoftTranslator])
         {
             try
             {
-                var translation = (await get().TranslateAsync(text, targetLanguage).ConfigureAwait(false)).Translation;
+                var translation = (await translator.TranslateAsync(text, targetLanguage).ConfigureAwait(false)).Translation;
                 if (!string.IsNullOrWhiteSpace(translation) && translation != text)
                     return (translation, TranslationMode.MachineTranslate);
-                Service.pluginLog.Warning($"{name} Translate returned an invalid translation.");
+                Service.pluginLog.Warning($"{translator.Name} returned an invalid translation.");
             }
             catch (Exception ex)
             {
-                Service.pluginLog.Warning($"{name} failed.\n{ex.Message}");
+                Service.pluginLog.Warning($"{translator.Name} failed.\n{ex.Message}");
             }
         }
 

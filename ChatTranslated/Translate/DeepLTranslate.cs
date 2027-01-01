@@ -59,16 +59,13 @@ internal static class DeepLxTranslate
 
     public static async Task<(string, TranslationMode?)> Translate(Message message, string targetLanguage)
     {
-        if (!LanguageDetector.NameToIsoCode.TryGetValue(targetLanguage, out var iso))
-            return ("Target language not supported by DeepL.", null);
-
         var target = targetLanguage switch
         {
             "English" => "en-US",
             "Portuguese" => "pt-BR",
             "Chinese (Simplified)" => "zh-Hans",
             "Chinese (Traditional)" => "zh-Hant",
-            _ => iso
+            _ => LanguageDetector.NameToIsoCode[targetLanguage]
         };
         var text = message.OriginalText;
         var context = message.Source == MessageSource.Chat ? message.Context : null;

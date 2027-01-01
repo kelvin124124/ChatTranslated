@@ -12,15 +12,15 @@ All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only auto
 | `Plugin.TranslatePF` | Effective target, category tags and duty from `LookingForGroupDetail` | `TranslatePFAsync` calls the shared translator and `OutputMessage` |
 | `MainWindow.ProcessInputAsync` | `SelectedMainWindowTargetLanguage`, literal `"null"` context | Sets the manual result, then calls `MachineTranslate` for a reverse translation into MixLID's primary input language, falling back to `EffectiveTargetLanguage` |
 
-`TranslationHandler.TranslateMessage` writes the result onto the message. A phrase, a cache hit or a failed provider can leave `TranslationMode` unset. Use the caller's output path when diagnosing a missing result. Every request writes a debug log line with its source, processor and time.
+`TranslationHandler.TranslateMessage` writes the result onto the message. Use the caller's output path when diagnosing a missing result. Every request writes a debug log line with its source, processor and time.
 
 ## Ownership and lifetime
 
-- [Plugin.cs](ChatTranslated/Plugin.cs) is the composition root. It creates `Utils/Service` through Dalamud IoC, loads the configuration, registers Chat 2 detection, creates the windows and chat handler, and hooks the UI, Party Finder context menu and `/pchat` command.
+- [Plugin.cs](ChatTranslated/Plugin.cs) is the composition root. It creates `Utils/Service` through Dalamud IoC, loads the configuration, creates the windows and chat handler, and hooks the UI, Party Finder context menu and `/pchat` command.
 - `Plugin` owns the window system, config window, setup wizard, context menu item and chat handler. `Service` holds the main window, shared configuration and injected Dalamud services. The chat handler owns its subscription and same-sender timer map.
 - Startup sets the UI culture, initializes missing channel selections, loads the disk cache and runs migrations. The wizard opens until `ShowedWizard` is saved. The migration to version 9 resets it, so existing users are asked to choose a mode once. It also clears the translation cache, because DeepL translated the old entries without context. If no source languages are selected when it first opens, it ticks the common ones, so skipping it still leaves chat translation working.
 - `UseLocalAssets` is the consent for downloading and running MixLID and DeepLX: false is light mode, true is standard mode. It defaults to false because nobody has agreed yet. The wizard preselects standard on its first run, but only saves the mode and starts the download when the user leaves that step, so skipping earlier keeps light mode. The wizard and Assets tab share the same radio buttons. In standard mode, `AssetManager.Start` runs in the background at plugin load. It downloads missing files, loads the model and starts DeepLX. Switching to light mode cancels downloads, unloads the model and stops DeepLX. `AssetManager.Stop` waits for running work, so it can block for about a second while the model loads. Selecting standard again retries a failed setup.
-- Shutdown unregisters Chat 2 callbacks, stops chat intake, waits for the detector's lock before disposing native resources, saves the cache, disposes the shared HTTP client, removes windows and removes the command. Preserve the chat handler's disposal checks across awaits. Provider calls can still be in flight.
+- Shutdown stops chat intake, waits for the detector's lock before disposing native resources, saves the cache, disposes the shared HTTP client, removes windows and removes the command. Preserve the chat handler's disposal checks across awaits. Provider calls can still be in flight.
 - Read game UI pointers on the framework thread. Party Finder copies the description, recruiter, tags and duty into managed values before dispatching work. Chat context uses `IFramework.RunOnFrameworkThread`. Never retain an addon pointer across an await.
 
 ## Automatic chat flow
@@ -28,7 +28,7 @@ All three paths construct a [Message](ChatTranslated/Chat/Message.cs). Only auto
 Follow [ChatHandler.cs](ChatTranslated/Chat/ChatHandler.cs) in order. Several branches finish before a provider is called.
 
 1. Ignore handled events, a disabled plugin, senders containing `[CT]` and unselected chat types. Own messages and content-filtered messages go to main-window history only.
-2. `IsFilteredMessage` trims the cleaned text, requires at least two UTF-16 units and either a matching Han character or two adjacent letters, then rejects pure links and standalone sound tags. Only surviving messages reach the same-sender macro check. A gap below 650 ms suppresses the line and refreshes the timer. When the map exceeds 20 entries, prune entries older than three seconds.
+2. `IsFilteredMessage` trims the cleaned text, requires at least two UTF-16 units and either a matching Han character or two adjacent letters, then rejects pure links and standalone sound tags. Only surviving messages reach the same-sender macro check. A gap below 650 ms suppresses the line and refreshes the timer.
 3. [PhraseFilter.cs](ChatTranslated/Chat/PhraseFilter.cs) normalizes the whole message against embedded `Chat/phrases.json`. A true return swallows a neutral match. A false return can still supply a detected ISO code, a target-specific translation, or both. The filter itself never prints. Its normalization also controls duplicate-output suppression, so test both uses after editing it.
 4. A phrase ISO bypasses inference. Otherwise, a nonempty source list triggers `LanguageDetector.DetectAsync`. One eligible candidate is enough. The same source and target checks apply to static translations. An ineligible line goes to history using cleaned text.
 5. For eligible lines without a static translation, collect context when applicable, then call `TranslateMessage` once. The cache lookup happens **after** context collection.
@@ -47,7 +47,7 @@ Follow [ChatHandler.cs](ChatTranslated/Chat/ChatHandler.cs) in order. Several br
 
 For DeepL, `ChatHandler.RememberLine` keeps the last ten translatable messages of each chat type and language, without sender names. DeepL detects one language for the whole text, so lines in the target language, including English system messages, made it return the message untranslated. Names made it mistranslate words that resemble them. Japanese and Chinese share their lines, because Japanese without kana is often detected as Chinese.
 
-The LLM context keeps the newest ten nonempty lines, including system lines. It strips private-use glyphs, represents linked objects with placeholders, collapses previous bilingual `[CT]` echoes to their original portion and appends duty or combat flags. An unavailable panel yields empty context.
+The LLM context keeps the newest ten nonempty lines, including system lines. It strips private-use glyphs, represents linked objects with placeholders, collapses previous bilingual `[CT]` echoes to their translation and appends duty or combat flags. An unavailable panel yields empty context.
 
 ## Local detection and language settings
 
@@ -67,7 +67,7 @@ The LLM context keeps the newest ten nonempty lines, including system lines. It 
 | LLM provider 1 | `OpenAITranslate` uses the official endpoint, model and key. |
 | LLM provider 2 | The same class uses the compatible endpoint, model and key. Official and compatible requests use different token-limit fields. |
 
-Providers own their fallback logic. `FallbackToMachine` delegates to Google2, then Microsoft. If both fail, machine translation returns the original text and a null mode. Shared HTTP uses Happy Eyeballs, decompression, HTTP/3 or lower and a 20-second timeout. In `Translate/LLMTranslate.cs`, the proxy sends the literal string `"null"` for absent context and limits context to the newest 1,500 characters. The OpenAI path builds its own prompt and extracts the translation section.
+Providers own their fallback logic. `FallbackToMachine` delegates to Google2, then Microsoft. If both fail, machine translation returns the original text and a null mode. Shared HTTP uses Happy Eyeballs, decompression, HTTP/3 or lower and a 20-second timeout. In `Translate/LLMTranslate.cs`, the proxy sends the literal string `"null"` for absent context and limits context to the newest 1,500 characters. `LLMProxyTranslate.Url` is not saved, and only Debug builds can change it until the next start. The OpenAI path builds its own prompt and extracts the translation section.
 
 DeepLX has no context field. `DeepLxTranslate` puts the earlier lines above the message with the placeholder `<x/>` on a line between them and keeps the text after it. If the result does not contain exactly one separator, the message is sent again alone. DeepL refuses more than 1,500 characters, so the oldest context is dropped until context and message fit in 1,450. A 429 response is retried once after two seconds. Only automatic chat sends context this way, because Party Finder and the main window use `Context` for other values. The DeepL API receives the lines in its own `context` field. Google ignores earlier lines, so machine translation gets none.
 
@@ -77,7 +77,7 @@ DeepLX has no context field. `DeepLxTranslate` puts the earlier lines above the 
 
 - When enabled, every entry point can read a hit. A hit sets `TranslatedContent` and returns immediately.
 - Writes exclude manual-window messages, machine translations and null modes. The lock protects refresh, eviction and persistence. Network calls run outside it, so concurrent misses can issue duplicate requests.
-- `translation_cache.json` lives in the plugin configuration directory. Loading drops legacy keys without a NUL separator. Saving writes a temporary file and moves it over the destination. Treat cache contents as private chat data.
+- `translation_cache.json` lives in the plugin configuration directory. Saving writes a temporary file and moves it over the destination. Treat cache contents as private chat data.
 
 ### Downloaded files
 
@@ -92,9 +92,9 @@ DeepLX has no context field. `DeepLxTranslate` puts the earlier lines above the 
 
 `/pchat` opens the main window. `config` and `wizard` open their respective windows. `on` and `off` control automatic chat. `integration` toggles game chat output.
 
-- `Windows/ConfigWindow.cs` hosts General, Languages, Chat Channels, Translation Engine and Assets. The six-step wizard reuses mode, source, target and engine controls. Update both surfaces when changing shared behavior. Keep localized labels separate from stored language names. Use `Resources`, `Loc.T`, `FormattedText`, ImRaii scopes and help markers consistently.
+- `Windows/ConfigWindow.cs` hosts General, Languages, Chat Channels, Translation Engine and Assets. The six-step wizard reuses mode, source, target and engine controls. Update both surfaces when changing shared behavior. Keep localized labels separate from stored language names. Use `Resources`, `Loc.T`, ImRaii scopes and help markers consistently.
 - `MainWindow.PrintToOutput` appends timestamped history under a lock. Drawing snapshots the history and rewraps it when its length or the available width changes. Game chat separately uses `GlyphFolder` for unsupported AXIS glyphs unless `ChatTwoDetector` sees a loaded Chat 2 with the extra glyphs, or a development build. No release has them yet, so the minimum version is a placeholder until [ChatTwo #192](https://github.com/Infiziert90/ChatTwo/pull/192) ships.
-- Version 9 stores one `SelectedSourceLanguages` list. Legacy Inclusive selections carry over. `MigrateSourceLanguages` converts Exclusive settings to the complement of known ISO codes before the version bump. Pre-v7 migration uses the previous target as known. The plugin constructor also normalizes the proxy URL to `https://cfv5.kelpcc.com`.
+- Version 9 stores one `SelectedSourceLanguages` list. Legacy Inclusive selections carry over. `MigrateSourceLanguages` converts Exclusive settings to the complement of known ISO codes before the version bump. Pre-v7 migration uses the previous target as known.
 - For settings changes, define defaults in `Configuration.cs`, migrate older versions when necessary, update the constructor's version check and save. Preserve serialized enum values and test migration with empty lists and both Chinese display names.
 
 ## Build and verification
@@ -108,6 +108,6 @@ dotnet build ChatTranslated.sln -c Release -p:RestoreLockedMode=true
 
 Add `-p:EnableWindowsTargeting=true` for cross-targeting. CI embeds `PLOGON_SECRET_cfv5` as `ChatTranslated.Resources.cfv5.secret` when set. Keep secrets, generated models and private replays out of Git.
 
-The plugin resolves GTranslate, ONNX Runtime and the tokenizer through NuGet for `win-x64`. The ZIP includes the native runtime DLLs and excludes linker import libraries. In-game validation still covers addon reads, reloads, burst latency and frame impact. The ignored `debug/` workspace contains local experiments and worker material outside the shipped plugin.
+The plugin resolves GTranslate, ONNX Runtime and the tokenizer through NuGet for `win-x64`. The ZIP includes the native runtime DLLs and excludes linker import libraries. `MixLidRuntime` loads these DLLs from the plugin folder. Dalamud's own loader would copy them to a new temp folder at every start and leave about 24 MB behind. They stay loaded until the game closes, and a reloaded plugin uses them again. In-game validation still covers addon reads, reloads, burst latency and frame impact. The ignored `debug/` workspace contains local experiments and worker material outside the shipped plugin.
 
 Document types and members here instead of in `<summary>` comments. Use file-scoped namespaces, Allman braces, `var`, collection expressions and generated regex methods ending in `Regex`. Keep `async void` for event handlers and use `ConfigureAwait(false)` for library HTTP calls.

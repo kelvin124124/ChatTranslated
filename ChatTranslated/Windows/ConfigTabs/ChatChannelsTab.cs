@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
-public class ChatChannelsTab
+public static class ChatChannelsTab
 {
     public static readonly List<XivChatType> genericChatTypes =
     [
@@ -36,7 +36,7 @@ public class ChatChannelsTab
         XivChatType.CrossLinkShell5, XivChatType.CrossLinkShell6, XivChatType.CrossLinkShell7, XivChatType.CrossLinkShell8
     ];
 
-    public void Draw(Configuration configuration)
+    public static void Draw(Configuration configuration)
     {
         using var tabBar = ImRaii.TabBar("ChatChannelTabs");
         if (!tabBar) return;

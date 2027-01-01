@@ -1,9 +1,11 @@
+using ChatTranslated.Utils;
 using Microsoft.ML.OnnxRuntime;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics.Tensors;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -16,6 +18,15 @@ internal sealed partial class MixLidRuntime : IDisposable
     private readonly string?[] languages;
     private readonly Tokenizer tokenizer;
     private readonly InferenceSession session;
+
+    // Dalamud loads native libraries from a temporary copy and cannot delete it, so load them from the plugin folder.
+    static MixLidRuntime()
+    {
+        OrtEnv.DisableDllImportResolver = true;
+        foreach (var type in (Type[])[typeof(OrtEnv), typeof(Tokenizer)])
+            NativeLibrary.SetDllImportResolver(type.Assembly, (name, _, _) =>
+                NativeLibrary.Load(Path.Combine(Service.pluginInterface.AssemblyLocation.DirectoryName!, $"{name}.dll")));
+    }
 
     internal MixLidRuntime(string directory)
     {
@@ -101,7 +112,6 @@ internal sealed partial class MixLidRuntime : IDisposable
         "nob" => "nb", "pol" => "pl", "por" => "pt", "ron" => "ro",
         "rus" => "ru", "slk" => "sk", "slv" => "sl", "swe" => "sv",
         "tur" => "tr", "ukr" => "uk",
-        "lat" => "la", "hin" => "hi", "tha" => "th",
         var other => other
     };
 

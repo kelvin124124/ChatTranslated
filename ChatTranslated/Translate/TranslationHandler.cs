@@ -65,24 +65,14 @@ internal static class TranslationHandler
     {
         try
         {
-            var path = CacheFilePath;
-            if (!File.Exists(path)) return;
+            if (!File.Exists(CacheFilePath)) return;
 
-            var json = File.ReadAllText(path);
-            var entries = JsonSerializer.Deserialize<List<string[]>>(json);
-            if (entries == null) return;
-
+            var entries = JsonSerializer.Deserialize<string[][]>(File.ReadAllText(CacheFilePath))!;
             lock (TranslationCacheLock)
             {
-                TranslationCache.Clear();
-                foreach (var pair in entries.TakeLast(MAX_CACHE_SIZE))
-                {
-                    // language\0text; drop legacy text-only keys
-                    if (pair is [var key, var translation] && key.Contains('\0'))
-                        TranslationCache.TryAdd(key, translation);
-                }
-                Service.pluginLog.Information($"[TranslationHandler] Loaded {TranslationCache.Count} cache entries.");
+                foreach (var entry in entries) TranslationCache[entry[0]] = entry[1];
             }
+            Service.pluginLog.Information($"[TranslationHandler] Loaded {entries.Length} cache entries.");
         }
         catch (Exception ex)
         {
@@ -96,18 +86,9 @@ internal static class TranslationHandler
         {
             lock (TranslationCacheLock)
             {
-                var path = CacheFilePath;
-                var entries = TranslationCache.Select(pair => new[] { pair.Key, pair.Value });
-                var tempPath = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
-                try
-                {
-                    File.WriteAllText(tempPath, JsonSerializer.Serialize(entries));
-                    File.Move(tempPath, path, overwrite: true);
-                }
-                finally
-                {
-                    File.Delete(tempPath);
-                }
+                var temp = CacheFilePath + ".tmp";
+                File.WriteAllText(temp, JsonSerializer.Serialize(TranslationCache.Select(pair => new[] { pair.Key, pair.Value })));
+                File.Move(temp, CacheFilePath, overwrite: true);
             }
         }
         catch (Exception ex)
@@ -115,17 +96,6 @@ internal static class TranslationHandler
             Service.pluginLog.Warning($"[TranslationHandler] Failed to save cache: {ex.Message}");
         }
     }
-
-    // Called under TranslationCacheLock.
-    private static bool TryRefreshEntry(string key, out string? translation)
-    {
-        if (!TranslationCache.Remove(key, out translation)) return false;
-        TranslationCache.Add(key, translation);
-        return true;
-    }
-
-    private static string CacheKey(string targetLanguage, string originalText) =>
-        targetLanguage + "\0" + originalText;
 
     private static void LogRequest(Message message, string processor, long started) =>
         Service.pluginLog.Debug($"source: {message.Source}, request processed by {processor} "
@@ -137,14 +107,15 @@ internal static class TranslationHandler
         targetLanguage ??= Service.configuration.EffectiveTargetLanguage;
 
         var cacheEnabled = Service.configuration.EnableTranslationCache;
-        var cacheKey = CacheKey(targetLanguage, message.OriginalText);
+        var cacheKey = targetLanguage + "\0" + message.OriginalText;
 
         if (cacheEnabled)
         {
             lock (TranslationCacheLock)
             {
-                if (TryRefreshEntry(cacheKey, out var translation))
+                if (TranslationCache.Remove(cacheKey, out var translation))
                 {
+                    TranslationCache.Add(cacheKey, translation); // now the newest entry
                     message.TranslatedContent = translation;
                     LogRequest(message, "Cache", started);
                     return;
@@ -170,21 +141,16 @@ internal static class TranslationHandler
             };
 
         message.TranslatedContent = translatedText;
-        message.TranslationMode = mode;
         LogRequest(message, mode?.ToString() ?? "none (failed)", started);
 
         // a null mode means every translator failed; don't remember that
         if (cacheEnabled
             && message.Source != MessageSource.MainWindow
-            && message.TranslationMode != null
-            && message.TranslationMode != Configuration.TranslationMode.MachineTranslate)
+            && mode is not (null or Configuration.TranslationMode.MachineTranslate))
         {
             lock (TranslationCacheLock)
             {
-                // Another request may have cached the same text while this one translated.
-                if (TryRefreshEntry(cacheKey, out _)) return;
-
-                TranslationCache.Add(cacheKey, translatedText);
+                TranslationCache[cacheKey] = translatedText;
                 if (TranslationCache.Count > MAX_CACHE_SIZE)
                     TranslationCache.RemoveAt(0);
             }

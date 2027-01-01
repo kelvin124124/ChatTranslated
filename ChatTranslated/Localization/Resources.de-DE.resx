@@ -291,9 +291,6 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
   <data name="ChatChannels" xml:space="preserve">
     <value>Chat-Kanäle</value>
   </data>
-  <data name="Translation Mode" xml:space="preserve">
-    <value>Übersetzungsmodus</value>
-  </data>
   <data name="ChatIntegration_Inline" xml:space="preserve">
     <value>Übersetzung an der Originalnachricht anzeigen</value>
   </data>

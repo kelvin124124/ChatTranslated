@@ -911,15 +911,6 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Translation Mode.
-        /// </summary>
-        internal static string Translation_Mode {
-            get {
-                return ResourceManager.GetString("Translation Mode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Translation Engine.
         /// </summary>
         internal static string TranslationEngine {

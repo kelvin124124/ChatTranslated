@@ -9,7 +9,7 @@ using System.Linq;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
-public class GeneralTab
+public static class GeneralTab
 {
     private static readonly (string Name, string Culture)[] DisplayLanguages =
     [
@@ -23,7 +23,7 @@ public class GeneralTab
         ("Spanish", "es-ES"),
     ];
 
-    public void Draw(Configuration configuration)
+    public static void Draw(Configuration configuration)
     {
         DrawPluginToggles(configuration);
         ImGui.Separator();
@@ -47,7 +47,8 @@ public class GeneralTab
         {
             using (ImRaii.PushIndent(20f, scaled: false))
             {
-                using (ImRaii.Disabled(ChatTwoDetector.IsLoaded))
+                var hasChatTwo = ChatTwoDetector.IsLoaded;
+                using (ImRaii.Disabled(hasChatTwo))
                 {
                     if (ImGui.Checkbox(Resources.ChatIntegration_Inline, ref configuration.ChatIntegration_Inline))
                     {
@@ -57,7 +58,7 @@ public class GeneralTab
                     }
                 }
 
-                if (ChatTwoDetector.IsLoaded)
+                if (hasChatTwo)
                 {
                     ImGui.SameLine();
                     ImGui.TextDisabled(Resources.NotAvailableInChatTwo);

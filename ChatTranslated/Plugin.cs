@@ -22,7 +22,6 @@ namespace ChatTranslated;
 public sealed partial class Plugin : IDalamudPlugin
 {
     private const string CommandName = "/pchat";
-    private const string ProxyUrl = "https://cfv5.kelpcc.com";
 
     private readonly MenuItem contextMenuItem;
     private readonly ConfigWindow configWindow;
@@ -37,8 +36,6 @@ public sealed partial class Plugin : IDalamudPlugin
 
         var configuration = Service.configuration =
             pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
-
-        ChatTwoDetector.Register();
 
         configWindow = new ConfigWindow();
         Service.mainWindow = new MainWindow();
@@ -71,20 +68,16 @@ public sealed partial class Plugin : IDalamudPlugin
         configuration.SelectedChatTypes ??= [.. ChatChannelsTab.genericChatTypes];
 
         TranslationHandler.LoadCache();
-        if (configuration.Version < 9 || configuration.Proxy_Url != ProxyUrl)
+        if (configuration.Version < 9)
         {
-            if (configuration.Version < 9)
-            {
-                // Ask existing users to choose light or standard mode once.
-                configuration.ShowedWizard = false;
-                // DeepL translated these without context.
-                TranslationHandler.ClearTranslationCache();
-            }
+            // Ask existing users to choose light or standard mode once.
+            configuration.ShowedWizard = false;
+            // DeepL translated these without context.
+            TranslationHandler.ClearTranslationCache();
             if (configuration.Version < 6)
                 configuration.SelectedChatTypes.Add(XivChatType.CustomEmote);
             configuration.MigrateSourceLanguages();
-            configuration.Version = Math.Max(configuration.Version, 9);
-            configuration.Proxy_Url = ProxyUrl;
+            configuration.Version = 9;
             configuration.Save();
         }
 
@@ -164,7 +157,6 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        ChatTwoDetector.Unregister();
         chatHandler.Dispose();
         InlineTranslation.Dispose();
         AssetManager.Stop();

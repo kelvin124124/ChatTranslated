@@ -291,9 +291,6 @@ Sans clé, ou si DeepL échoue, Google et Microsoft sont utilisés.</value>
   <data name="ChatChannels" xml:space="preserve">
     <value>Canaux de chat</value>
   </data>
-  <data name="Translation Mode" xml:space="preserve">
-    <value>Mode de traduction</value>
-  </data>
   <data name="ChatIntegration_Inline" xml:space="preserve">
     <value>Afficher la traduction sur le message original</value>
   </data>

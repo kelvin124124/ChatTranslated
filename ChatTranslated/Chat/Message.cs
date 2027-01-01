@@ -5,7 +5,7 @@ using System.Text;
 
 namespace ChatTranslated.Chat;
 
-public class Message(string sender, MessageSource source, SeString originalContent, XivChatType type)
+public class Message(string sender, MessageSource source, SeString originalContent, XivChatType type = XivChatType.Say)
 {
     public string Sender { get; } = sender;
     public MessageSource Source { get; } = source;
@@ -19,11 +19,7 @@ public class Message(string sender, MessageSource source, SeString originalConte
 
     // translation state
     public string? TranslatedContent { get; set; }
-    public Configuration.TranslationMode? TranslationMode { get; set; }
     public string? Context { get; set; }
-
-    public Message(string sender, MessageSource source, string input)
-        : this(sender, source, input, XivChatType.Say) { }
 
     private static string ExtractText(SeString seString)
     {
@@ -41,9 +37,6 @@ public class Message(string sender, MessageSource source, SeString originalConte
                     break;
                 case RawPayload: // link terminator (0x27 0x03)
                     inLink = false;
-                    break;
-                case AutoTranslatePayload:
-                    // self-contained, no link terminator
                     break;
             }
         }

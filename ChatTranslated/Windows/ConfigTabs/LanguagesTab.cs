@@ -1,6 +1,5 @@
 using ChatTranslated.Localization;
 using ChatTranslated.Translate;
-using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
@@ -11,13 +10,13 @@ using System.Numerics;
 
 namespace ChatTranslated.Windows.ConfigTabs;
 
-public class LanguagesTab
+public static class LanguagesTab
 {
     internal static readonly string[] SupportedLanguages = [.. LanguageDetector.NameToIsoCode.Keys];
     private static readonly IGrouping<string, string>[] Sources =
         [.. SupportedLanguages.GroupBy(name => LanguageDetector.NameToIsoCode[name])];
 
-    public void Draw(Configuration configuration)
+    public static void Draw(Configuration configuration)
     {
         DrawSourceLanguages(configuration, false);
         ImGui.Separator();
@@ -72,7 +71,7 @@ public class LanguagesTab
     private static string SourceLabel(IGrouping<string, string> group) =>
         group.Key == "zh" ? Resources.Source_Chinese : Loc.T(group.First());
 
-    private void DrawTargetLangSelection(Configuration configuration)
+    private static void DrawTargetLangSelection(Configuration configuration)
     {
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted(Resources.TargetLang);
@@ -129,16 +128,19 @@ public class LanguagesTab
 
     internal static void DrawTargetLanguageCombo(Configuration configuration, string id, int popupHeight)
     {
-        int currentIndex = Array.IndexOf(SupportedLanguages, configuration.SelectedTargetLanguage);
-        if (currentIndex == -1) currentIndex = 0;
-
-        string[] localizedLanguages = [.. SupportedLanguages.Select(lang => Loc.T(lang))];
-
-        if (ImGui.Combo(id, ref currentIndex, localizedLanguages, popupHeight))
+        if (DrawLanguageCombo(id, configuration.SelectedTargetLanguage, popupHeight) is { } language)
         {
-            configuration.SelectedTargetLanguage = SupportedLanguages[currentIndex];
+            configuration.SelectedTargetLanguage = language;
             TranslationHandler.ClearTranslationCache();
             configuration.Save();
         }
+    }
+
+    // Returns the language the user just picked, otherwise null.
+    internal static string? DrawLanguageCombo(string id, string selected, int popupHeight)
+    {
+        var index = Array.IndexOf(SupportedLanguages, selected);
+        string[] localizedNames = [.. SupportedLanguages.Select(Loc.T)];
+        return ImGui.Combo(id, ref index, localizedNames, popupHeight) ? SupportedLanguages[index] : null;
     }
 }

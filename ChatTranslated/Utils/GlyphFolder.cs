@@ -1,7 +1,5 @@
 ﻿using Dalamud.Interface.GameFonts;
-using System;
 using System.Collections.Frozen;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -11,42 +9,13 @@ namespace ChatTranslated.Utils;
 // The game draws anything missing from AXIS as '=', so swap those letters for the closest match.
 internal static partial class GlyphFolder
 {
-    private const string AxisPath = "common/font/axis_12.fdt";
-
-    private static readonly Lazy<FrozenSet<char>> SupportedChars = new(LoadAxisGlyphs);
-
-    private static FrozenSet<char> LoadAxisGlyphs()
-    {
-        try
-        {
-            var file = Service.dataManager.GetFile(AxisPath);
-            if (file == null)
-            {
-                Service.pluginLog.Warning($"[GlyphFolder] {AxisPath} not found, folding disabled.");
-                return FrozenSet<char>.Empty;
-            }
-
-            var chars = new HashSet<char>();
-            foreach (var glyph in new FdtReader(file.Data).Glyphs)
-                if (glyph.CharInt <= char.MaxValue)
-                    chars.Add(glyph.Char);
-
-            Service.pluginLog.Information($"[GlyphFolder] Loaded {chars.Count} game glyphs.");
-            return chars.ToFrozenSet();
-        }
-        catch (Exception ex)
-        {
-            Service.pluginLog.Warning($"[GlyphFolder] Failed to read game glyphs, folding disabled: {ex.Message}");
-            return FrozenSet<char>.Empty;
-        }
-    }
+    private static readonly FrozenSet<char> SupportedChars =
+        new FdtReader(Service.dataManager.GetFile("common/font/axis_12.fdt")!.Data).Glyphs
+            .Where(glyph => glyph.CharInt <= char.MaxValue).Select(glyph => glyph.Char).ToFrozenSet();
 
     // letters with no sensible substitute are left untouched
     public static string Fold(string text)
     {
-        if (string.IsNullOrEmpty(text) || SupportedChars.Value.Count == 0)
-            return text;
-
         var folded = new StringBuilder(text.Length);
         foreach (char c in text)
         {
@@ -62,7 +31,7 @@ internal static partial class GlyphFolder
 
     // private use area holds the game's own icons
     private static bool IsRenderable(char c) =>
-        c < 0x80 || char.IsWhiteSpace(c) || c is >= '\uE000' and <= '\uF8FF' || SupportedChars.Value.Contains(c);
+        c < 0x80 || char.IsWhiteSpace(c) || c is >= '\uE000' and <= '\uF8FF' || SupportedChars.Contains(c);
 
     // drop the accent, keep the base letter
     private static string? StripDiacritics(char c)
@@ -72,15 +41,8 @@ internal static partial class GlyphFolder
         if (CharUnicodeInfo.GetUnicodeCategory(c) is UnicodeCategory.Surrogate or UnicodeCategory.OtherNotAssigned)
             return null;
 
-        var sb = new StringBuilder(4);
-        foreach (var d in c.ToString().Normalize(NormalizationForm.FormD))
-            if (CharUnicodeInfo.GetUnicodeCategory(d) != UnicodeCategory.NonSpacingMark)
-                sb.Append(d);
-
-        if (sb.Length == 0)
-            return null;
-
-        var stripped = sb.ToString();
-        return stripped.All(IsRenderable) ? stripped : null;
+        var stripped = string.Concat(c.ToString().Normalize(NormalizationForm.FormD)
+            .Where(d => CharUnicodeInfo.GetUnicodeCategory(d) != UnicodeCategory.NonSpacingMark));
+        return stripped.Length > 0 && stripped.All(IsRenderable) ? stripped : null;
     }
 }

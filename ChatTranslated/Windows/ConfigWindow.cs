@@ -12,11 +12,6 @@ public class ConfigWindow : Window
 {
     private static short CurrentTab;
 
-    private readonly GeneralTab generalTab = new();
-    private readonly LanguagesTab languagesTab = new();
-    private readonly ChatChannelsTab chatChannelsTab = new();
-    private readonly TranslationModeTab translationModeTab = new();
-
     public ConfigWindow() : base("ChatTranslated config window", ImGuiWindowFlags.AlwaysAutoResize) =>
         Size = new Vector2(700, 340);
 
@@ -43,10 +38,10 @@ public class ConfigWindow : Window
         {
             switch (CurrentTab)
             {
-                case 0: generalTab.Draw(configuration); break;
-                case 1: languagesTab.Draw(configuration); break;
-                case 2: chatChannelsTab.Draw(configuration); break;
-                case 3: translationModeTab.Draw(configuration); break;
+                case 0: GeneralTab.Draw(configuration); break;
+                case 1: LanguagesTab.Draw(configuration); break;
+                case 2: ChatChannelsTab.Draw(configuration); break;
+                case 3: TranslationModeTab.Draw(configuration); break;
                 case 4: AssetsTab.Draw(configuration); break;
             }
         }

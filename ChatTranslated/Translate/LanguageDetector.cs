@@ -46,15 +46,10 @@ internal static class LanguageDetector
         runtime ??= new MixLidRuntime(Path.GetDirectoryName(AssetManifest.MixLid[0].FilePath)!);
 
     internal static Task<string[]> DetectAsync(string text) =>
-        Unavailable ? DetectOnlineAsync(text) : Task.Run(() => Detect(text));
-
-    private static string[] Detect(string text)
-    {
-        lock (Gate)
+        Unavailable ? DetectOnlineAsync(text) : Task.Run(() =>
         {
-            return runtime?.Predict(text) ?? [];
-        }
-    }
+            lock (Gate) return runtime?.Predict(text) ?? [];
+        });
 
     private static async Task<string[]> DetectOnlineAsync(string text)
     {

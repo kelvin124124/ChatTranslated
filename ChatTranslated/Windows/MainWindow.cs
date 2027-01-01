@@ -21,10 +21,9 @@ public partial class MainWindow : Window
 {
     private static readonly StringBuilder sb = new();
     private static readonly Lock sbLock = new();
-    private static readonly string[] languages = LanguagesTab.SupportedLanguages;
 
-    internal string outputText = "";
-    internal string inputText = "";
+    private string outputText = "";
+    private string inputText = "";
     private string translatedText = "";
     private string reverseTranslatedText = "";
     private float lastOutputFieldWidth;
@@ -85,18 +84,10 @@ public partial class MainWindow : Window
 
     private void DrawInputField(float scale)
     {
-        int langIndex = Array.IndexOf(languages, Service.configuration.SelectedMainWindowTargetLanguage);
-        if (langIndex < 0)
-        {
-            langIndex = 0;
-            Service.configuration.SelectedMainWindowTargetLanguage = languages[0];
-            Service.configuration.Save();
-        }
-        string[] localizedLangs = [.. languages.Select(l => Loc.T(l))];
         ImGui.SetNextItemWidth(140 * scale);
-        if (ImGui.Combo("##LanguageCombo", ref langIndex, localizedLangs, 7))
+        if (LanguagesTab.DrawLanguageCombo("##LanguageCombo", Service.configuration.SelectedMainWindowTargetLanguage, 7) is { } language)
         {
-            Service.configuration.SelectedMainWindowTargetLanguage = languages[langIndex];
+            Service.configuration.SelectedMainWindowTargetLanguage = language;
             Service.configuration.Save();
         }
         ImGui.SameLine();

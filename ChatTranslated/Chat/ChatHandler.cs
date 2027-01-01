@@ -117,16 +117,6 @@ internal partial class ChatHandler
     private bool IsMacroMessage(string playerName)
     {
         var now = Environment.TickCount;
-
-        if (lastMessageTime.Count > 20)
-        {
-            foreach (var (sender, tick) in lastMessageTime)
-            {
-                if (now - tick > 3000)
-                    lastMessageTime.Remove(sender);
-            }
-        }
-
         var isMacro = lastMessageTime.TryGetValue(playerName, out var lastMsgTime) && now - lastMsgTime < 650;
         lastMessageTime[playerName] = now;
         return isMacro;
@@ -166,60 +156,50 @@ internal partial class ChatHandler
         }
     }
 
-    public unsafe string GetChatMessageContext()
+    private static unsafe string GetChatMessageContext()
     {
-        try
+        var chatLog = Service.gameGui.GetAddonByName<AddonChatLog>("ChatLog");
+        var panel = chatLog == null
+            ? null
+            : Service.gameGui.GetAddonByName<AddonChatLogPanel>($"ChatLogPanel_{chatLog->TabIndex}");
+        if (panel == null) return string.Empty;
+
+        var sb = new StringBuilder();
+        var afterWrap = false;
+        foreach (var payload in SeString.Parse((byte*)panel->ChatText->GetText()).Payloads)
         {
-            var chatLog = Service.gameGui.GetAddonByName<AddonChatLog>("ChatLog");
-            var panel = chatLog == null
-                ? null
-                : Service.gameGui.GetAddonByName<AddonChatLogPanel>($"ChatLogPanel_{chatLog->TabIndex}");
-            if (panel == null) return string.Empty;
-
-            var payloads = SeString.Parse((byte*)panel->ChatText->GetText()).Payloads;
-
-            var sb = new StringBuilder();
-            var afterWrap = false;
-            foreach (var payload in payloads)
+            switch (payload)
             {
-                switch (payload)
-                {
-                    case NewLinePayload:
-                        afterWrap = true;
-                        break;
-                    case ItemPayload:
-                        sb.Append("[Item] ");
-                        break;
-                    case MapLinkPayload:
-                        sb.Append("[Map] ");
-                        break;
-                    case QuestPayload:
-                        sb.Append("[Quest] ");
-                        break;
-                    case StatusPayload:
-                        sb.Append("[Status] ");
-                        break;
-                    case TextPayload { Text: { } text }:
-                        sb.Append(afterWrap ? text.TrimStart() : text);
-                        afterWrap = false;
-                        break;
-                }
+                case NewLinePayload:
+                    afterWrap = true;
+                    break;
+                case ItemPayload:
+                    sb.Append("[Item] ");
+                    break;
+                case MapLinkPayload:
+                    sb.Append("[Map] ");
+                    break;
+                case QuestPayload:
+                    sb.Append("[Quest] ");
+                    break;
+                case StatusPayload:
+                    sb.Append("[Status] ");
+                    break;
+                case TextPayload { Text: { } text }:
+                    sb.Append(afterWrap ? text.TrimStart() : text);
+                    afterWrap = false;
+                    break;
             }
-
-            var lines = PrivateUse.Strip(sb.ToString())
-                .Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var context = string.Join('\n', lines.TakeLast(MaxContextLines).Select(CollapseOwnEcho));
-
-            if (Service.condition[ConditionFlag.BoundByDuty]) context += "\nIn instanced area: true";
-            if (Service.condition[ConditionFlag.InCombat]) context += "\nIn combat: true";
-
-            return context;
         }
-        catch (Exception ex)
-        {
-            Service.pluginLog.Error(ex, "Failed to read chat panel.");
-            return string.Empty;
-        }
+
+        var lines = PrivateUse.Strip(sb.ToString())
+            .Split('\r', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var context = string.Join('\n', lines.TakeLast(MaxContextLines).Select(CollapseOwnEcho));
+
+        if (Service.condition[ConditionFlag.BoundByDuty]) context += "\nIn instanced area: true";
+        if (Service.condition[ConditionFlag.InCombat]) context += "\nIn combat: true";
+
+        return context;
     }
 
     private static string CollapseOwnEcho(string line)
@@ -229,5 +209,4 @@ internal partial class ChatHandler
         var sep = line.IndexOf(" || ", StringComparison.Ordinal);
         return colon >= 0 && sep > colon ? $"{line[..colon]}: {line[(sep + 4)..]}" : line;
     }
-
 }
