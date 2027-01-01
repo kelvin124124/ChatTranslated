@@ -324,11 +324,6 @@ Ohne Schlüssel oder bei einem Fehler werden Microsoft und Google verwendet.</va
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>Endpunkt-URL</value>
   </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>Hinweis:
-DeepL hat eine bessere Genauigkeit bei Einzelsprachübersetzungen.
-LLM ist nur besser, wenn die Nachricht lang ist oder mehrere Sprachen enthält.</value>
-  </data>
   <data name="UseContext" xml:space="preserve">
     <value>Kontext verwenden</value>
   </data>

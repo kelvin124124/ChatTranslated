@@ -324,11 +324,6 @@
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>端点URL</value>
   </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>注意：
-DeepL 在单语言翻译中的准确性更高。
-仅当消息较长或包含多种语言时，LLM 才会有更好表现。</value>
-  </data>
   <data name="UseContext" xml:space="preserve">
     <value>使用上下文</value>
   </data>

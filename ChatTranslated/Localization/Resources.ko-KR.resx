@@ -323,11 +323,6 @@
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>엔드포인트 URL</value>
   </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>참고: 
-DeepL은 단일 언어 번역에서 더 나은 정확성을 제공합니다.
-메시지가 길거나 여러 언어를 포함하는 경우에만 LLM이 더 좋습니다.</value>
-  </data>
   <data name="UseContext" xml:space="preserve">
     <value>컨텍스트 사용</value>
   </data>

@@ -324,11 +324,6 @@ Sin clave, o si DeepL falla, se usan Microsoft y Google.</value>
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>URL del punto de conexión</value>
   </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>Nota:
-DeepL tiene mejor precisión en traducción de un solo idioma.
-LLM es mejor solo si el mensaje es largo o contiene múltiples idiomas.</value>
-  </data>
   <data name="UseContext" xml:space="preserve">
     <value>Usar contexto</value>
   </data>

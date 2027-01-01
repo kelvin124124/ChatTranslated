@@ -324,11 +324,6 @@
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>エンドポイントURL</value>
   </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>注意：
-DeepLは単一言語の翻訳でより高い精度を持ちます。
-LLMはメッセージが長い場合や複数の言語を含む場合のみ優れています。</value>
-  </data>
   <data name="UseContext" xml:space="preserve">
     <value>コンテキストを使用</value>
   </data>

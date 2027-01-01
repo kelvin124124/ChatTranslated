@@ -38,9 +38,6 @@ public class TranslationModeTab
                 break;
 
             case Configuration.TranslationEngine.LLM:
-                ImGui.TextWrapped(Resources.LLM_Explanation);
-                ImGui.Separator();
-                ImGui.Spacing();
                 DrawLLMConfiguration(configuration);
                 break;
         }
