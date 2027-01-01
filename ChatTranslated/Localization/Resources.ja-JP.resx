@@ -303,6 +303,9 @@
   <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
     <value>翻訳されたメッセージをEchoチャネルに出力する</value>
   </data>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>元のメッセージに翻訳を表示する（Chat 2 では非対応）</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>コピー</value>
   </data>

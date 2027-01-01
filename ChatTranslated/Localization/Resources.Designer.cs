@@ -252,6 +252,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show translation on the original message (not in Chat 2).
+        /// </summary>
+        internal static string ChatIntegration_Inline {
+            get {
+                return ResourceManager.GetString("ChatIntegration_Inline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show colored text when outputting translated message.
         /// </summary>
         internal static string ChatIntegration_ShowColoredText {

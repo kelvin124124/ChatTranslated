@@ -303,6 +303,9 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
   <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
     <value>Übersetzte Nachricht an Echo-Kanal ausgeben</value>
   </data>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>Übersetzung an der Originalnachricht anzeigen (nicht in Chat 2)</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Kopieren</value>
   </data>

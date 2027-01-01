@@ -146,7 +146,7 @@ internal partial class ChatHandler
 
         Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {outputStr}");
 
-        if (Service.configuration.ChatIntegration)
+        if (Service.configuration.ChatIntegration && !InlineTranslation.TryShow(chatMessage))
         {
             var outputType = Service.configuration.ChatIntegration_UseEchoChannel ? XivChatType.Echo : chatMessage.Type;
             Plugin.OutputChatLine(outputType, chatMessage.Sender, outputStr);

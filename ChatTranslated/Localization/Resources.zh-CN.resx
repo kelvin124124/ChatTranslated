@@ -303,6 +303,9 @@
   <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
     <value>将翻译的信息输出到Echo频道</value>
   </data>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>在原始讯息上显示翻译（不支持 Chat 2）</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>复制</value>
   </data>

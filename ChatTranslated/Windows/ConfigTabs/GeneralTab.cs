@@ -1,3 +1,4 @@
+using ChatTranslated.Chat;
 using ChatTranslated.Localization;
 using ChatTranslated.Utils;
 using Dalamud.Bindings.ImGui;
@@ -54,6 +55,13 @@ public class GeneralTab
 
                 if (ImGui.Checkbox(Resources.ChatIntegration_UseEchoChannel, ref configuration.ChatIntegration_UseEchoChannel))
                     configuration.Save();
+
+                if (ImGui.Checkbox(Resources.ChatIntegration_Inline, ref configuration.ChatIntegration_Inline))
+                {
+                    configuration.Save();
+                    if (configuration.ChatIntegration_Inline) InlineTranslation.Enable();
+                    else InlineTranslation.Disable();
+                }
             }
         }
     }

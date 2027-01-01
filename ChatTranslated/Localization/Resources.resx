@@ -303,6 +303,9 @@ Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
     <value>Output translated message to Echo channel</value>
   </data>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>Show translation on the original message (not in Chat 2)</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Copy</value>
   </data>
