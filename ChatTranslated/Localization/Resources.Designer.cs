@@ -243,7 +243,7 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show translation in a different color.
+        ///   Looks up a localized string similar to Show translation in white.
         /// </summary>
         internal static string ChatIntegration_ColorTranslation {
             get {

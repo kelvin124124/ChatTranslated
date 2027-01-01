@@ -298,7 +298,7 @@ Without a key, or if DeepL fails, Google and Microsoft are used.</value>
     <value>(not available in Chat 2)</value>
   </data>
   <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
-    <value>Show translation in a different color</value>
+    <value>Show translation in white</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>Copy</value>

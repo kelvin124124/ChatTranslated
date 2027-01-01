@@ -125,10 +125,10 @@ public sealed partial class Plugin : IDalamudPlugin
     private static string ForChatLog(string message) =>
         ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message);
 
-    // Lavender from the game's palette, because no default channel color is close to it.
+    // 50 is white in every game theme.
     internal static SeString FormatTranslation(string translation) =>
         Service.configuration.ChatIntegration_ColorTranslation
-            ? new SeStringBuilder().AddUiForeground(ForChatLog(translation), 555).Build()
+            ? new SeStringBuilder().AddUiForeground(ForChatLog(translation), 50).Build()
             : ForChatLog(translation);
 
     public static void OutputTranslation(XivChatType type, string sender, string original, string translation)

@@ -298,7 +298,7 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
     <value>(in Chat 2 nicht verfügbar)</value>
   </data>
   <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
-    <value>Übersetzung in einer anderen Farbe anzeigen</value>
+    <value>Übersetzung in Weiß anzeigen</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>Kopieren</value>

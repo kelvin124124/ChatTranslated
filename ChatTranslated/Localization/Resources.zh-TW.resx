@@ -298,7 +298,7 @@
     <value>（Chat 2 中無法使用）</value>
   </data>
   <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
-    <value>以不同顏色顯示翻譯</value>
+    <value>以白色顯示翻譯</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>複製</value>
