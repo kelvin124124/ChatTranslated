@@ -164,7 +164,7 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
     <value>Grupo inter-mundos</value>
   </data>
   <data name="CustomTargetLanguageExplanation" xml:space="preserve">
-    <value>Custom languages are always translated by Microsoft or Google, whichever engine you select.</value>
+    <value>Custom languages are always translated by Google or Microsoft, whichever engine you select.</value>
   </data>
   <data name="CustomTargetLanguageHeader" xml:space="preserve">
     <value>Idioma objetivo personalizado</value>
@@ -174,11 +174,11 @@ cualquier malware o plugins de terceros pueden tener acceso a la clave.</value>
   </data>
   <data name="DeepLExplanation" xml:space="preserve">
     <value>DeepL translates your messages through DeepLX, which runs on this PC.
-If that fails, your DeepL API key is used if you added one, then Microsoft and Google.</value>
+If that fails, your DeepL API key is used if you added one, then Google and Microsoft.</value>
   </data>
   <data name="DeepLExplanation_Light" xml:space="preserve">
     <value>In Light mode, DeepL only works with your own API key.
-Without a key, or if DeepL fails, Microsoft and Google are used.</value>
+Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   </data>
   <data name="EnablePlugin" xml:space="preserve">
     <value>Habilitar plugin</value>
@@ -323,11 +323,6 @@ Without a key, or if DeepL fails, Microsoft and Google are used.</value>
   </data>
   <data name="LLMApiEndpoint" xml:space="preserve">
     <value>URL del punto de conexión</value>
-  </data>
-  <data name="LLM_Explanation" xml:space="preserve">
-    <value>Nota:
-DeepL tiene mejor precisión en traducción de un solo idioma.
-LLM es mejor solo si el mensaje es largo o contiene múltiples idiomas.</value>
   </data>
   <data name="UseContext" xml:space="preserve">
     <value>Usar contexto</value>
