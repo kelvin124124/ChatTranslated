@@ -2,6 +2,7 @@ using ChatTranslated.Chat;
 using ChatTranslated.Utils;
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -75,9 +76,10 @@ internal static class DeepLxTranslate
         {
             if (process == null) throw new Exception("DeepLX is not running.");
             // DeepLX has no context field, so the earlier lines are translated too and cut off at the separator.
+            // DeepL refuses more than 1500 characters, so the oldest ones are dropped.
             string[] parts = string.IsNullOrEmpty(context)
                 ? []
-                : (await RequestAsync($"{context}\n{Separator}\n{text}", target).ConfigureAwait(false)).Split(Separator);
+                : (await RequestAsync($"{string.Concat(context.TakeLast(1450 - text.Length))}\n{Separator}\n{text}", target).ConfigureAwait(false)).Split(Separator);
             var translated = parts.Length == 2 ? parts[1].Trim() : await RequestAsync(text, target).ConfigureAwait(false);
             if (translated.Length == 0 || translated == text)
                 throw new Exception("DeepLX returned an unchanged translation.");
