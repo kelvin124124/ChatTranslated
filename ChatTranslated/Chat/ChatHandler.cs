@@ -142,8 +142,7 @@ internal partial class ChatHandler
     // DeepL leaves the message untranslated if the other lines are in its target language.
     private string RememberLine(Message message, string iso)
     {
-        // Japanese without kana is often detected as Chinese, so both share their lines.
-        var key = (message.Type, iso == "zh" ? "ja" : iso);
+        var key = (message.Type, iso);
         lock (recentLines)
         {
             if (!recentLines.TryGetValue(key, out var lines))
