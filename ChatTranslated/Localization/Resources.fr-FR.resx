@@ -282,9 +282,6 @@ Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   <data name="Yell" xml:space="preserve">
     <value>Hurler</value>
   </data>
-  <data name="ChatIntegration_HideOriginal" xml:space="preserve">
-    <value>Masquer le message original lors de l’affichage du message traduit</value>
-  </data>
   <data name="General" xml:space="preserve">
     <value>Général</value>
   </data>
@@ -297,11 +294,14 @@ Without a key, or if DeepL fails, Google and Microsoft are used.</value>
   <data name="Translation Mode" xml:space="preserve">
     <value>Mode de traduction</value>
   </data>
-  <data name="ChatIntegration_ShowColoredText" xml:space="preserve">
-    <value>Afficher du texte coloré lors de la sortie du message traduit</value>
+  <data name="ChatIntegration_Inline" xml:space="preserve">
+    <value>Show translation on the original message</value>
   </data>
-  <data name="ChatIntegration_UseEchoChannel" xml:space="preserve">
-    <value>Envoyer le message traduit au canal Echo</value>
+  <data name="NotAvailableInChatTwo" xml:space="preserve">
+    <value>(not available in Chat 2)</value>
+  </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>Show translation in a different color</value>
   </data>
   <data name="Copy" xml:space="preserve">
     <value>Copier</value>
