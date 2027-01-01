@@ -49,7 +49,7 @@ internal static class InlineTranslation
             return false;
 
         var original = message.OriginalContent.Encode();
-        var translation = Encoding.UTF8.GetBytes(Plugin.ForChatLog(message.TranslatedContent!));
+        var translation = Plugin.FormatTranslation(message.TranslatedContent!).Encode();
         Lines[Key(original)] = [.. original, .. " || "u8, .. translation, 0]; // the game reads up to the zero byte
         Redraw();
         return true;

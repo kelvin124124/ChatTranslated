@@ -140,11 +140,10 @@ internal partial class ChatHandler
             return;
         }
 
-        var outputStr = $"{chatMessage.OriginalText} || {chatMessage.TranslatedContent}";
-        Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {outputStr}");
+        Service.mainWindow.PrintToOutput($"{chatMessage.Sender}: {chatMessage.OriginalText} || {chatMessage.TranslatedContent}");
 
         if (Service.configuration.ChatIntegration && !InlineTranslation.TryShow(chatMessage))
-            Plugin.OutputChatLine(chatMessage.Type, chatMessage.Sender, outputStr);
+            Plugin.OutputTranslation(chatMessage.Type, chatMessage.Sender, chatMessage.OriginalText, chatMessage.TranslatedContent!);
     }
 
     private const int MaxContextLines = 10;

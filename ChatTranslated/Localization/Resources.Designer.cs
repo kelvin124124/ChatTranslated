@@ -243,6 +243,15 @@ namespace ChatTranslated.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show translation in a different color.
+        /// </summary>
+        internal static string ChatIntegration_ColorTranslation {
+            get {
+                return ResourceManager.GetString("ChatIntegration_ColorTranslation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show translation on the original message.
         /// </summary>
         internal static string ChatIntegration_Inline {

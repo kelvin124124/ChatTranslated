@@ -300,6 +300,9 @@ Ohne Schlüssel oder bei einem Fehler werden Google und Microsoft verwendet.</va
   <data name="NotAvailableInChatTwo" xml:space="preserve">
     <value>(in Chat 2 nicht verfügbar)</value>
   </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>Übersetzung in einer anderen Farbe anzeigen</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Kopieren</value>
   </data>

@@ -300,6 +300,9 @@ Sans clé, ou si DeepL échoue, Google et Microsoft sont utilisés.</value>
   <data name="NotAvailableInChatTwo" xml:space="preserve">
     <value>(non disponible dans Chat 2)</value>
   </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>Afficher la traduction dans une autre couleur</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>Copier</value>
   </data>

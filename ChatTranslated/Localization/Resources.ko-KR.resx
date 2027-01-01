@@ -299,6 +299,9 @@
   <data name="NotAvailableInChatTwo" xml:space="preserve">
     <value>(Chat 2에서는 사용할 수 없음)</value>
   </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>번역을 다른 색으로 표시</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>복사</value>
   </data>

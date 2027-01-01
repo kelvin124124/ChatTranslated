@@ -300,6 +300,9 @@
   <data name="NotAvailableInChatTwo" xml:space="preserve">
     <value>（Chat 2 中不可用）</value>
   </data>
+  <data name="ChatIntegration_ColorTranslation" xml:space="preserve">
+    <value>用不同颜色显示翻译</value>
+  </data>
   <data name="Copy" xml:space="preserve">
     <value>复制</value>
   </data>

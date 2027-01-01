@@ -129,14 +129,21 @@ public sealed partial class Plugin : IDalamudPlugin
         ChatHandler.OutputMessage(message);
     }
 
-    internal static string ForChatLog(string message) =>
+    private static string ForChatLog(string message) =>
         ChatTwoDetector.HasGlyphCoverage ? message : GlyphFolder.Fold(message);
 
-    public static void OutputChatLine(XivChatType type, string sender, string message)
+    // Lavender from the game's palette, because no default channel color is close to it.
+    internal static SeString FormatTranslation(string translation) =>
+        Service.configuration.ChatIntegration_ColorTranslation
+            ? new SeStringBuilder().AddUiForeground(ForChatLog(translation), 555).Build()
+            : ForChatLog(translation);
+
+    public static void OutputTranslation(XivChatType type, string sender, string original, string translation)
     {
         var sb = new SeStringBuilder()
             .AddUiForegroundOff()
-            .Append(ForChatLog(message));
+            .Append(ForChatLog($"{original} || "))
+            .Append(FormatTranslation(translation));
 
         Service.chatGui.Print(new XivChatEntry
         {

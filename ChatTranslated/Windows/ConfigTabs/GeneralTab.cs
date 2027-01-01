@@ -62,6 +62,9 @@ public class GeneralTab
                     ImGui.SameLine();
                     ImGui.TextDisabled(Resources.NotAvailableInChatTwo);
                 }
+
+                if (ImGui.Checkbox(Resources.ChatIntegration_ColorTranslation, ref configuration.ChatIntegration_ColorTranslation))
+                    configuration.Save();
             }
         }
     }

@@ -62,6 +62,7 @@ public class Configuration : IPluginConfiguration
     public bool Enabled = true;
     public bool ChatIntegration = true;
     public bool ChatIntegration_Inline = false;
+    public bool ChatIntegration_ColorTranslation = false;
 
     public string CustomTargetLanguage = "";
     public bool UseCustomLanguage = false;
